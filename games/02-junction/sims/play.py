@@ -1,4 +1,4 @@
-"""Play Branch Line in a terminal. Run: python3 play.py [seed] [level: 0 easy, 1 normal, 2 hard]
+"""Play Junction in a terminal. Run: python3 play.py [seed] [level: 0 easy, 1 normal, 2 hard]
 
 Arrows walk: up and down along the platforms, left and right along a track.
 Space turns a train round, or mends what you are standing at.

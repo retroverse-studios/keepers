@@ -1,4 +1,4 @@
-"""Play The Arcade in a terminal. Run: python3 play.py [seed] [level: 0 easy, 1 normal, 2 hard]
+"""Play Arcade in a terminal. Run: python3 play.py [seed] [level: 0 easy, 1 normal, 2 hard]
 
 Arrows walk. Space empties a coin box or fixes a broken machine.
 S opens the shop for the place you stand under. P pauses. Q quits.

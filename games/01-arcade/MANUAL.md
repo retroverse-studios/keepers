@@ -1,4 +1,4 @@
-# THE ARCADE
+# ARCADE
 ### Keepers, game 1 · Game Program Instructions · RetroVerse Studios · For the Atari 2600
 
 ![The arcade floor: three machines, a child at one of them and the attendant in the aisle](../../site/arcade/pictures/floor.png)
@@ -241,7 +241,7 @@ None of these methods is new. They were worked out and written up over many year
 
 ## ABOUT THIS CARTRIDGE
 
-The Arcade is the first of Keepers, six management games for the Atari 2600 from RetroVerse Studios. It is free: the cartridge file and the source are at <https://keepers.retroverse.studio/>.
+Arcade is the first of Keepers, six management games for the Atari 2600 from RetroVerse Studios. It is free: the cartridge file and the source are at <https://keepers.retroverse.studio/>.
 
 ### HOW THIS GAME WAS MADE
 

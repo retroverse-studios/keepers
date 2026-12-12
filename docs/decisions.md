@@ -62,7 +62,7 @@ A ledger for each machine would mean a move to the 3E cartridge type. Not planne
 
 Michael asked for a sixth, and raised air traffic control. That is a different kind of game: orders given against the clock, with no money, nothing to build and no walking figure. Airfield takes its place: a country airstrip kept by a figure who walks out to the planes. The first table's "five games" is now six. Whether a 2600 air traffic control game already exists was not looked up.
 
-## Branch Line's three choices, 2026-12-12
+## Junction's three choices, 2026-12-12
 
 Michael agreed these before its rules were written.
 

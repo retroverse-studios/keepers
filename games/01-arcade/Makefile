@@ -1,4 +1,4 @@
-# The Arcade
+# Arcade
 CHECK = node $(HOME)/.claude/skills/atari-2600/scripts/check.mjs
 ROM = build/arcade.bin
 

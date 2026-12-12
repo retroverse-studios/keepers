@@ -1,4 +1,4 @@
-"""The Arcade: the rules, in whole numbers only so a 6507 can match them.
+"""Arcade: the rules, in whole numbers only so a 6507 can match them.
 
 One tick is four frames, 15 ticks a second. Nothing here draws or reads keys.
 

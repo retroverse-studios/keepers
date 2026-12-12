@@ -1,6 +1,6 @@
-# Branch Line, a brief
+# Junction, a brief
 
-A management game for the Atari 2600. You run a small railway: buy engines, choose what each train carries and where, and keep the line paying. "Branch Line" is a working title.
+A management game for the Atari 2600. You run a small railway: buy engines, choose what each train carries and where, and keep the line paying. It was called "Branch Line" until 2026-12-12.
 
 **Status, 2026-12-12:** a whole game on a cartridge, in an early build (`make run`), with a [manual](MANUAL.md). The rules are in [`docs/01-spec.md`](docs/01-spec.md), and differ from this brief in places: one station a track, all tracks meeting at a junction, and a stationmaster who walks. The numbers have been tuned with code players only.
 

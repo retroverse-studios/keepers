@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Keepers</title>
-<meta name="description" content="Six management games for the Atari 2600. In each you keep something going: an arcade, a railway, a park, a town, a colony, an airfield. The first three, The Arcade, Branch Line and Paddock, play in the browser.">
+<meta name="description" content="Six management games for the Atari 2600. In each you keep something going: an arcade, a railway, a park, a town, a colony, an airfield. The first three, Arcade, Junction and Paddock, play in the browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%230c0a10%27/%3E%3Crect x=%274%27 y=%272%27 width=%278%27 height=%2712%27 fill=%27%23e8904c%27/%3E%3Crect x=%275%27 y=%274%27 width=%276%27 height=%274%27 fill=%27%230c0a10%27/%3E%3Crect x=%277%27 y=%2710%27 width=%272%27 height=%272%27 fill=%27%23fcd84c%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -39,19 +39,19 @@
     </div>
   </div>
   <figure id="reel">
-    <a href="arcade/"><img class="shot" src="arcade/pictures/floor.png" width="640" height="424" alt="The Arcade on the 2600: three machines in a row, a child at one of them, and the attendant in the aisle below"></a>
-    <figcaption>The Arcade, as the cartridge draws it.</figcaption>
+    <a href="arcade/"><img class="shot" src="arcade/pictures/floor.png" width="640" height="424" alt="Arcade on the 2600: three machines in a row, a child at one of them, and the attendant in the aisle below"></a>
+    <figcaption>Arcade, as the cartridge draws it.</figcaption>
   </figure>
 </section>
 
 <section id="games">
   <h2>Six games</h2>
-  <p>Each game stands on its own. They share a way of playing and no story. The Arcade, Branch Line and Paddock can be played now. Paddock is finished; the other two are early builds. The names of the other three may change.</p>
+  <p>Each game stands on its own. They share a way of playing and no story. Arcade, Junction and Paddock can be played now. Paddock is finished; the other two are early builds. The names of the other three may change.</p>
   <ol class="games">
     <li class="live">
       <a class="card-pic" href="arcade/"><img src="arcade/pictures/floor.png" width="640" height="424" alt="The arcade floor"></a>
       <span class="no">01 · Early build</span>
-      <h3><a href="arcade/">The Arcade</a></h3>
+      <h3><a href="arcade/">Arcade</a></h3>
       <span class="what">A video arcade · 1981 to 1983</span>
       <p><b>Can you survive the crash of '83?</b> Buy machines, empty the coin boxes, fix what breaks, and pay the rent for three years while the crowds come and then go.</p>
       <div class="buttons">
@@ -61,15 +61,15 @@
       </div>
     </li>
     <li class="live">
-      <a class="card-pic" href="branch-line/"><img src="branch-line/pictures/floor.png" width="640" height="424" alt="The junction, with four tracks running"></a>
+      <a class="card-pic" href="junction/"><img src="junction/pictures/floor.png" width="640" height="424" alt="The junction, with four tracks running"></a>
       <span class="no">02 · Early build</span>
-      <h3><a href="branch-line/">Branch Line</a></h3>
+      <h3><a href="junction/">Junction</a></h3>
       <span class="what">A country railway · 1890 to 1899</span>
       <p><b>Can your line outlast the slump of '93?</b> Turn the trains round, choose what each track carries, open new tracks on borrowed money, and keep running through ten years.</p>
       <div class="buttons">
-        <a class="btn primary" href="branch-line/#play">Play in the browser</a>
-        <a class="btn" href="branch-line/manual.html">Manual</a>
-        <a class="btn" href="branch-line/#download">Download</a>
+        <a class="btn primary" href="junction/#play">Play in the browser</a>
+        <a class="btn" href="junction/manual.html">Manual</a>
+        <a class="btn" href="junction/#download">Download</a>
       </div>
     </li>
     <li class="live">
@@ -145,10 +145,10 @@
 // the picture beside the opening text and the "Play a game" button both use this list.
 (function () {
   var games = [
-    { href: 'arcade/', name: 'The Arcade', src: 'arcade/pictures/floor.png',
-      alt: 'The Arcade on the 2600: three machines in a row, a child at one of them, and the attendant in the aisle below' },
-    { href: 'branch-line/', name: 'Branch Line', src: 'branch-line/pictures/floor.png',
-      alt: 'Branch Line on the 2600: four tracks one above the other, an engine on each, and the stationmaster on a platform' },
+    { href: 'arcade/', name: 'Arcade', src: 'arcade/pictures/floor.png',
+      alt: 'Arcade on the 2600: three machines in a row, a child at one of them, and the attendant in the aisle below' },
+    { href: 'junction/', name: 'Junction', src: 'junction/pictures/floor.png',
+      alt: 'Junction on the 2600: four tracks one above the other, an engine on each, and the stationmaster on a platform' },
     { href: 'paddock/', name: 'Paddock', src: 'paddock/pictures/park.png',
       alt: 'Paddock on the 2600: five pens one above the other, a dinosaur in each, the keeper in one and a queue of visitors at the gate' }
   ];

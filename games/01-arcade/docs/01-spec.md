@@ -1,4 +1,4 @@
-# The Arcade, the rules
+# Arcade, the rules
 
 First pass, 2026-12-12. The Python version in `sims/arcade_model.py` is the authority: where this page and the code differ, the code is right and this page needs fixing. Every number here is a first guess that has been tried only by code players, not by a person.
 

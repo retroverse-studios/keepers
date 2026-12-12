@@ -492,7 +492,7 @@ def main():
 
     with open(os.path.join(out, "tables3.inc"), "w") as f:
         f.write("; Made by tools/make_tables.py. Do not edit. The title screen's words, bank 3.\n")
-        emit_lines(f, [("KEEPERS", "  KEEPERS   "), ("ARCADE", " THE ARCADE "),
+        emit_lines(f, [("KEEPERS", "  KEEPERS   "), ("ARCADE", "   ARCADE   "),
                        ("EASY", " LEVEL EASY "), ("NORMAL", "LEVEL NORMAL"), ("HARD", " LEVEL HARD "),
                        ("SOUND_ON", "  SOUND ON  "), ("SOUND_OFF", " SOUND OFF  "),
                        ("FIRE", " PRESS FIRE ")], "TLine")

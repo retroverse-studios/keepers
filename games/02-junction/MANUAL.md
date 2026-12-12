@@ -1,7 +1,7 @@
-# BRANCH LINE
+# JUNCTION
 ### Keepers, game 2 · Game Program Instructions · RetroVerse Studios · For the Atari 2600
 
-![The junction: four tracks, an engine on each, the stationmaster on the second platform and a washout on the third track](../../site/branch-line/pictures/floor.png)
+![The junction: four tracks, an engine on each, the stationmaster on the second platform and a washout on the third track](../../site/junction/pictures/floor.png)
 
 *Can your line outlast the slump of '93?*
 
@@ -28,7 +28,7 @@ Your job is to still be running trains on the last day of 1899.
    - **SOUND**: on or off.
 4. Press the **fire button** to start.
 
-![The title screen](../../site/branch-line/pictures/title.png)
+![The title screen](../../site/junction/pictures/title.png)
 
 ## THE JUNCTION
 
@@ -71,7 +71,7 @@ What a track sends, and what the yard keeps, are standing orders. You set them o
 
 Stand at the left end of a platform and push the stick **left**. Time stops while the office is open. Push **up or down** to choose a line and press **fire** to do it.
 
-![The office for the mine track](../../site/branch-line/pictures/track.png)
+![The office for the mine track](../../site/junction/pictures/track.png)
 
 **A track with an engine** shows the engine, its condition, how often it has broken down, what it loads and what the far station pays for a wagon of that load today.
 
@@ -86,7 +86,7 @@ Stand at the left end of a platform and push the stick **left**. Time stops whil
 
 ### THE YARD
 
-![The yard](../../site/branch-line/pictures/yard.png)
+![The yard](../../site/junction/pictures/yard.png)
 
 The yard lists the five goods, how many wagons of each are waiting, and whether what comes in is kept or sold. Choose a good and press fire to change it.
 
@@ -97,7 +97,7 @@ The line below shows what the town pays today for the good you have chosen. Mail
 
 ### THE BOOKS
 
-![The books](../../site/branch-line/pictures/books.png)
+![The books](../../site/junction/pictures/books.png)
 
 Cash, debt, the costs due at the season's end, takings this season and last, and what the line is worth. **BORROW** and **REPAY** move $500 at a time. The last line, **SELL LINE**, ends the game: you sell up and take the score card for the line as it stands. It must be chosen twice. The first press of fire turns the line orange, and the second sells. Move the bar away and it is forgotten.
 
@@ -232,7 +232,7 @@ None of these methods is new. They were worked out and written up over many year
 
 ## ABOUT THIS CARTRIDGE
 
-Branch Line is the second of Keepers, six management games for the Atari 2600 from RetroVerse Studios. It is free: the cartridge file and the source are at <https://keepers.retroverse.studio/>.
+Junction is the second of Keepers, six management games for the Atari 2600 from RetroVerse Studios. It is free: the cartridge file and the source are at <https://keepers.retroverse.studio/>.
 
 ### HOW THIS GAME WAS MADE
 

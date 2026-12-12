@@ -1,4 +1,4 @@
-; arcade.asm: The Arcade.
+; arcade.asm: Arcade.
 ;
 ; A 32K cartridge with a Superchip (type F4SC), 262 lines a frame.
 ;

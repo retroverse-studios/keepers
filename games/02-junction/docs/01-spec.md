@@ -1,4 +1,4 @@
-# Branch Line: the rules
+# Junction: the rules
 
 The rules of the second Keepers game, as they stand in `sims/line_model.py`. That file is the authority: where this page and the file differ, the file is right. The cartridge follows it.
 
@@ -203,4 +203,4 @@ Rough edges: an engine is one small drawing and pulls no wagons you can see; the
 1. Whether a train's turn-round should need the stationmaster at all once a second hand can be hired.
 2. Events beyond washouts: a strike at the mine, a bumper harvest, a new factory.
 3. Whether a track can be closed to save its upkeep in the lean years.
-4. Names. "Branch Line" is a working title, and the engines are only TANK, GOODS and HEAVY.
+4. Names. It was called "Branch Line" until 2026-12-12. The engines are only TANK, GOODS and HEAVY.

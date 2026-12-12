@@ -17,8 +17,8 @@ import markdown
 SITE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(SITE)
 
-GAMES = {"arcade": ("games/01-arcade", "The Arcade"),      # site folder: (game folder, title)
-         "branch-line": ("games/02-branch-line", "Branch Line"),
+GAMES = {"arcade": ("games/01-arcade", "Arcade"),      # site folder: (game folder, title)
+         "junction": ("games/02-junction", "Junction"),
          "paddock": ("games/03-paddock", "Paddock")}
 
 PAGE = """<!doctype html>

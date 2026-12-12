@@ -222,7 +222,7 @@ def main():
         cells.group("TYear", [f"{(M.FIRST_YEAR + y) % 100:02}" for y in range(10)])
         cells.emit(f, "ECell")
         assert len(M.RANKS) == 5
-        lines = [("KEEPERS", "  KEEPERS   "), ("BRANCH", "BRANCH LINE ")]
+        lines = [("KEEPERS", "  KEEPERS   "), ("BRANCH", "  JUNCTION  ")]
         lines += [(n, f"LEVEL {n}".ljust(12)) for n in M.LEVEL_NAMES]
         lines += [("SOUNDON", "SOUND ON    "), ("SOUNDOFF", "SOUND OFF   "), ("FIRE", " PRESS FIRE "),
                   ("ESHUT", "LINE CLOSED "), ("EOPEN", " STILL OPEN "), ("ESOLD", " LINE SOLD  ")]

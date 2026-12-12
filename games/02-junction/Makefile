@@ -1,4 +1,4 @@
-# Branch Line
+# Junction
 CHECK = node $(HOME)/.claude/skills/atari-2600/scripts/check.mjs
 ROM = build/line.bin
 
@@ -26,7 +26,7 @@ compare: $(ROM)
 
 # Copy the cartridge file to its page on the site, and build the manual's page.
 site: $(ROM)
-	cp $(ROM) ../../site/branch-line/line.bin
+	cp $(ROM) ../../site/junction/line.bin
 	python3 ../../site/build.py
 
 # A copy that starts with all four tracks busy, for the site's picture of the line.

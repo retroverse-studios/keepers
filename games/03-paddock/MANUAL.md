@@ -227,7 +227,7 @@ The 1920s were a good time to charge money to look at a dinosaur. Museums had sp
 
 In October 1929 the New York stock market crashed, and the slump that followed was the deepest of the century. People who had paid for an afternoon out in 1928 did not have the money in 1932. Circuses, fairs and amusement parks closed in great numbers. Things were only a little better by 1934, where the game ends.
 
-The lesson is the one in Branch Line, a generation earlier: the parks that came through owed least when the crowds stopped.
+The lesson is the one in Junction, a generation earlier: the parks that came through owed least when the crowds stopped.
 
 ## A PARK ON THE 2600
 

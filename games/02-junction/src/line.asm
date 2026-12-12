@@ -1,4 +1,4 @@
-; line.asm: Branch Line.
+; line.asm: Junction.
 ;
 ; A 32K cartridge with a Superchip (type F4SC), 262 lines a frame.
 ;
