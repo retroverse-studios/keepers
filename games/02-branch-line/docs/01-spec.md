@@ -188,7 +188,7 @@ What this shows, and does not:
 
 `src/line.asm`, 32K with a Superchip. `make compare` holds it to the Python version: a code player works the junction and the office in Python, the same stick pushes and button presses go to the cartridge in an emulator, and the cartridge's memory is compared with the Python version after every tick.
 
-- **The picture.** Each track is a band of 36 lines. A band draws the engine with one sprite and the stationmaster or the washout with the other. The background is written twice a line, so the junction and the far station can differ.
+- **The picture.** Each track is a band of 36 lines. A band draws the engine with one sprite and the stationmaster or the washout with the other. The second sprite's colour changes line by line, so the stationmaster wears the arcade attendant's clothes. The background is written twice a line, so the junction and the far station can differ.
 - **The rules** run in eight slices over the four frames of a tick, one before the picture and one after it in each frame: the stationmaster, the four trains, the clock, the money for the top line, and the stick.
 - **Prices.** The list price for each level, place, good and season is in a table, and so is the price after each step of glut. Nothing is multiplied while a train unloads.
 - **Memory.** The trains' slower-changing state, the yard, the stations' stock and the 25 gluts are in the Superchip.

@@ -139,6 +139,16 @@ def main():
             picture(f, f"Master{i}", art, MASTER_TOP)
         picture(f, "WashGfx", WASH, RAIL_TOP + 2)
         f.write("GfxEnd\n")
+        # The stationmaster's colours, line by line: the arcade attendant's cap,
+        # face, white shirt, blue trousers and dark shoes. One figure for the series.
+        dress = [0xF4, 0xF4, 0x3C, 0x3C, 0x0E, 0x0E, 0x0E, 0x86, 0x86, 0x04]
+        assert len(dress) == len(rows(MASTER[0]))
+        col = [0] * BAND_H
+        for i, c in enumerate(dress):
+            col[MASTER_TOP - i] = c
+        f.write("        IF (* & 255) > %d\n        ALIGN 256\n        ENDIF\nColPage\n" % (255 - 2 * BAND_H))
+        table(f, "ColMaster", col)
+        table(f, "ColWash", [0x9C] * BAND_H)
         table(f, "TrainLo", [f"<Train{n.title()}" for n in TRAINS])
         shape(f, "A", ("Pf1R", 0x03, 0x01), 0x00)        # the station at dots 112 to 119, the rail to 111
         shape(f, "B", ("Pf0R", 0xC0, 0x80), 0xFF)        # the station at 144 to 151, the rail to 143

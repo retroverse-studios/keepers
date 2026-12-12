@@ -71,3 +71,7 @@ Michael agreed these before its rules were written.
 | The player is the stationmaster, and walks | The series' way of playing. It makes time the thing spent: a walk out to a breakdown leaves the other trains standing |
 | Tracks are opened in a fixed order, not laid | Laying track freely needs a map the cartridge cannot hold or draw |
 | Steam branch lines, 1890 to 1899, ten years at about a minute a season | A game of about 40 minutes, as the arcade is. A slump in the middle years gives it the arcade's shape: good years, lean years, and debt |
+
+## One keeper, 2026-12-12
+
+The walking figure is dressed the same in every game: brown cap, white shirt, blue trousers, dark shoes. Michael asked for this after seeing the stationmaster in plain white beside the arcade's attendant. The colours are the arcade attendant's. The size may differ: the attendant is 18 lines tall and the stationmaster 10, because a railway band also has to hold a track and an engine.

@@ -81,6 +81,7 @@ P1G             ds 4
 P1C             ds 4
 G0              ds 2
 G1              ds 2
+C1              ds 2            ; the colours of player 1 in a band
 T48Ptr          ds 12
 T48Line         ds 1
 T48Tmp          ds 1
@@ -236,7 +237,7 @@ RetEnd          = $FFB0         ; which leaves for the title
         lda P1G+{1}
         sta G1
         lda P1C+{1}
-        sta COLUP1
+        sta C1                  ; his colours, line by line
         lda P0Ref+{1}
         sta REFP0
         lda #COL_PF
@@ -252,14 +253,15 @@ RetEnd          = $FFB0         ; which leaves for the title
         lda (G1),y
         tax
         lda (G0),y
-        sta WSYNC
-        jmp .line
-.line   sta GRP0
+.line   sta WSYNC
+        sta GRP0
         stx GRP1
         lda Pf0L{2},y
         sta PF0                 ; before the beam reaches the picture
         lda Pf1L{2},y
         sta PF1
+        lda (C1),y
+        sta COLUP1              ; by dot 16, where a track starts
         lda Pf2{2},y
         sta PF2
         lda Pf0R{2},y
@@ -271,7 +273,6 @@ RetEnd          = $FFB0         ; which leaves for the title
         lda (G1),y
         tax
         lda (G0),y
-        sta WSYNC
         jmp .line
 .out
         IF ((.line) / 256) != ((.out) / 256)
@@ -332,6 +333,8 @@ TBack                           ; a new game: clear all but the choices made
         lda #>GfxPage
         sta G0+1
         sta G1+1
+        lda #>ColPage
+        sta C1+1
         jmp CallI               ; set the game up, in bank 1
 IBack
         jsr Plan
@@ -439,12 +442,14 @@ Plan
         sta P1X,x
         lda #<WashGfx
         sta P1G,x
-        lda #COL_WASH
+        lda #<ColWash
         bne .setC1
 .noWash cpx Row
         beq .master
         lda #<BlankGfx
         sta P1G,x
+        lda #<ColWash           ; any colours: the pointer must stay in its page
+        sta P1C,x
         lda #X0
         sta P1X,x
         jmp .next
@@ -463,7 +468,7 @@ Plan
         beq .setM
 .alt    ldy #<Master1
 .setM   sty P1G,x
-        lda #COL_MASTER
+        lda #<ColMaster
 .setC1  sta P1C,x
 .next   dex
         bmi .sound
