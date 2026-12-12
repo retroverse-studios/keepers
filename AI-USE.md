@@ -11,7 +11,7 @@ Working under Michael Borck's direction, generative AI models helped with:
 - **The tests.** The code players, the balance runs, and the tool that runs the cartridge beside the Python version.
 - **The art.** The machines, the attendant, the children and the lettering on the cartridge, drawn as small grids in the build tools. The painting at the top of the site was made with a generative image model run on his own machine; `art/README.md` has the prompt and the seed. There is no box art yet.
 - **The sound.** The cartridge's sound effects.
-- **The text and the site.** This file, the README and the web pages.
+- **The text and the site.** This file, the README, the manual and the web pages.
 
 ## What Michael did
 

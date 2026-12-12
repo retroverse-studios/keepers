@@ -27,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Leave the player's build tools out of the site
-        run: rm -rf site/player-src
+        run: rm -rf site/player-src site/build.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

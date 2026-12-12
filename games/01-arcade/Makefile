@@ -30,9 +30,10 @@ play:
 	cd sims && python3 play.py
 balance:
 	cd sims && python3 balance.py 40 -v
-# Copy the cartridge file to its page on the site.
+# Copy the cartridge file to its page on the site, and build the manual's page.
 site: $(ROM)
 	cp $(ROM) ../../site/arcade/arcade.bin
+	python3 ../../site/build.py
 
 clean:
 	rm -rf build src/gen

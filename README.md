@@ -41,6 +41,6 @@ games/      one folder per game, each with a BRIEF.md
 site/       the web site: the series page and a page per game with a browser player
 ```
 
-`site/player` is the 6502.ts emulator, built from `site/player-src` with `npm install && npm run build`. In `games/01-arcade`, `make site` copies the cartridge file to its page. The site is static: `site/` is served as it is, at keepers.retroverse.studio.
+`site/player` is the 6502.ts emulator, built from `site/player-src` with `npm install && npm run build`. In `games/01-arcade`, `make site` copies the cartridge file to its page and builds the manual's page from [`MANUAL.md`](games/01-arcade/MANUAL.md). The site is static: `site/` is served as it is, at keepers.retroverse.studio.
 
 Code is under the MIT licence (`LICENSE`). The written text is CC BY-NC 4.0 (`LICENSE-DOCS`).

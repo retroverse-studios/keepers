@@ -127,3 +127,16 @@ footer p { max-width: 48rem; }
 .intro figcaption { color: var(--dim); font-size: .85rem; margin-top: .4rem; }
 .intro figure { margin: 0; }
 .games p b { color: var(--ink); font-weight: 600; }
+
+/* ---- the manual ---- */
+.manual { max-width: 46rem; margin: 0 auto; padding: 2rem 16px 4rem; }
+.manual h1 { font-size: clamp(2.6rem, 9vw, 4.5rem); margin-top: 1rem; }
+.manual h1 + h3 { font: 600 .8rem/1.5 var(--mono); letter-spacing: .12em; color: var(--dim); text-transform: uppercase; margin-top: 0; }
+.manual h2 { border-bottom: 3px solid var(--cabinet); padding-bottom: .4rem; letter-spacing: .08em; text-transform: uppercase; font-size: 1.2rem; }
+.manual hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0; }
+.manual table { border-collapse: collapse; width: 100%; font-size: .95rem; margin: 1rem 0; display: block; overflow-x: auto; }
+.manual th, .manual td { border-bottom: 1px solid var(--line); padding: .5rem .6rem; text-align: left; vertical-align: top; }
+.manual th { color: var(--dim); font-weight: 600; }
+.manual img { display: block; margin: 1.25rem 0 .25rem; border: 1px solid var(--line); background: #000; width: min(100%, 30rem); }
+.manual em { color: var(--dim); }
+.manual ol li, .manual ul li { margin: .3rem 0; }
