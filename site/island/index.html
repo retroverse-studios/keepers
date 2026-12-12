@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Island · Keepers</title>
+<meta name="description" content="Island, game 5 of Keepers: govern a settlement on a small island from 1720 to 1729 on an Atari 2600. Gather the harvest, house the people, mend what the storms break, and last through the dry years. Play it in the browser or download the cartridge.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%230c0a10%27/%3E%3Crect x=%274%27 y=%272%27 width=%278%27 height=%2712%27 fill=%27%23e8904c%27/%3E%3Crect x=%275%27 y=%274%27 width=%276%27 height=%274%27 fill=%27%230c0a10%27/%3E%3Crect x=%277%27 y=%2710%27 width=%272%27 height=%272%27 fill=%27%23fcd84c%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="../">Keepers</a>
+  <nav>
+    <a href="#play" aria-current="page">Play</a>
+    <a href="#rules">How to play</a>
+    <a href="manual.html">Manual</a>
+    <a href="#download">Download</a>
+    <a href="../#games">The series</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+
+<section class="hero">
+  <div>
+    <p class="over">Keepers · Game 5 of 6 · Early build</p>
+    <h1>Island</h1>
+    <p class="lede">Feed them, house them, and mend what the storm leaves.</p>
+    <p>Spring 1720. A trading company has put sixteen settlers on a small island and made you their governor, with a farm, a block of houses and a debt. The settlers pay a tax, and more of them come if there is food and a roof.</p>
+    <p>What the farms and boats make has to be gathered by hand, and it spoils if it waits. What a storm breaks stays broken until you walk there. For six years the rain is kind. From 1726 it fails, and the storms come. Still be governor at the end of 1729.</p>
+    <div class="buttons">
+      <a class="btn primary" href="#play">Play in the browser</a>
+      <a class="btn" href="manual.html">Read the manual</a>
+      <a class="btn" href="#download">Download</a>
+    </div>
+  </div>
+  <img class="shot" src="pictures/island.png" width="640" height="424" alt="The island: five rows of six squares with farms, houses, boats and a workshop, the governor on a path below one row and a rain cloud crossing another">
+</section>
+
+<section id="play">
+  <h2>Play in the browser</h2>
+  <p>The whole game is here, in an early build: the pictures are first drafts and the numbers will change. It has no music. It was last changed on 13 December 2026.</p>
+  <div class="player">
+    <div class="screen" id="screen" tabindex="0" aria-label="The game screen. Click it, then use the arrow keys and Space.">
+      <canvas id="tv"></canvas>
+      <div class="cover" id="cover">
+        <img src="pictures/title.png" width="640" height="424" alt="">
+        <button class="btn primary" id="power" type="button">Switch on</button>
+        <span class="keys" id="status">The cartridge runs in a 2600 emulator in your browser.</span>
+      </div>
+    </div>
+    <div class="side">
+      <h3>Controls</h3>
+      <table class="controls">
+        <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>Walk to the next square</td></tr>
+        <tr><td><kbd>Space</kbd> at something broken</td><td>Mend it</td></tr>
+        <tr><td><kbd>Space</kbd> at a farm, boat or workshop that is ready</td><td>Gather what it has made</td></tr>
+        <tr><td><kbd>Space</kbd> pressed afresh, with no work waiting</td><td>Open the square's page</td></tr>
+        <tr><td>On a page</td><td><kbd>↑</kbd> <kbd>↓</kbd> choose a line, <kbd>Space</kbd> does it</td></tr>
+        <tr><td>On the title</td><td><kbd>↑</kbd> <kbd>↓</kbd> choose level or sound, <kbd>←</kbd> <kbd>→</kbd> change it, <kbd>Space</kbd> starts</td></tr>
+      </table>
+      <p class="keys">Click the screen first, so the keys go to the game. A gamepad works too.</p>
+      <h3>Console</h3>
+      <div class="switches" role="group" aria-label="Console switches">
+        <button class="btn" id="select" type="button" disabled>SELECT</button>
+        <button class="btn" id="reset" type="button" disabled>RESET</button>
+      </div>
+      <p class="keys">RESET goes back to the title. On the title, SELECT changes the level.</p>
+    </div>
+  </div>
+</section>
+
+<section id="rules">
+  <h2>How to play</h2>
+  <p>The <a href="manual.html">manual</a> has the whole of it, with the buildings' table, tips, the years the game is set in and how a 2600 runs a game like this. In short: you start below your farm. The white bar under it grows to four dots: then press fire to gather the food. Walk to an empty square and press fire for its page, where the building is done. The bottom line shows the people, the food and the mood.</p>
+  <div class="shots">
+    <figure><img src="pictures/title.png" width="640" height="424" alt="The title screen, with a row of buildings, the governor walking below them, the level set to normal and the sound on"><figcaption>Three levels. Easy starts you with more cash.</figcaption></figure>
+    <figure><img src="pictures/build.png" width="640" height="424" alt="An empty square's page, in green: a farm, its cost of $800, the 20 food it makes and a hand's wages, and a menu to build it or see the next kind"><figcaption>An empty square: what could stand there, and what it would cost.</figcaption></figure>
+    <figure><img src="pictures/square.png" width="640" height="424" alt="A building's page, in brown: how near it is to ready, what it makes, a hand's wages, and a menu to hire a hand or sell the building"><figcaption>A building's page: hire a hand, or pull it down.</figcaption></figure>
+    <figure><img src="pictures/books.png" width="640" height="424" alt="The books, in purple: cash, debt, the season's costs, the tax to come, hands that can be hired and what the island is worth, with lines for the loan, the tax and resigning"><figcaption>The books, with the loan and the tax.</figcaption></figure>
+    <figure><img src="pictures/end.png" width="640" height="424" alt="The end screen, in green: resigned in 1724 with 57 people, ranked a town, with three badges"><figcaption>The end: a rank from the number of people, and badges.</figcaption></figure>
+  </div>
+  <ul class="facts">
+    <li><b>Thirty squares</b>Five rows of six. The ends of each row are shore, for boats and sea walls. The rest is land.</li>
+    <li><b>Gather by hand</b>A farm, boat or workshop is ready every five weeks. Left two and a half weeks more, what it made is lost.</li>
+    <li><b>Hands</b>A hired hand gathers for you. One can be hired for every eight people, and each is paid every season.</li>
+    <li><b>People</b>They eat every week and need a roof. Fed and housed, more arrive. Hungry, they leave.</li>
+    <li><b>Mood</b>It rises when all is well and falls with hunger, crowding and a high tax. At nothing, the people send you home.</li>
+    <li><b>The tax</b>Four rates. It is the island's income, and the dearer rates cost the mood every week.</li>
+    <li><b>Rain and storms</b>One cloud at a time crosses one row. Rain brings the farms on. A storm breaks what it passes over, and always takes a boat.</li>
+    <li><b>Sea walls</b>A wall stops a storm at the shore and is broken by it. Mending is your walk.</li>
+    <li><b>The bad years</b>From 1726 to 1728 the farms grow half as fast and the storms come three times as often.</li>
+    <li><b>The end</b>Be recalled for debt, be sent home, resign, or reach the end of 1729, and you get a rank from the number of people, from IN THE RED up to FREE PORT, and badges: DEBT FREE, NEVER HUNGRY, CONTENT, EVERY KIND.</li>
+  </ul>
+</section>
+
+<section id="download">
+  <h2>Download</h2>
+  <p>The cartridge file runs in a 2600 emulator such as Stella, or on a real console through a flash cartridge such as a Harmony. It is a 32K cartridge with a Superchip (type F4SC), for NTSC consoles.</p>
+  <div class="buttons">
+    <a class="btn primary" href="island.bin" download>Cartridge file <small>island.bin · 32 KB</small></a>
+    <a class="btn" href="https://github.com/retroverse-studios/keepers/tree/main/games/05-island">Source <small>MIT</small></a>
+    <a class="btn" href="manual.html">Manual</a>
+    <a class="btn" href="https://github.com/retroverse-studios/keepers/blob/main/games/05-island/docs/01-spec.md">The rules in full</a>
+  </div>
+  <p class="keys">In Stella: the arrow keys walk, <kbd>Space</kbd> is fire, <kbd>F1</kbd> is SELECT and <kbd>F2</kbd> is RESET. If Stella does not pick the cartridge type itself, set it to F4SC in the game's properties.</p>
+  <div class="buttons">
+    <a class="btn" href="../">See the whole series</a>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  <p>The series idea and the game ideas are Michael Borck's. The specs, the code, the pictures, the sound, the test tools and these pages were developed with the help of generative AI models, working under his direction. He reviewed, edited and approved the work. <a href="https://github.com/retroverse-studios/keepers/blob/main/AI-USE.md">How AI is used</a>.</p>
+  <p>Code under the MIT licence. Text © Michael Borck, CC BY-NC 4.0. The browser player is <a href="https://github.com/6502ts/6502.ts">6502.ts</a> by Christian Speckner, MIT licence. Atari and Atari 2600 are trademarks of Atari Interactive, Inc. This is an independent project, not made or endorsed by Atari.</p>
+  <p><a href="https://retroverse.studio">RetroVerse Studios</a> · <a href="https://2600.retroverse.studio/">More 2600 games</a> · <a href="https://worlds.retroverse.studio/">Cartridge Worlds</a></p>
+</div></footer>
+
+<script src="../player/player.js"></script>
+<script>
+(function () {
+  var screen = document.getElementById('screen');
+  var cover = document.getElementById('cover');
+  var power = document.getElementById('power');
+  var status = document.getElementById('status');
+  var reset = document.getElementById('reset');
+  var select = document.getElementById('select');
+  if (!window.KeepersPlayer) {            // the player's script did not arrive
+    power.disabled = true;
+    status.textContent = 'The player did not load. Reload the page to try again.';
+    return;
+  }
+  var player = window.KeepersPlayer.mount({
+    canvas: document.getElementById('tv'),
+    rom: 'island.bin',
+    worker: '../player/worker.js',
+    keys: screen
+  });
+
+  power.addEventListener('click', function () {
+    power.disabled = true;
+    status.textContent = 'Loading...';
+    player.start().then(function () {
+      cover.hidden = true;
+      [reset, select].forEach(function (b) { b.disabled = false; });
+      screen.focus();
+    }).catch(function (e) {
+      power.disabled = false;
+      status.textContent = 'The emulator could not start: ' + e.message;
+    });
+  });
+
+  // RESET and SELECT are held while the button is down, as on the console,
+  // and for a tenth of a second at least: the game reads them once a frame.
+  function hold(button, set) {
+    var since = 0, isDown = false;
+    function down(e) { e.preventDefault(); if (!isDown) { isDown = true; since = Date.now(); set(true); } }
+    function up() {
+      if (!isDown) return;
+      isDown = false;
+      setTimeout(function () { set(false); }, Math.max(0, 100 - (Date.now() - since)));
+      screen.focus();
+    }
+    button.addEventListener('pointerdown', down);
+    button.addEventListener('pointerup', up);
+    button.addEventListener('pointerleave', up);
+    button.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') down(e); });
+    button.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') up(); });
+  }
+  hold(reset, player.reset);
+  hold(select, player.select);
+
+  // Keep the arrow keys and Space for the game while the screen has focus.
+  screen.addEventListener('keydown', function (e) {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].indexOf(e.key) >= 0) e.preventDefault();
+  });
+  screen.addEventListener('click', function () { screen.focus(); });
+  window.addEventListener('resize', function () { player.resize(); });
+})();
+</script>
+</body>
+</html>

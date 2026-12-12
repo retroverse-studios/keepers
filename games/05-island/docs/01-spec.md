@@ -1,12 +1,14 @@
 # Island: the rules
 
-**Status, 2026-12-13:** rules in Python and nothing else. There is no cartridge yet. The rules were written and tuned with code players only. Every number here is a starting point.
+**Status, 2026-12-13:** a whole game on a cartridge, `src/island.asm`, in an early build, held to this file's rules. The rules were written and tuned with code players only. Every number here is a starting point.
 
-The rules are `sims/island_model.py`. That file is the authority: where this page and the file differ, the file is right. The cartridge will be held to it step by step, as the other Keepers cartridges are held to theirs.
+The rules are `sims/island_model.py`. That file is the authority: where this page and the file differ, the file is right. The cartridge is held to it step by step, as the other Keepers cartridges are held to theirs.
 
 ```
 make test       ten checks on the rules
 make balance    how seventeen kinds of code player get on
+make run        the cartridge, in Stella
+make compare    the cartridge beside the Python rules, tick by tick
 ```
 
 ## The game in one paragraph
@@ -117,26 +119,26 @@ Badges: DEBT FREE; NEVER HUNGRY (the stores never ran short); CONTENT (mood 75 o
 
 Eight games each, on the normal level. "In place" means still governor at the end of 1729.
 
-| Player | In place | People at the end |
-| --- | --- | --- |
-| Does nothing | 0 of 8, recalled by 1725 | |
-| Stands at the farm and gathers | 3 of 8 | 12 |
-| Builds nothing, hires hands | 3 of 8 | about 12 |
-| Four buildings, no hands | 4 of 8 | about 25 |
-| Eight buildings, hands | 6 of 8 | about 33 |
-| Careful: builds as money allows, only food from 1725 | 8 of 8 | about 89 |
-| Careful, stops at sixteen buildings | 8 of 8 | about 53 |
-| Careful, never mends | 5 of 8 | about 47 |
-| Careful, no hands | 8 of 8 | about 80 |
-| Careful, low tax all through | 6 of 8, but in the red | about 80 |
-| Careful, high tax all through | 0 of 8, sent home in 1721 | |
-| Careful, no tax | 0 of 8, recalled in 1722 | |
-| Greedy: borrows to the limit | 6 of 8 | about 97 |
-| Timid: borrows nothing more | 8 of 8 | about 80 |
+| Player | In place |
+| --- | --- |
+| Does nothing | 0 of 8, recalled |
+| Stands at the farm and gathers | 3 of 8 |
+| Builds nothing, hires hands | 4 of 8 |
+| Four buildings, no hands | 7 of 8 |
+| Eight buildings, hands | 6 of 8 |
+| Careful: builds as money allows, only food from 1725 | 8 of 8, with 75 to 95 people |
+| Careful, stops at sixteen buildings | 8 of 8, with 38 to 57 people |
+| Careful, never mends | 3 of 8 |
+| Careful, no hands | 8 of 8, with 73 to 90 people |
+| Careful, low tax all through | 5 of 8 |
+| Careful, high tax all through | 0 of 8, sent home |
+| Careful, no tax | 0 of 8, recalled |
+| Greedy: borrows to the limit | 7 of 8 |
+| Timid: borrows nothing more | 8 of 8, with 58 to 89 people |
 
 What this says, and what is still wrong:
 
-- Doing nothing loses and care wins. A small island is a coin toss in the dry years, because it has no spare farm.
+- Doing nothing loses and care wins. An island that never grows past its first farm is a coin toss in the dry years.
 - The mood sits at 99 for most of a careful game. It matters only when food runs out. It needs more to pull it down.
 - A code player with no hands does nearly as well as one with them, because it never tires of walking. A person will not keep thirty squares gathered.
 - Borrowing to the limit is hardly punished on the normal level.
@@ -146,4 +148,4 @@ What this says, and what is still wrong:
 - The school, the watchtower and raids, from the brief.
 - Two governors on two islands.
 - An island whose shape changes from game to game.
-- Any picture or sound.
+- Finished pictures. The squares, the governor and the clouds are first drafts, and the sea is not drawn.

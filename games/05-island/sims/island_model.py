@@ -20,7 +20,7 @@ SQUARES = ROWS * COLS
 START_HOUSES, START_FARM = 14, 15        # the middle row: houses and a farm, side by side
 START_AT = 15                            # the governor starts at the farm
 
-NONE, UP, DOWN, LEFT, RIGHT = 0, 1, 2, 3, 4
+NONE, LEFT, RIGHT, UP, DOWN = 0, 1, 2, 3, 4      # the stick, as the cartridge numbers it
 
 # name, year on sale, cost, where (0 land, 1 shore), makes (0 nothing, 1 food, 2 money),
 # how much, a hand's wage a season, upkeep a season
@@ -100,7 +100,7 @@ class Island:
     def __init__(self, seed=1, level=1):
         self.L = LEVELS[level]
         self.level = level
-        self.rand = (seed * 0x9E37 + 0x1234) & 0xFFFF or 1
+        self.rand = seed & 0xFFFF or 1
         self.tick = self.week = self.season = 0
         self.turn = 0                           # whose row's turn it is
         self.kind = [NO_KIND] * SQUARES
@@ -266,7 +266,7 @@ class Island:
             d["JobSq"] = self.job[1]
         if self.cloud:
             d.update({"CloudRow": self.cloud_row, "CloudCol": self.cloud_col,
-                      "CloudDir": self.cloud_dir, "CloudTicks": self.cloud_ticks})
+                      "CloudDir": self.cloud_dir & 0xFF, "CloudTicks": self.cloud_ticks})
         for i in range(SQUARES):
             d[f"SKIND+{i}"] = self.kind[i]
             d[f"SGROW+{i}"] = self.grow[i]
