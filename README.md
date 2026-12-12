@@ -2,7 +2,7 @@
 
 Five management games for the Atari 2600. In each one you run a small business or settlement, month by month, and try to keep it open. "Going concern" is the accountant's term for a business that is still trading. The series name and every game name are working titles.
 
-**Status, 2026-12-12:** briefs only. No spec, no code. The arcade is the first to be built.
+**Status, 2026-12-12:** five briefs. The arcade, first to be built, has its rules written and playable in a terminal. No cartridge code yet.
 
 | # | Folder | You run | Brief |
 | --- | --- | --- | --- |
