@@ -2184,9 +2184,7 @@ TitleLoop
         lda T0
         sta TPrev
         lda T1
-        ldx TSel                ; 0 level, 1 sound, 2 credits, 3 the credits are showing
-        cpx #3
-        bcs .noLine
+        ldx TSel                ; 0 level, 1 sound
         and #$10                ; up
         beq .noUp
         dex
@@ -2195,7 +2193,7 @@ TitleLoop
 .noUp   lda T1
         and #$20                ; down
         beq .noLine
-        cpx #2
+        cpx #1
         bcs .noLine
         inx
 .setSel stx TSel
@@ -2233,13 +2231,7 @@ TitleLoop
 .noTurn lda T1
         lsr
         bcc .stay
-        lda TSel
-        cmp #2
-        bcc .go
-        eor #1                  ; fire on CREDITS shows them, and fire again hides them
-        sta TSel
-        bne .stay
-.go     lda TFrames             ; fire: the time spent here is the seed
+        lda TFrames             ; fire: the time spent here is the seed
         ora #1
         sta Rand
         lda TFrames+1
@@ -2268,26 +2260,7 @@ TitleLoop
         sta T2
         TLINE T2, TText48
         TGAP 20
-        lda TSel
-        cmp #3
-        bne .menu
-        ldx #LINE_STUDIO        ; the credits: who made it, and how
-        jsr TSetLine
-        lda #$0E
-        sta T2
-        TLINE T2, TText48
-        TGAP 6
-        ldx #LINE_AI
-        jsr TSetLine
-        TLINE T2, TText48
-        TGAP 6
-        ldx #LINE_FIRE
-        jsr TSetLine
-        lda #$06
-        sta T2
-        TLINE T2, TText48
-        jmp TWait
-.menu   lda #LINE_EASY
+        lda #LINE_EASY
         clc
         adc Level
         tax
@@ -2311,17 +2284,7 @@ TitleLoop
         ldx #$1E
 .dim2   stx T2
         TLINE T2, TText48
-        TGAP 6
-        ldx #LINE_CREDITS
-        jsr TSetLine
-        ldx #$06
-        lda TSel
-        cmp #2
-        bne .dim3
-        ldx #$1E
-.dim3   stx T2
-        TLINE T2, TText48
-        TGAP 20
+        TGAP 28
         ldx #LINE_FIRE
         jsr TSetLine
         lda TFrames

@@ -42,3 +42,7 @@ The word "kernel" on the 2600 means only the code that draws the picture, line b
 ## Published, 2026-12-12
 
 The repository is `retroverse-studios/keepers` on GitHub. The site is `site/`, served by GitHub Pages at keepers.retroverse.studio: a series page and a page for each game that can be played, with the cartridge running in the browser. Games not yet built are cards marked coming soon. Extras for later are listed in `later.md`.
+
+## No credits in the cartridge, 2026-12-12
+
+Michael decided the cartridge carries no credit line for now. Two lines cannot name the people whose work came before, and a fair list is a bigger job than it looks. The acknowledgements are on the site and in `AI-USE.md`. This departs from the studio rule that asks for a line in the cartridge; the cost is that a ROM passed on without the site says nothing about how it was made.
