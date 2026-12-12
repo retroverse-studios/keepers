@@ -191,13 +191,14 @@ What this shows, and does not:
 `src/park.asm`, 32K with a Superchip. `make compare` holds it to the Python version: a code player works the park and the pages in Python, the same stick pushes and button presses go to the cartridge in an emulator, and the cartridge's memory is compared with the Python version after every tick.
 
 - **The picture.** Each pen is a band of 28 lines. A band draws the pen's animal with one sprite, twice as wide as it is stored, and the keeper or an animal on the path with the other; when both are in one band they take turns, a frame each. The background is written twice a line, so the gate post and the fence can differ. The fence shows its state twice: by its colour, and by its rails, four when sound and fewer as it wears. The gate post is a missile, in the animal's colour, and a gauge of hunger: eight dots wide for a full animal, then four, two and one. A hungry animal is drawn grey, a starving one dark grey, and a sick one blinks.
+- **Where an animal stands.** A fed animal walks up and down its pen, a hungry one waits at the gate, one whose fence may give way pushes at the fence, and a sick one stands still. This is for show: the rules do not know where an animal stands, and an escape is still a roll of the dice each week the fence is weak.
 - **The queue.** Below the pens, one to six visitors stand at the gate, by last week's crowd. There are none when the path is cleared. This is for show: the rules do not use it.
 - **The rules** run in slices over the four frames of a tick, one before the picture and one after it in each frame: the keeper; the path, scares and the week's gate money; the week's other sums; the loose animals and the wardens; the clock and the season's account; the money for the top line; and the stick.
 - **The pages.** Left at a gate opens that pen's page; the books are reached from it. An escape opens the alarm page by itself. Time stops while a page is open.
 - **Memory.** The pens' state and the accounts are in the console's own memory. The Superchip holds each band's plan for the picture, the fences' grades, sickness, and where a loose animal is.
 - **Banks:** 0 the park's picture, 1 the rules, 2 the top line, 3 the title and the end screen, 5 the pages. Banks 4, 6 and 7 are empty.
 
-Rough edges: the animals stand still; there is no music; the rank and badges on the end screen are worked out by the cartridge alone and are outside the comparison; one frame is a line too long when the end screen is left.
+Rough edges: there is no music; the rank and badges on the end screen are worked out by the cartridge alone and are outside the comparison; one frame is a line too long when the end screen is left.
 
 ## Not decided
 

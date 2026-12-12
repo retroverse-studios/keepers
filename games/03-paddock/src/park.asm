@@ -10,7 +10,7 @@
 ; the picture (V) and one after (O), so a tick's work is cut into eight parts:
 ;
 ;   V0 the keeper                    O0 loose animals, the wardens
-;   V1 the path: open, and scares;   O1 nothing
+;   V1 the path: open, and scares;   O1 the week's stalls money
 ;      the week's gate money
 ;   V2 the week: the park's name,    O2 the clock: the season's account
 ;      the animals
@@ -41,6 +41,7 @@ K1C             = 45            ; its colours,
 K1N             = 50            ; its width;
 KPF             = 55            ; and the colour of the gate and the fence
 KRAIL           = 60            ; the fence's rails: a table in RailPage
+K0R             = 70            ; REFP0: which way the animal faces
 K0N             = 65            ; NUSIZ0: the gate post is wide for a fed animal, thin for a hungry one
 
 COL_STRIP       = $0E
@@ -219,6 +220,8 @@ RetEnd          = $FFA6         ; which leaves for the title
         sta GRP0
         sta GRP1
         sta ENAM0
+        lda SC_R+K0R+{1}
+        sta REFP0
         lda SC_R+K0X+{1}
         ldx #0
         jsr PosObject           ; a line: the pen's animal
@@ -343,6 +346,7 @@ IBack
         sta HMOVE
         sta WSYNC
         sta HMCLR
+        jsr Pace
         jsr Plan
         jmp VBack
 MainLoop
@@ -380,6 +384,7 @@ SBack
         sta GRP0
         sta GRP1
         sta ENAM0
+        sta REFP0               ; the last animal may have been facing the other way
         ; ---- the queue at the gate: more people for a bigger crowd, and
         ; none when the path is cleared
         lda #20
@@ -433,6 +438,7 @@ SBack
         sta NUSIZ0
         sta NUSIZ1
         jmp Bottom
+PacePhase .byte 0, 23, 41, 12, 52  ; so the five do not walk in step
 ; by how many are queueing, 0 to 6: one, two or three of each player
 QCopies0 .byte 0, 0, 1, 3, 3, 3, 3
 QCopies1 .byte 0, 0, 0, 0, 0, 1, 3
@@ -446,14 +452,32 @@ Bottom
         OVERSCAN_START
         jmp CallO
 OBack
-        lda Sub                 ; the season's account has just been done: there is no time
-        cmp #2                  ; left to plan the picture, and last frame's plan will do
+        IFCONST SLACK           ; a test build: time thrown away, to see how much is to spare
+        ldy #SLACK*13
+.burn   dey
+        bne .burn
+        ENDIF
+        lda OfficeOpen          ; a page is about to open: it needs no plan
+        bne .noPlan
+        lda Sub                 ; the picture is planned on the second and fourth frames of
+        beq .noPlan             ; a tick's four. The first has the loose animals to move,
+        cmp #2                  ; which can take most of the time there is; the third
+        beq .pace               ; places the animals in their pens
+        cmp #1
         bne .plan
-        lda Tick
-        ora Week
+        lda Tick                ; the second frame of a week's last tick counts the stalls'
+        cmp #TICKS_PER_WEEK-1   ; money, and has no time left
         beq .noPlan
 .plan   jsr Plan
-.noPlan inc Sub                 ; here, not after the wait: the wait ends late in the frame's last line
+        jmp .planned
+.pace   lda Tick                ; (nor has the frame of the season's account)
+        ora Week
+        beq .noPlan
+        jsr Pace
+        jmp .planned
+.noPlan jsr PlanSound
+.planned
+        inc Sub                 ; here, not after the wait: the wait ends late in the frame's last line
         lda Sub
         and #3
         sta Sub
@@ -467,9 +491,8 @@ OBack
 .going  lda OfficeOpen          ; a page has its own frames, in bank 5
         beq .floor
         jmp CallOffice
-OfficeBack                      ; from a page, part way through its last frame
-        jsr Plan
-.floor  jmp OWait
+OfficeBack                      ; from a page, late in its last frame: the picture's plan from
+.floor  jmp OWait               ; before the page will do for one frame
         ALIGN 16                ; keeps the wait inside one page
 OWait
         OVERSCAN_END
@@ -494,26 +517,78 @@ LooseHere
 .found  tya
         rts
 
+; Pace: where each pen's animal stands and which way it faces. This is for show:
+; the rules do not know where an animal stands. Once a tick, on the frame that
+; does not plan the picture.
+        SUBROUTINE
+Pace
+        ldx #PENS-1
+.pen    lda PKind,x
+        cmp #NO_KIND
+        beq .home
+        lda PState,x
+        bne .home
+        lda SC_R+PSICK,x
+        bne .next               ; sick: it stands where it is
+        lda PFence,x
+        cmp #WEAK
+        bcs .holds
+        lda Frame               ; the fence may go: it is at it, pushing
+        lsr
+        lsr
+        lsr
+        and #1
+        clc
+        adc #98
+        ldy #8
+        bne .set
+.holds  lda PHunger,x
+        cmp #HUNGRY
+        bcc .paces
+        lda #22                 ; hungry: it waits at the gate
+        ldy #0
+        beq .set
+.paces  lda TickNo              ; it walks up and down its pen
+        lsr
+        clc
+        adc PacePhase,x
+        and #63
+        ldy #8                  ; going out, facing the fence
+        cmp #32
+        bcc .step
+        eor #63                 ; coming back, facing the gate
+        ldy #0
+.step   clc
+        adc #40
+        bne .set
+.home   lda HomeX,x
+        ldy #0
+.set    sta SC_W+K0X,x
+        tya
+        sta SC_W+K0R,x
+.next   dex
+        bpl .pen
+        jmp PlanSound
+
 ; Plan: what each band draws on the next frame.
         SUBROUTINE
 Plan
         ldx #PENS-1
-.band   lda HomeX,x             ; ---- the pen's own animal
-        sta SC_W+K0X,x
-        lda #$F8                ; an empty pen's gate post: plain, or faint if not built
+.band   lda #$F8                ; ---- the pen's own animal. An empty pen's gate post: plain, or faint if not built
         cpx Built
         bcc .post
         lda Faint,x
 .post   sta SC_W+K0C,x
         lda #$25                ; the gate post: four dots, unless an animal says otherwise
         sta SC_W+K0N,x
-        lda #<BlankGfx
         ldy PKind,x
         cpy #NO_KIND
-        beq .set0
+        beq .none
         ldy PState,x
-        bne .set0               ; it is out
-        ldy PKind,x
+        beq .isIn
+.none   lda #<BlankGfx          ; no animal, or it is out
+        jmp .set0
+.isIn   ldy PKind,x
         lda PHunger,x           ; the gate post is a gauge: eight dots wide for a full
         cmp #FEED_AT            ; animal, then four, two and one as it gets hungrier
         lda #$35
@@ -553,7 +628,8 @@ Plan
         bne .other
         tya
         bmi .keeper
-        lda Frame
+        lda Sub                 ; turn about, each time the picture is planned
+        lsr
         lsr
         bcs .animal
 .keeper lda MX
@@ -644,9 +720,10 @@ Plan
         lda #$38                ; wearing thin
 .setPf  sta SC_W+KPF,x
         dex
-        bmi .sound
+        bmi PlanSound
         jmp .band
-.sound  lda SndT                ; ---- the sound
+PlanSound
+        lda SndT                ; ---- the sound
         beq .quiet
         ldx Snd
         cmp #$FF
@@ -1130,14 +1207,42 @@ WeekA
         rol
         asl ProdLo
         rol
-        sta T2                  ; the visitors who came, in tens
         ldy Price
         jsr Mul8
         sta T1
         lda ProdLo
         sta T0
-        ldy #0                  ; the stalls: a sixteenth of a dollar from each visitor
-        ldx #PENS-1             ; for each animal worth seeing
+        clc
+        adc Cash
+        sta Cash
+        lda Cash+1
+        adc T1
+        sta Cash+1
+        jsr CapCash
+        clc
+        lda Takings
+        adc T0
+        sta Takings
+        lda Takings+1
+        adc T1
+        sta Takings+1
+        rts                     ; OpenTicks is cleared by WeekB, which needs it for the stalls
+
+; ---- the week's stalls money, between the two parts
+        SUBROUTINE
+WeekS
+        lda Crowd               ; the stalls: a sixteenth of a dollar from each visitor who
+        ldy OpenTicks           ; came, for each animal worth seeing
+        jsr Mul8
+        asl ProdLo
+        rol
+        asl ProdLo
+        rol
+        sta T2                  ; the visitors who came, in tens
+        lda #0
+        sta OpenTicks
+        tay
+        ldx #PENS-1
 .seen   lda PKind,x
         cmp #NO_KIND
         beq .not
@@ -1168,28 +1273,17 @@ WeekA
         inc Stalls+1
 .s1     lda ProdLo
         clc
-        adc T0
-        sta T0
+        adc Takings
+        sta Takings
         bcc .s2
-        inc T1
-.s2     lda T0
+        inc Takings+1
+.s2     lda ProdLo
         clc
         adc Cash
         sta Cash
-        lda Cash+1
-        adc T1
-        sta Cash+1
-        jsr CapCash
-        clc
-        lda Takings
-        adc T0
-        sta Takings
-        lda Takings+1
-        adc T1
-        sta Takings+1
-        lda #0
-        sta OpenTicks
-        rts
+        bcc .s3
+        inc Cash+1
+.s3     jmp CapCash
 
 ; ---- the week, second part: the park's name, the animals, a storm
         SUBROUTINE
@@ -1510,8 +1604,13 @@ OLogic
         jsr Wardens
         jmp .done
 .not0   cmp #1
-        beq .done
-        cmp #2
+        bne .not1
+        lda Tick
+        cmp #TICKS_PER_WEEK-1
+        bne .done
+        jsr WeekS
+        jmp .done
+.not1   cmp #2
         bne .stick
         jsr DoClock
         jmp .done
