@@ -453,3 +453,32 @@ class Park:
         if self.season == SEASONS:
             self.season = SEASONS - 1
             self.over = "survived"
+
+    # ---- for tools/compare.py: the cartridge's memory, by its names
+    def dump(self):
+        d = {"Rand": self.rand & 0xFF, "Rand+1": self.rand >> 8,
+             "Tick": self.tick, "Week": self.week, "Season": self.season,
+             "Cash": (self.cash // 10) & 0xFF, "Cash+1": (self.cash // 10) >> 8,
+             "Debt": (self.debt // 10) & 0xFF, "Debt+1": (self.debt // 10) >> 8,
+             "Takings": (self.takings // 10) & 0xFF, "Takings+1": (self.takings // 10) >> 8,
+             "LastTake": (self.last_takings // 10) & 0xFF, "LastTake+1": (self.last_takings // 10) >> 8,
+             "Short": int(self.short), "Escapes": min(255, self.escapes),
+             "Over": {None: 0, "closed": 1, "survived": 2, "shut": 3}[self.over],
+             "Built": sum(self.built), "Row": self.row, "MX": self.x, "Busy": self.busy,
+             "Job": {None: 0, "feed": 1, "mend": 2, "dart": 3}[self.job[0] if self.job else None],
+             "Price": self.price, "Name": self.name, "Hurt": self.hurt, "Cleared": int(self.cleared),
+             "WardenT": self.warden_t, "Pending": int(self.pending), "OpenTicks": self.open_ticks,
+             "Crowd": self.crowd}
+        if self.job:
+            d["JobT"] = self.job[1]
+        for p in range(PENS):
+            d[f"PKind+{p}"] = self.kind[p]
+            if self.built[p]:
+                d[f"PFence+{p}"] = self.fence[p]
+                d[f"PGRADE+{p}"] = self.grade[p]
+            if self.kind[p] != NO_KIND:
+                d.update({f"PState+{p}": self.state[p], f"PHunger+{p}": self.hunger[p],
+                          f"PSICK+{p}": self.sick[p]})
+                if self.state[p] == LOOSE:
+                    d.update({f"PPATH+{p}": self.path_row[p], f"PMOVE+{p}": self.move_t[p]})
+        return d
