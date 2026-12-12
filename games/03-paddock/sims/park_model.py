@@ -19,12 +19,12 @@ PENS = 5
 #   danger (chance in 256 that a visitor is hurt, each scare), ticks to a move when loose,
 #   meat-eater, hands' wages a season
 ANIMALS = [
-    ("IGUANODON",   0, 1500, 24, 30, 16, 2,  6, 24, False, 200),
-    ("STEGOSAUR",   0, 2500, 26, 50, 14, 2, 10, 28, False, 400),
-    ("TRICERATOPS", 0, 4000, 30, 80, 18, 3, 20, 20, False, 900),
-    ("BRACHIOSAUR", 1, 6000, 34, 200, 22, 3,  8, 32, False, 1800),
-    ("ALLOSAUR",    1, 8000, 40, 150, 18, 5, 48, 12, True,  2400),
-    ("TYRANNOSAUR", 3, 12000, 48, 250, 20, 6, 72, 10, True, 4000),
+    ("IGUANODON",   0, 1500, 28, 30, 16, 2,  6, 24, False, 200),
+    ("STEGOSAUR",   0, 2500, 20, 50, 14, 2, 10, 28, False, 400),
+    ("TRICERATOPS", 0, 4000, 22, 80, 18, 3, 20, 20, False, 800),
+    ("BRACHIOSAUR", 1, 6000, 26, 200, 22, 3,  8, 32, False, 1400),
+    ("ALLOSAUR",    1, 8000, 32, 150, 18, 5, 48, 12, True,  1800),
+    ("TYRANNOSAUR", 3, 12000, 38, 250, 20, 6, 72, 10, True, 2600),
 ]
 KINDS = len(ANIMALS)
 NO_KIND = KINDS
@@ -41,7 +41,7 @@ VET = 150
 
 # ---- fences
 #   name, strength when mended, cost to put up, cost to mend
-FENCES = [("WIRE", 160, 0, 30), ("TIMBER", 208, 600, 50), ("STEEL", 255, 1500, 80)]
+FENCES = [("WIRE", 192, 0, 30), ("TIMBER", 224, 600, 50), ("STEEL", 255, 1500, 80)]
 WEAK = 96                    # below this a fence may give way
 CAUGHT_FENCE = 100           # a fence roped shut after an escape
 PEN_COST = [0, 1000, 1500, 2000, 3000]   # to build each pen, in order
@@ -65,6 +65,8 @@ SEASON_CROWD = [10, 16, 10, 4]           # spring, summer, autumn, winter
 PRICE_MAX = 4                            # a ticket is $1 to $4
 PRICE_CROWD = [0, 16, 10, 7, 6]          # sixteenths of the crowd that pay each price
 START_NAME = 128
+HIDES_SHIFT = 2                          # a hungry or sick animal hides: its draw less draw >> this (a quarter)
+FAIR_SHIFT = 6                           # a dollar more is fair for each 2**this of draw
 
 START_DEBT = 3000
 LEVELS = [
@@ -148,17 +150,17 @@ class Park:
 
     def draw(self):
         """How strongly the park pulls a crowd. A hungry or sick animal hides
-        and counts for half."""
+        and counts for a quarter less."""
         d = 0
         for p in range(PENS):
             if self.on_show(p):
                 k = ANIMALS[self.kind[p]][3]
-                d += k // 2 if self.hunger[p] >= HUNGRY or self.sick[p] else k
+                d += k - (k >> HIDES_SHIFT) if self.hunger[p] >= HUNGRY or self.sick[p] else k
         return d
 
     def fair_price(self):
         """The ticket price the visitors think fair for what there is to see."""
-        return min(PRICE_MAX, 1 + (self.draw() >> 6))
+        return min(PRICE_MAX, 1 + (self.draw() >> FAIR_SHIFT))
 
     def crowd_now(self):
         """Tens of visitors in a whole week, as things stand."""
@@ -392,13 +394,19 @@ class Park:
         self.open_ticks = 0
         # the park's name
         trouble = bool(self.loose())
+        hungry = False
         for p in range(PENS):
-            if self.on_show(p) and (self.hunger[p] >= HUNGRY or self.sick[p]):
-                trouble = True
+            if self.on_show(p):
+                if self.sick[p] or self.hunger[p] >= STARVING:
+                    trouble = True
+                elif self.hunger[p] >= HUNGRY:
+                    hungry = True
         if self.price > self.fair_price():
             self._lose_name(2)
         elif trouble:
             self._lose_name(1)
+        elif hungry:
+            pass
         elif self.name < 255:
             self.name += 1
         # the animals
@@ -418,7 +426,7 @@ class Park:
                 self.sick[p] = 1
             self.fence[p] = max(0, self.fence[p] - kind[6] * (2 if hungry else 1))
             if self.fence[p] < WEAK and not self.sick[p]:
-                if self.rand8() < (WEAK - self.fence[p]) * 2:
+                if self.rand8() < WEAK - self.fence[p]:
                     self._escape(p)
         # a storm
         if self.rand8() < self.L["storm"] * STORM_SEASON[self.season % 4]:

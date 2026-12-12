@@ -8,6 +8,8 @@ BOTS = {
     "stays at the first gate": lambda: Keeper(walks=False, expand=False),
     "one pen, walks": lambda: Keeper(expand=False),
     "careful (buys nothing 1929 to 1932)": lambda: Keeper(**CAREFUL),
+    "careful, but slow to feed and mend": lambda: Keeper(feed_at=140, mend_at=110, **CAREFUL),
+    "careful, but very slow": lambda: Keeper(feed_at=170, mend_at=100, **CAREFUL),
     "greedy (buys all the time)": lambda: Keeper(max_debt=10500),
     "timid (borrows nothing more)": lambda: Keeper(max_debt=0, **CAREFUL),
     "timid, and sells in the slump": lambda: Keeper(max_debt=0, sells=True, **CAREFUL),

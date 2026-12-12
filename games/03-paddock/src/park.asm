@@ -1007,10 +1007,16 @@ CalcDraw
         sta T0
         lda PHunger,x
         cmp #HUNGRY
-        bcs .half
+        bcs .hides
         lda SC_R+PSICK,x
         beq .add
-.half   lsr T0
+.hides  lda T0                  ; it hides: a quarter less
+        lsr
+        lsr
+        eor #$FF
+        sec
+        adc T0
+        sta T0
 .add    lda DrawNow
         clc
         adc T0
@@ -1104,19 +1110,25 @@ WeekA
 ; ---- the week, second part: the park's name, the animals, a storm
         SUBROUTINE
 WeekB
-        ldy #0                  ; Y = 1: something is wrong for the visitors to see
-        ldx #PENS-1
+        ldy #0                  ; Y = 2: something is wrong for the visitors to see;
+        ldx #PENS-1             ; 1: an animal is hungry, no more
 .t      lda PKind,x
         cmp #NO_KIND
         beq .tn
         lda PState,x
         bne .yes
-        lda PHunger,x
-        cmp #HUNGRY
-        bcs .yes
         lda SC_R+PSICK,x
-        beq .tn
-.yes    ldy #1
+        bne .yes
+        lda PHunger,x
+        cmp #STARVING
+        bcs .yes
+        cmp #HUNGRY
+        bcc .tn
+        cpy #0
+        bne .tn
+        ldy #1
+        bne .tn
+.yes    ldy #2
 .tn     dex
         bpl .t
         lda DrawNow             ; the fair price: $1, and $1 more for each 64 of draw
@@ -1135,6 +1147,8 @@ WeekB
         jmp .animals
 .fair   tya
         beq .rise
+        cpy #2
+        bcc .animals            ; hungry: the name holds
         lda #1
         jsr LoseName
         jmp .animals
@@ -1203,7 +1217,6 @@ WeekB
         lda #WEAK
         sec
         sbc PFence,x
-        asl
         cmp T0
         beq .next
         bcc .next

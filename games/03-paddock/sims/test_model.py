@@ -26,7 +26,7 @@ def test_pages():
     assert not g.buy_animal(1, IGUANODON), "one of each kind"
     assert not g.buy_animal(1, TYRANNOSAUR), "not out until 1928"
     assert g.buy_animal(1, TRICERATOPS) and g.cash == 15000
-    assert g.better_fence(1) and g.grade[1] == 1 and g.fence[1] == 208 and g.cash == 14400
+    assert g.better_fence(1) and g.grade[1] == 1 and g.fence[1] == FENCES[1][1] and g.cash == 14400
     assert g.sell_animal(1) and g.cash == 16400 and g.kind[1] == NO_KIND
     g.set_price(9)
     assert g.price == 1
@@ -65,8 +65,9 @@ def test_the_fence_and_the_escape():
     g = Park(3)
     g.fence[0] = 10
     while not g.pending:
+        before = g.name
         g.step()
-    assert g.state[0] == LOOSE and g.escapes == 1 and g.name < START_NAME
+    assert g.state[0] == LOOSE and g.escapes == 1 and g.name < before
     g.alarm(CLEAR_PATH)
     assert g.cleared and not g.warden_t
     bot = Keeper()

@@ -5,7 +5,7 @@ The rules of the third Keepers game, as they stand in `sims/park_model.py`. That
 ```
 make test       nine checks on the rules
 make play       play it in a terminal
-make balance    how twelve kinds of code player get on
+make balance    how fourteen kinds of code player get on
 make run        the cartridge, in Stella
 make compare    the cartridge beside the Python rules, tick by tick
 ```
@@ -48,28 +48,30 @@ He does one job at a time and cannot stop one once begun. A fence is a walk of 4
 
 | Animal | For sale from | Price | Draw | A feed | Weeks to hungry | Fence wear a week | Danger, each scare | Eats | Hands' wages a season |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Iguanodon | 1925 | $1,500 | 24 | $30 | 8 | 2 | 6 in 256 | Plants | $200 |
-| Stegosaur | 1925 | $2,500 | 26 | $50 | 10 | 2 | 10 in 256 | Plants | $400 |
-| Triceratops | 1925 | $4,000 | 30 | $80 | 8 | 3 | 20 in 256 | Plants | $900 |
-| Brachiosaur | 1926 | $6,000 | 34 | $200 | 6 | 3 | 8 in 256 | Plants | $1,800 |
-| Allosaur | 1926 | $8,000 | 40 | $150 | 8 | 5 | 48 in 256 | Meat | $2,400 |
-| Tyrannosaur | 1928 | $12,000 | 48 | $250 | 7 | 6 | 72 in 256 | Meat | $4,000 |
+| Iguanodon | 1925 | $1,500 | 28 | $30 | 8 | 2 | 6 in 256 | Plants | $200 |
+| Stegosaur | 1925 | $2,500 | 20 | $50 | 10 | 2 | 10 in 256 | Plants | $400 |
+| Triceratops | 1925 | $4,000 | 22 | $80 | 8 | 3 | 20 in 256 | Plants | $800 |
+| Brachiosaur | 1926 | $6,000 | 26 | $200 | 6 | 3 | 8 in 256 | Plants | $1,400 |
+| Allosaur | 1926 | $8,000 | 32 | $150 | 8 | 5 | 48 in 256 | Meat | $1,800 |
+| Tyrannosaur | 1928 | $12,000 | 38 | $250 | 7 | 6 | 72 in 256 | Meat | $2,600 |
+
+The iguanodon draws more than its price suggests: it is the park's first animal, and one pen must earn a little by itself.
 
 An animal sells for half its price, and only while it is in its pen and well.
 
-**Hunger** runs from 0 to 255 and rises each week. Feeding sets it to 0; an animal below 32 will not eat. At 128 the animal is hungry: it hides, so it counts for half its draw, and it wears its fence at twice the rate. At 208 it is likely to fall sick.
+**Hunger** runs from 0 to 255 and rises each week. Feeding sets it to 0; an animal below 32 will not eat. At 128 the animal is hungry: it hides, so it counts for a quarter less than its draw, and it wears its fence at twice the rate. At 208 it is likely to fall sick.
 
-**Sickness.** A well animal falls sick with a chance of 2 in 256 a week, or 40 in 256 if it is starving. A sick animal counts for half its draw and cannot be sold. The vet, called from the pen's page, costs $150 and cures it at once. Left sick for more than 4 weeks, it dies.
+**Sickness.** A well animal falls sick with a chance of 2 in 256 a week, or 40 in 256 if it is starving. A sick animal counts for a quarter less than its draw and cannot be sold. The vet, called from the pen's page, costs $150 and cures it at once. Left sick for more than 4 weeks, it dies.
 
 ## Fences
 
 | Fence | Strength when mended | To put up | To mend |
 | --- | --- | --- | --- |
-| Wire | 160 | comes with the pen | $30 |
-| Timber | 208 | $600 | $50 |
+| Wire | 192 | comes with the pen | $30 |
+| Timber | 224 | $600 | $50 |
 | Steel | 255 | $1,500 | $80 |
 
-A fence loses its animal's wear each week. Below 96 it may give way: the chance each week is twice (96 less its strength) in 256. A sick animal does not try its fence.
+A fence loses its animal's wear each week. Below 96 it may give way: the chance each week is (96 less its strength) in 256. A sick animal does not try its fence.
 
 **Storms.** Each week there may be a storm: the chance depends on the level, and doubles in spring and autumn. It takes 24 to 55 off every fence in the park.
 
@@ -95,7 +97,7 @@ Each week the gate takes money for the week's visitors:
 
 1. The season: spring 10, summer 16, autumn 10, winter 4.
 2. Times the year, in sixteenths (below).
-3. Times the park's draw: the sum of its animals' draws, with a hungry or sick animal at half and a loose one at nothing.
+3. Times the park's draw: the sum of its animals' draws, with a hungry or sick animal at a quarter less and a loose one at nothing.
 4. Times the park's name, 0 to 255, in 256ths.
 5. Times the share who will pay the ticket price: $1: 16/16, $2: 10/16, $3: 7/16, $4: 6/16.
 
@@ -109,7 +111,7 @@ and only for the part of the week the path was open.
 
 **The ticket** is $1 to $4. The visitors think a price fair by what there is to see: $1, and a dollar more for each 64 of draw. A higher ticket earns more that week.
 
-**The park's name** starts at 128. Each week it falls by 2 if the ticket is above the fair price; if not, it falls by 1 if any animal is loose, hungry or sick; if not, it rises by 1. An escape, a scare, a visitor hurt and a death (16) take it down at once.
+**The park's name** starts at 128. Each week it falls by 2 if the ticket is above the fair price; if not, it falls by 1 if any animal is loose, sick or starving; if not, it stays where it is if any animal is hungry; if not, it rises by 1. An escape, a scare, a visitor hurt and a death (16) take it down at once.
 
 ## Money
 
@@ -146,35 +148,40 @@ A park that closed or was shut is ranked by the year: GONE IN 1925 to GONE IN 19
 
 ## How the code players get on
 
-`make balance`, 16 games each, normal level:
+`make balance`, 16 games each, normal level, after the retune of 2026-12-12 (below):
 
 | Player | Still open | Worth, middle game | Escapes a game |
 | --- | --- | --- | --- |
-| Does nothing | 0 of 16 | | 0.2 |
-| Stays at the first gate | 0 of 16 | | 1.0 |
-| One pen, walks | 16 | -$2,580 | 0.4 |
-| Careful: buys nothing from 1929 to autumn 1932 | 14 | $53,670 | 1.7 |
-| Greedy: buys whenever the bank allows | 0 | | 0.4 |
-| Timid: borrows nothing more | 0 | | 0.9 |
-| Timid, and sells animals when the till runs short in the slump | 16 | $820 | 0.8 |
-| Never mends a fence | 0 | | 25.2 |
-| Mends late, stays open in an escape | 0 (4 shut down) | | 14.5 |
-| Mends late, always calls the wardens | 0 | | 17.8 |
-| Feeds late | 0 | | 0.2 |
+| Does nothing | 0 of 16 | | 0.1 |
+| Stays at the first gate | 0 | | 1.0 |
+| One pen, walks | 16 | $7,210 | 0.0 |
+| Careful: buys nothing from 1929 to autumn 1932 | 16 | $32,560 | 0.6 |
+| Careful, but slow to feed and mend | 12 of 12 | $21,600 | 2.0 |
+| Careful, but very slow | 3 of 12 | $4,650 | 2.6 |
+| Greedy: buys whenever the bank allows | 1 | | 0.0 |
+| Timid: borrows nothing more | 0 | | 0.1 |
+| Timid, and sells animals when the till runs short in the slump | 16 | $6,200 | 0.1 |
+| Never mends a fence | 0 | | 30.1 |
+| Mends very late, stays open in an escape | 0 (9 shut down) | | 13.7 |
+| Mends very late, always calls the wardens | 2 | -$8,010 | 25.0 |
+| Feeds very late | 11 | -$3,910 | 0.6 |
 | Charges the top price always | 0 | | 0.1 |
 
-On easy the careful player always lasts, at about $96,000. On hard it lasts 9 times in 16, at about $32,000.
+On easy the careful player always lasts, at about $66,000, the slow one at about $56,000, and the very slow one lasts every time too, at about $11,000. On hard the careful player lasts 15 times in 16, at about $12,700; the slow one 2 in 12.
 
-The three answers to the alarm, with a keeper who mends a little late (about seven escapes a game): staying open lasted 12 games in 16, with 3 parks shut down; clearing the path 14; the wardens 15, and worth about $8,000 less.
+**The retune.** Michael played the first cartridge and found it too tight: one pen never paid off its loan, and the park seemed always in debt. The code players agreed once a slower one was added: a player who fed and mended a little late closed every time. What changed:
+
+- A hungry animal no longer costs the park's name; it only stops it rising. Starving, sickness and escapes still do.
+- A hungry or sick animal hides a quarter of its draw, not half.
+- Fences start stronger (wire 192, timber 224) and a weak one is half as likely to give way in a week.
+- The iguanodon draws 28, so one pen earns about $7,000 over the ten years. The bigger animals draw less and their hands are paid less, so a full park earns about $32,000, not $54,000.
 
 What this shows, and does not:
 
-- The game is unforgiving of neglect. Every player who feeds late, mends late or overcharges closes. That may be too strict for a person, who is slower than a code player.
-- Selling animals in the slump is what saves a small park. The timid player who keeps its animals closes in 1933; the one who sells lasts every time.
-- The greedy player closes within two years. Borrowing to the limit leaves nothing for a thin winter.
-- A code player chases perfectly. Clearing the path looks best for it; a person, who takes longer, will find the wardens worth more than these numbers say.
-- The balance is sensitive: in tuning, small changes to wages moved the careful player from always lasting to never. Expect the numbers to move with play.
-- The code players do not show whether it is fun, or whether five animals are too many for one pair of legs.
+- A player who is a little slow now lasts on normal. One who is very slow lasts on easy. Neglect still closes the park: no feeding, no mending and overcharging all fail.
+- The greedy player still closes within a few years. Borrowing to the limit leaves nothing for a thin winter.
+- Several code players closed rich parks by buying the dearest animal in autumn, with winter's thin gate ahead. A person may do the same. The lesson is in the manual's tips.
+- The code players do not show whether it is fun.
 
 ## The cartridge
 

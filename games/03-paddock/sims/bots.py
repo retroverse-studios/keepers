@@ -12,11 +12,13 @@ class Keeper:
     """
 
     def __init__(self, walks=True, fires=True, feed_at=96, mend_at=120, alarm=CLEAR_PATH, expand=True,
-                 pause=None, max_debt=6000, reserve=500, fences=True, fair=True, vets=True, sells=False):
+                 pause=None, max_debt=6000, reserve=500, fences=True, fair=True, vets=True, sells=False,
+                 prudent=False):
         self.walks, self.fires = walks, fires
         self.feed_at, self.mend_at, self.alarm = feed_at, mend_at, alarm
         self.expand, self.pause, self.max_debt, self.reserve = expand, pause, max_debt, reserve
         self.fences, self.fair, self.vets, self.sells = fences, fair, vets, sells
+        self.prudent = prudent          # buys only in spring and summer, with the crowds ahead of him
 
     # ---- the pages
     def fund(self, g, price):
@@ -45,6 +47,8 @@ class Keeper:
             if len(pens) > 1:
                 g.sell_animal(max(pens, key=lambda q: g.kind[q]))
         if not self.expand or (self.pause and self.pause[0] <= g.season <= self.pause[1]):
+            return
+        if self.prudent and g.season % 4 >= 2:
             return
         year = g.season // 4
         for p in range(PENS):                    # an empty pen: the best animal he can pay for

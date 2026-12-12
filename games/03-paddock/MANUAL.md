@@ -65,18 +65,18 @@ Feeding and mending are never refused for want of money. If the till is empty th
 
 | Animal | For sale from | Price | Draws | A feed | Hard on fences | Eats | Hands' wages a season |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Iguanodon | 1925 | $1,500 | 24 | $30 | A little | Plants | $200 |
-| Stegosaur | 1925 | $2,500 | 26 | $50 | A little | Plants | $400 |
-| Triceratops | 1925 | $4,000 | 30 | $80 | Some | Plants | $900 |
-| Brachiosaur | 1926 | $6,000 | 34 | $200 | Some | Plants | $1,800 |
-| Allosaur | 1926 | $8,000 | 40 | $150 | Very | Meat | $2,400 |
-| Tyrannosaur | 1928 | $12,000 | 48 | $250 | Very | Meat | $4,000 |
+| Iguanodon | 1925 | $1,500 | 28 | $30 | A little | Plants | $200 |
+| Stegosaur | 1925 | $2,500 | 20 | $50 | A little | Plants | $400 |
+| Triceratops | 1925 | $4,000 | 22 | $80 | Some | Plants | $800 |
+| Brachiosaur | 1926 | $6,000 | 26 | $200 | Some | Plants | $1,400 |
+| Allosaur | 1926 | $8,000 | 32 | $150 | Very | Meat | $1,800 |
+| Tyrannosaur | 1928 | $12,000 | 38 | $250 | Very | Meat | $2,600 |
 
 A pen holds one animal, and the park has one of each kind at most. **Draw** is how many people the animal brings in.
 
-**Hunger.** An animal gets hungry in six to ten weeks. A hungry animal hides at the back of its pen, so it draws half as many people, and it wears its fence at twice the rate. A starving one is likely to fall sick. An animal that has just eaten will not eat again.
+**Hunger.** An animal gets hungry in six to ten weeks. A hungry animal hides at the back of its pen, so it draws a quarter fewer people, and it wears its fence at twice the rate. While any animal is hungry the park's name stops growing. A starving one is likely to fall sick. An animal that has just eaten will not eat again.
 
-**Sickness.** Any animal can fall sick. A sick animal draws half as many people and cannot be sold. The vet costs $150 and cures it at once. An animal left sick for more than four weeks dies.
+**Sickness.** Any animal can fall sick. A sick animal draws a quarter fewer people and cannot be sold. The vet costs $150 and cures it at once. An animal left sick for more than four weeks dies.
 
 ## A PEN'S PAGE
 
@@ -143,11 +143,11 @@ Each week the gate takes money. How much depends on:
 
 - **the season**: summer is best and winter is poor;
 - **the year**: see below;
-- **the animals**: the sum of their draws, with a hungry or sick animal at half and a loose one at nothing;
+- **the animals**: the sum of their draws, with a hungry or sick animal at a quarter less and a loose one at nothing;
 - **the park's good name**;
 - **the ticket**: a dearer ticket brings fewer people, but more money that week.
 
-The park's name rises a little in every week when all is well. It falls when an animal is hungry, sick or loose, and it falls faster when the ticket is above the fair price. An escape, a frightened crowd, a visitor hurt and an animal's death all take it down at once.
+The park's name rises a little in every week when all is well. It stands still while an animal is hungry. It falls when an animal is starving, sick or loose, and it falls faster when the ticket is above the fair price. An escape, a frightened crowd, a visitor hurt and an animal's death all take it down at once.
 
 ## MONEY
 
@@ -201,15 +201,15 @@ Press fire on the end screen to go back to the title.
 
 ## TIPS
 
-1. One iguanodon does not pay the rates. Borrow early, build the second pen and fill it while the crowds are growing.
+1. One iguanodon pays its way and little more. Borrow early, build the second pen and fill it while the crowds are growing.
 2. Feed on your way past. An animal will eat as soon as it is a little hungry, and a fed animal is easy on its fence.
 3. Mend before the fence flashes. Once it flashes you are betting on the week.
 4. When you are at the fences, do them all. The walk out is what costs.
 5. After a storm, look at every fence.
 6. Keep the ticket at the fair price. A dearer ticket pays this week and costs the park's name every week.
-7. Buy nothing big from the middle of 1929. A park that goes into 1930 with a new loan seldom comes out.
+7. Buy in spring, with summer's crowds ahead, never in autumn. And buy nothing big from the middle of 1929: a park that goes into 1930 with a new loan seldom comes out.
 8. In the slump, sell an animal before the till runs short. Half its price is in the till, its wages stop, and the pen can be filled again when the crowds come back.
-9. The tyrannosaur draws twice what the iguanodon does and costs twenty times the wages. It pays in a good summer and nowhere else.
+9. The tyrannosaur draws a third more than the iguanodon and costs thirteen times the wages. It pays in a good summer and nowhere else.
 10. If a meat-eater is out and you are far away, clear the path. A lost week of gate money is cheaper than a visitor hurt.
 11. The wardens cost $400. They are worth it when two animals are out, or when the one that is out is faster than you.
 
