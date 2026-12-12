@@ -4,12 +4,12 @@ Six management games for the Atari 2600. In each one you keep something going: a
 
 **[The site](https://keepers.retroverse.studio/)** has a page for each game, and **[The Arcade](https://keepers.retroverse.studio/arcade/)** can be played there in the browser.
 
-**Status, 2026-12-12:** six briefs. The arcade, first to be built, is a whole game on a cartridge, in an early build: title, shop, rules and sound. The other five are briefs only.
+**Status, 2026-12-12:** six briefs. The arcade, first to be built, is a whole game on a cartridge, in an early build: title, shop, rules and sound. The railway, second, has its rules drafted in Python and plays in a terminal; it has no cartridge yet. The other four are briefs only.
 
 | # | Folder | You run | Brief |
 | --- | --- | --- | --- |
 | 1 | `games/01-arcade` | A video arcade, 1981 to 1983 | [brief](games/01-arcade/BRIEF.md) |
-| 2 | `games/02-branch-line` | A small railway | [brief](games/02-branch-line/BRIEF.md) |
+| 2 | `games/02-branch-line` | A small railway | [brief](games/02-branch-line/BRIEF.md), [rules](games/02-branch-line/docs/01-spec.md) |
 | 3 | `games/03-paddock` | A dinosaur park | [brief](games/03-paddock/BRIEF.md) |
 | 4 | `games/04-roadside` | A town along one highway | [brief](games/04-roadside/BRIEF.md) |
 | 5 | `games/05-island` | An island colony | [brief](games/05-island/BRIEF.md) |

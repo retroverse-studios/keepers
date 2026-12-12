@@ -6,8 +6,8 @@ Keepers is made with the help of generative AI models. This page says what they 
 
 Working under Michael Borck's direction, generative AI models helped with:
 
-- **The briefs and specs.** The six game briefs and the arcade's rules, drafted from his ideas and revised with him.
-- **The code.** The 6502 assembly of the arcade cartridge, and the Python version of its rules.
+- **The briefs and specs.** The six game briefs, the arcade's rules and the railway's rules, drafted from his ideas and revised with him.
+- **The code.** The 6502 assembly of the arcade cartridge, and the Python versions of the arcade's and the railway's rules.
 - **The tests.** The code players, the balance runs, and the tool that runs the cartridge beside the Python version.
 - **The art.** The machines, the attendant, the children and the lettering on the cartridge, drawn as small grids in the build tools. The painting at the top of the site was made with a generative image model run on his own machine; `art/README.md` has the prompt and the seed. There is no box art yet.
 - **The sound.** The cartridge's sound effects.
@@ -35,6 +35,8 @@ The programs:
 2. `make balance` plays 40 whole games with each of several code players, careful to lazy, and reports how many stay open.
 3. `make check` runs the cartridge in an emulator and counts the lines of every frame. An NTSC frame must be 262 lines.
 4. `make compare` plays the Python version with a code player that walks, fixes, empties and shops. It feeds the same stick pushes and button presses to the cartridge in an emulator, and compares the cartridge's memory with the Python version after every step of the rules. Any difference fails.
+
+The railway has its Python rules only so far. In `games/02-branch-line`, `make test` runs nine checks on them and `make balance` plays whole games with eight code players.
 
 These checks show the cartridge follows its rules and keeps time. They cannot show the game is fun. That judgement is the author's.
 

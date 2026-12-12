@@ -62,3 +62,12 @@ A ledger for each machine would mean a move to the 3E cartridge type. Not planne
 
 Michael asked for a sixth, and raised air traffic control. That is a different kind of game: orders given against the clock, with no money, nothing to build and no walking figure. Airfield takes its place: a country airstrip kept by a figure who walks out to the planes. The first table's "five games" is now six. Whether a 2600 air traffic control game already exists was not looked up.
 
+## Branch Line's three choices, 2026-12-12
+
+Michael agreed these before its rules were written.
+
+| Choice | Why |
+| --- | --- |
+| The player is the stationmaster, and walks | The series' way of playing. It makes time the thing spent: a walk out to a breakdown leaves the other trains standing |
+| Tracks are opened in a fixed order, not laid | Laying track freely needs a map the cartridge cannot hold or draw |
+| Steam branch lines, 1890 to 1899, ten years at about a minute a season | A game of about 40 minutes, as the arcade is. A slump in the middle years gives it the arcade's shape: good years, lean years, and debt |
