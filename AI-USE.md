@@ -31,14 +31,14 @@ Michael plays every game in Stella, in the browser, and from a Harmony cartridge
 
 The programs, which each of the three built games has in its own folder:
 
-1. `make test` checks the Python rules: seven checks for the arcade and nine each for the railway and the park, among them that the same seed gives the same game and that the numbers make a game that can be won and lost.
+1. `make test` checks the Python rules: eight checks for the arcade and ten each for the railway and the park, among them that the same seed gives the same game and that the numbers make a game that can be won and lost.
 2. `make balance` plays whole games with each of several code players, careful to lazy, and reports how many stay open.
 3. `make check` runs the cartridge in an emulator and counts the lines of every frame. An NTSC frame must be 262 lines.
 4. `make compare` plays the Python version with a code player that walks, does the jobs and uses the menus. It feeds the same stick pushes and button presses to the cartridge in an emulator, and compares the cartridge's memory with the Python version after every step of the rules. Any difference fails.
 
 The railway's cartridge has been compared with its Python version over a whole game of ten years, with about 1,700 choices made in the office, and over the first four years on the easy and hard levels. Its prices, costs and ranks have been tuned with code players only, so expect them to change with play. The rank and badges on the railway's end screen are worked out by the cartridge alone and are not part of the comparison; they were checked by eye on two short test games.
 
-The dinosaur park's cartridge has been compared with its Python version over four games played to their end on its current build, on all three levels and with each of the three answers to the alarm: one of ten years, two that closed in their tenth year, and one shut down in its third, with up to 570 choices made on the pages in a game. Its numbers were first tuned with code players only. Michael then played it and found it too tight, and they were retuned once, again with code players; expect them to change with more play. Its end screen's rank and badges are worked out by the cartridge alone and are not part of the comparison; the three end screens were checked by eye on test copies.
+The dinosaur park's cartridge has been compared with its Python version over whole games played to their end on its current build, on all three levels and with each of the three answers to the alarm: games of ten years, games the bank closed, and games where the park was sold early, with several hundred choices made on the pages in a game. Its numbers were first tuned with code players only. Michael then played it and found it too tight, and they were retuned with code players. He played each later change (the stalls, the walking animals, the new push for the pen's page, selling the park) and asked for most of them. Its end screen's rank and badges are worked out by the cartridge alone and are not part of the comparison; the end screens were checked by eye on test copies. In all three games the books can sell the place and end the game early; a sale is part of each game's comparison.
 
 These checks show the cartridge follows its rules and keeps time. They cannot show the game is fun. That judgement is the author's.
 

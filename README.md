@@ -4,7 +4,7 @@ Six management games for the Atari 2600. In each one you keep something going: a
 
 **[The site](https://keepers.retroverse.studio/)** has a page for each game, and **[The Arcade](https://keepers.retroverse.studio/arcade/)**, **[Branch Line](https://keepers.retroverse.studio/branch-line/)** and **[Paddock](https://keepers.retroverse.studio/paddock/)** can be played there in the browser.
 
-**Status, 2026-12-12:** six briefs. The arcade, first to be built, is a whole game on a cartridge, in an early build: title, shop, rules and sound. The railway, second, is also a whole game on a cartridge, in an early build: title, office, rules and sound. The dinosaur park, third, is a whole game on a cartridge too, in an early build: title, pages, rules and sound. The railway's and the park's numbers have been tuned with code players only. The other three are briefs only.
+**Status, 2026-12-12:** six briefs. The arcade, first to be built, is a whole game on a cartridge, in an early build: title, shop, rules and sound. The railway, second, is also a whole game on a cartridge, in an early build: title, office, rules and sound. The dinosaur park, third, is finished: title, pages, rules and sound, with numbers tuned by code players and then changed after Michael played it. The railway's numbers have been tuned with code players only. The other three are briefs only.
 
 | # | Folder | You run | Brief |
 | --- | --- | --- | --- |
