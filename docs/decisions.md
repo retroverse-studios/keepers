@@ -45,4 +45,4 @@ The repository is `retroverse-studios/keepers` on GitHub. The site is `site/`, s
 
 ## No credits in the cartridge, 2026-12-12
 
-Michael decided the cartridge carries no credit line for now. Two lines cannot name the people whose work came before, and a fair list is a bigger job than it looks. The acknowledgements are on the site and in `AI-USE.md`. This departs from the studio rule that asks for a line in the cartridge; the cost is that a ROM passed on without the site says nothing about how it was made.
+Michael decided the cartridge carries no credit line for now. Two lines cannot name the people whose work came before, and a fair list is a bigger job than it looks. The acknowledgements are on the site and in `AI-USE.md`. The studio rule was changed the same day to match: the statement goes in the repo, on the landing page and in the manual, not in the cartridge.
