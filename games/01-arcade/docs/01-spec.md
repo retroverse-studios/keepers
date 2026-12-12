@@ -76,6 +76,7 @@ A machine that someone is playing, walking to or kicking cannot be sold or have 
 | BORROW $500 | Stops at the credit limit |
 | REPAY $500 | Takes $500, or the whole debt, or all the cash, whichever is least |
 | GO BACK | To the shop or maintenance |
+| SELL ARCADE | Chosen twice, ends the game with the arcade sold |
 
 ## Machines
 
@@ -208,6 +209,8 @@ The game ends when the debt passes the credit limit, or at the end of December 1
 | $2,500 or more | SOLID TRADE |
 | $5,000 or more | LOCAL LEGEND |
 | $8,000 or more | ARCADE KING |
+
+An arcade that was sold (the books' last line; Michael asked for a way to leave early, 2026-12-12) is ranked by its worth like one still open, but no higher than LOCAL LEGEND. The strip says SOLD and the end screen ARCADE SOLD.
 
 An arcade that closed is ranked by the year: GONE IN 1981, 1982 or 1983.
 

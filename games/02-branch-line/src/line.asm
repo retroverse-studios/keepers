@@ -61,7 +61,7 @@ Takings         ds 2            ; this season
 LastTake        ds 2            ; and last season
 Short           ds 1            ; not 0: a season's costs once went on the debt
 Broke           ds 1            ; not 0: an engine once broke down on the line
-Over            ds 1            ; 0 running, 1 closed, 2 survived
+Over            ds 1            ; 0 running, 1 closed, 2 survived, 3 sold
 Opened          ds 1            ; tracks open, 1-4
 Row             ds 1            ; the stationmaster: which platform,
 MX              ds 1            ; and how far along its track
@@ -107,6 +107,7 @@ KeepFrom                        ; a new game clears everything before this
 Rand            ds 2
 Level           ds 1            ; 0 easy, 1 normal, 2 hard
 SndOff          ds 1
+Armed           ds 1            ; not 0: sell the line has been chosen once, and waits for a second fire
 RamEnd
 T48_NO_PREP     = 1
 ; The office borrows the memory the floor's picture is planned in. Plan
@@ -1348,17 +1349,36 @@ Small
 ;   1 change the load      2 service the engine     3 sell the engine
 ;   4 buy an engine        5 the catalogue's next   6 open the track
 ;   7 keep or sell a good  8 borrow                 9 repay
-;  10 a good is being sold off, four wagons a frame
+;  10 a good is being sold off, four wagons a frame   11 sell the line
 ;  30 work out the screen's numbers; 31 the rest of the books'
         SUBROUTINE
 OfficeOp
         lda OAct
         bne .some
-        jmp RetOp
+        lda OSel                ; the bar has left sell the line: it must be chosen twice again
+        cmp #3
+        beq .armed
+        lda #0
+        sta Armed
+.armed  jmp RetOp
 .some   cmp #30
         bcc .act
         jmp Numbers
-.act    ldx Row
+.act    cmp #11
+        bne .notUp
+        lda Armed               ; ---- sell the line: chosen twice              (sell_up)
+        bne .sold
+        inc Armed
+        jmp OpDone
+.sold   lda #3
+        sta Over
+        lda #1
+        sta OClose
+        lda #0
+        sta OAct
+        sta Armed
+        jmp RetOp
+.notUp  ldx Row
         cmp #1
         bne .n1
         ; ---- the next load, leaving out what the far station makes  (set_order)
@@ -1625,6 +1645,12 @@ EndSums
         bne .rank
 .got    inx
         txa
+        ldy Over                ; sold: the top rank is for a line that ran the ten years
+        cpy #3
+        bne .ranked
+        cmp #4
+        bcc .ranked
+        lda #3
 .ranked sta ERank
         ldx #ShNum+3
         jsr NumDisp
@@ -2072,9 +2098,11 @@ EndLoop
         sta T2
         ldx #LINE_EOPEN
         lda Over
-        cmp #1
-        bne .head
+        cmp #2
+        beq .head
         ldx #LINE_ESHUT
+        bcc .head
+        ldx #LINE_ESOLD
 .head   jsr TDrawX
         ldx #6
         jsr TGap
@@ -2454,13 +2482,13 @@ OLoop
         lda #30
         sta OAct
         jmp CallOp
-MenuLen .byte 5, 6, 3
+MenuLen .byte 5, 6, 4
 PageBase .byte 0, 15, 21
 Acts    .byte 6, 8, 21, 20, 23          ; no track yet
         .byte 4, 5, 8, 20, 23           ; no engine
         .byte 1, 2, 3, 20, 23           ; an engine
         .byte 7, 7, 7, 7, 21, 22        ; the yard
-        .byte 8, 9, 22                  ; the books
+        .byte 8, 9, 22, 11              ; the books
 PageCol .byte $F2, $B2, $62
 
         ALIGN 8                 ; keeps the wait inside one page
@@ -2609,6 +2637,14 @@ DrawBooks
         MENU 0, LINE_BORROW
         MENU 1, LINE_REPAY
         MENU 2, LINE_GOBACK
+        lda #3
+        jsr MenuCol
+        lda Armed               ; chosen once: it asks, in another colour, to be chosen again
+        beq .unsure
+        lda #$3A
+        sta T2
+.unsure ldx #LINE_SELLUP
+        jsr DrawX
         jmp OBottom
 
         ALIGN 32                ; keeps the waits below inside one page

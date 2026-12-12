@@ -45,6 +45,7 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--level", type=int, default=1, help="0 easy, 1 normal, 2 hard")
     ap.add_argument("--idle", action="store_true", help="the stationmaster never moves")
+    ap.add_argument("--sellat", type=int, default=None, help="sell the line in this season or after")
     args = ap.parse_args()
     sym = symbols()
 
@@ -61,6 +62,7 @@ def main():
 
     g = Line(args.seed, level=args.level)
     bot = Clerk(walks=not args.idle, fires=not args.idle, pause=(10, 24))
+    bot.sell_at = args.sellat
     shopped = 0
     schedule, expected = [], []
     for t in range(args.ticks):

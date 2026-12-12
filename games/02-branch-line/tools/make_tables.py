@@ -213,7 +213,7 @@ def main():
         cells.group("StYear", [f"{(M.FIRST_YEAR + y) % 100:02}" for y in range(10)])
         number_cells(cells, "St")
         cells.emit(f)
-        emit_lines(f, [("SSHUT", "LINE CLOSED "), ("SOPEN", " STILL OPEN ")], "Line")
+        emit_lines(f, [("SSHUT", "LINE CLOSED "), ("SOPEN", " STILL OPEN "), ("SSOLD", " LINE SOLD  ")], "Line")
 
     with open(os.path.join(out, "tables3.inc"), "w") as f:
         f.write("; Made by tools/make_tables.py. Do not edit. The title's and the end's words, bank 3.\n")
@@ -225,7 +225,7 @@ def main():
         lines = [("KEEPERS", "  KEEPERS   "), ("BRANCH", "BRANCH LINE ")]
         lines += [(n, f"LEVEL {n}".ljust(12)) for n in M.LEVEL_NAMES]
         lines += [("SOUNDON", "SOUND ON    "), ("SOUNDOFF", "SOUND OFF   "), ("FIRE", " PRESS FIRE "),
-                  ("ESHUT", "LINE CLOSED "), ("EOPEN", " STILL OPEN ")]
+                  ("ESHUT", "LINE CLOSED "), ("EOPEN", " STILL OPEN "), ("ESOLD", " LINE SOLD  ")]
         lines += [(f"RANK{i}", r.center(12)) for i, r in enumerate(M.RANKS)]
         lines += [("GONE", f"GONE IN {M.FIRST_YEAR}"), ("DEBTFREE", " DEBT FREE  "), ("NEVERSHORT", "NEVER SHORT "),
                   ("FOURTRACKS", "FOUR TRACKS "), ("NOBREAK", "NO BREAKDOWN")]
@@ -249,11 +249,11 @@ def main():
                   ("YARD", "THE YARD    "), ("BACK", "BACK TO WORK"), ("BUY", "BUY THIS ONE"),
                   ("NEXT", "NEXT ENGINE "), ("BORROW", "BORROW $500 "), ("REPAY", "REPAY $500  "),
                   ("OPEN", "OPEN TRACK  "), ("NOTYET", "NOT YET     "), ("BOOKS", "SEE BOOKS   "),
-                  ("GOBACK", "GO BACK     ")]
+                  ("GOBACK", "GO BACK     "), ("SELLUP", "SELL LINE   ")]
         emit_lines(f, lines, "SLine")
         labels = ["CASH", "DEBT", "TAKEN", "LAST", "WORTH", "COST", "WAGONS", "COND", "FIXES",
                   "PAYS", "SELL", "TOWN", "LOADS", "ENGINE"] + [e[0] for e in M.ENGINES]
-        assert len(labels) <= 17 and len(lines) <= 16, "a page of labels, two of lines"
+        assert len(labels) <= 17 and len(lines) == 17, "a page of labels; the lines' third page is filled below"
         f.write("\n        ALIGN 256\n")
         for i, name in enumerate(labels):
             f.write(f"LAB_{name} = {i}\nSLab{i}    ; \"{name}\"\n")
@@ -268,6 +268,17 @@ def main():
         cells.emit(f, "NCell")
         table(f, "SLabLo", [f"<SLab{i}" for i in range(len(labels))])
         table(f, "SLabHi", [f">SLab{i}" for i in range(len(labels))])
+    # The seventeenth line of words begins a third page, with 192 bytes to spare
+    # after it and its tables. Two of the cells' address tables, which may stand
+    # anywhere, are moved up to fill it: the bank has no other room.
+    path = os.path.join(out, "tables5.inc")
+    text = open(path).read().split("        ALIGN 256\n")
+    assert len(text) == 6
+    for name, after in (("NmPairLo", "NmPairHi"), ("YdLabLo", "YdLabHi")):
+        i, j = text[5].index(name + "\n"), text[5].index(after + "\n")
+        text[3] += text[5][i:j]
+        text[5] = text[5][:i] + text[5][j:]
+    open(path, "w").write("        ALIGN 256\n".join(text))
 
     with open(os.path.join(out, "tables6.inc"), "w") as f:
         f.write("; Made by tools/make_tables.py. Do not edit. Bank 6: what each place pays for\n"

@@ -139,6 +139,14 @@ def test_the_numbers_make_a_game():
     assert sum(slump) / len(slump) < sum(boom) / len(boom) / 2, "1894 and 1895 should be lean"
 
 
+def test_selling_the_line():
+    g = Line(1)
+    g.cash = 60000
+    assert g.rank() == 4
+    g.sell_up()
+    assert g.over == "sold" and g.rank() == 3, "the top rank is for a line that ran the ten years"
+
+
 if __name__ == "__main__":
     tests = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
     for t in tests:

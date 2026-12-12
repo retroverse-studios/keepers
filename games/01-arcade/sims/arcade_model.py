@@ -114,7 +114,7 @@ class Arcade:
         self.busy, self.job = 0, None    # job: ("fix"|"empty", slot)
         self.pest_slot, self.pest_timer = None, 0
         self.rate = 0
-        self.over = None                 # None, "closed" or "survived"
+        self.over = None                 # None, "closed", "survived" or "sold"
         self.log = []                    # one line of accounts a month
         self.last_takings = 0
         self.short = False           # a month's costs once went on the debt
@@ -179,7 +179,13 @@ class Arcade:
         that closed, by the year."""
         if self.over == "closed":
             return 5 + self.month // 12
-        return sum(self.worth() >= w for w in RANK_WORTH)
+        r = sum(self.worth() >= w for w in RANK_WORTH)
+        return min(r, 3) if self.over == "sold" else r      # the top rank is for the three years
+
+    def sell_up(self):
+        """The owner sells the arcade: the game ends, ranked by what it is worth."""
+        if not self.over:
+            self.over = "sold"
 
     def badges(self):
         return [name for name, won in (("DEBT FREE", self.debt == 0), ("NEVER SHORT", not self.short),
@@ -381,7 +387,7 @@ class Arcade:
              "Short": int(self.short), "Kinds": self.kinds,
              "LastTake": (self.last_takings // 10) & 0xFF, "LastTake+1": (self.last_takings // 10) >> 8,
              "Rep": self.rep, "Rate": self.rate,
-             "Over": {None: 0, "closed": 1, "survived": 2}[self.over],
+             "Over": {None: 0, "closed": 1, "survived": 2, "sold": 3}[self.over],
              "ACol": self.col + 1, "AttRow": self.row, "ABusy": self.busy,
              "AJob": {None: 0, "fix": 1, "empty": 2}[self.job[0] if self.job else None],
              "PestSlot": 0xFF if self.pest_slot is None else self.pest_slot}

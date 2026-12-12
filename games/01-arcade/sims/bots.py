@@ -105,6 +105,7 @@ class Shopper(Keeper):
     def __init__(self, **kw):
         Keeper.__init__(self, **kw)
         self.shops = False              # none of Keeper's shopping from anywhere on the floor
+        self.sell_at = None             # the month to sell the arcade in, for tools/compare.py
 
     def wants(self, g):
         """The kind to buy now, or None."""
@@ -140,6 +141,8 @@ class Shopper(Keeper):
             return []
         slot = g.row * COLS + g.col
         m, out = g.slots[slot], []
+        if self.sell_at is not None and g.month >= self.sell_at:
+            return [("sellup",)]
         if m is None:
             kind = self.wants(g)
             if kind is not None:
@@ -165,7 +168,7 @@ class Shopper(Keeper):
         The cartridge has three menus. The shop, under an empty place: buy,
         next machine, borrow, see the books, back to work. Maintenance, under a
         machine: sell, price, empty or fix, see the books, back to work. The
-        books: borrow, repay, go back.
+        books: borrow, repay, go back, sell the arcade.
         """
         slot = g.row * COLS + g.col
         newest = max(k for k in range(len(KINDS)) if KINDS[k][1] <= g.month)
@@ -187,6 +190,12 @@ class Shopper(Keeper):
                 books, row = to_books, 0
 
         for op in ops:
+            if op[0] == "sellup":           # the books' last line, chosen twice
+                turn(True)
+                fire(3)
+                keys.append("F")
+                g.sell_up()
+                return "".join(keys)
             if op[0] == "borrow" and not books and not g.slots[slot] and g.tick_no % 2:
                 fire(2)                     # the shop's own borrow line, some of the time
                 g.borrow(500)

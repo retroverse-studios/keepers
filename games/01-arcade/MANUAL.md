@@ -103,6 +103,8 @@ You cannot sell a machine or change its price while a child is playing it or wal
 
 BORROW $500 and REPAY $500 are here. You can borrow up to a limit of $8,000.
 
+The last line, **SELL ARCADE**, ends the game: you sell up and take the score card for the place as it stands. It must be chosen twice. The first press of fire turns the line orange, and the second sells. Move the bar away and it is forgotten.
+
 ## MONEY
 
 At the end of every month the costs come out of the till:
@@ -159,7 +161,7 @@ How many children come in depends on four things:
 
 ## THE END
 
-The game ends when the bank closes you, or on the last day of December 1983. The end screen shows how many months you lasted, what the place is worth, and a rank.
+The game ends when the bank closes you, when you sell the arcade, or on the last day of December 1983. The end screen shows how many months you lasted, what the place is worth, and a rank.
 
 | Still open, and worth | Rank |
 | --- | --- |
@@ -168,6 +170,8 @@ The game ends when the bank closes you, or on the last day of December 1983. The
 | $2,500 or more | SOLID TRADE |
 | $5,000 or more | LOCAL LEGEND |
 | $8,000 or more | ARCADE KING |
+
+An arcade you sold is ranked the same way, by what it was worth on the day, but it cannot be ARCADE KING: that is kept for one that stayed open the three years.
 
 An arcade that closed is GONE IN 1981, 1982 or 1983.
 

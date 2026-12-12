@@ -144,7 +144,7 @@ class Line:
         self.wash = [0] * TRACKS         # where a track is washed out; 0: it is not
         self.row, self.x = 0, 0          # the stationmaster
         self.busy, self.job = 0, None    # job: ("turn" | "service" | "mend" | "track", track)
-        self.over = None                 # None, "closed" or "survived"
+        self.over = None                 # None, "closed", "survived" or "sold"
         self.short = False               # a season's costs once went on the debt
         self.broke = False               # an engine once broke down on the line
         self.takings = self.last_takings = 0
@@ -258,7 +258,13 @@ class Line:
         one that closed, by the year."""
         if self.over == "closed":
             return 5 + self.season // 4
-        return sum(self.worth() >= w for w in RANK_WORTH)
+        r = sum(self.worth() >= w for w in RANK_WORTH)
+        return min(r, len(RANKS) - 2) if self.over == "sold" else r     # the top rank is for the ten years
+
+    def sell_up(self):
+        """The owner sells the line: the game ends, ranked by what it is worth."""
+        if not self.over:
+            self.over = "sold"
 
     def badges(self):
         return [name for name, won in (("DEBT FREE", self.debt == 0), ("NEVER SHORT", not self.short),
@@ -434,7 +440,7 @@ class Line:
              "Takings": (self.takings // 10) & 0xFF, "Takings+1": (self.takings // 10) >> 8,
              "LastTake": (self.last_takings // 10) & 0xFF, "LastTake+1": (self.last_takings // 10) >> 8,
              "Short": int(self.short), "Broke": int(self.broke),
-             "Over": {None: 0, "closed": 1, "survived": 2}[self.over],
+             "Over": {None: 0, "closed": 1, "survived": 2, "sold": 3}[self.over],
              "Opened": sum(self.open), "Row": self.row, "MX": self.x, "Busy": self.busy,
              "Job": {None: 0, "turn": 1, "service": 2, "mend": 3, "track": 4}[self.job[0] if self.job else None]}
         if self.job:

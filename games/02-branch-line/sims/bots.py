@@ -123,10 +123,11 @@ def play(bot, seed, level=1):
 class Office:
     """The cartridge's office screens, worked key by key on the Python game.
     U and D move the bar, F chooses. `keys` is everything pressed."""
-    MENU = {"track": 5, "yard": 6, "books": 3}
+    MENU = {"track": 5, "yard": 6, "books": 4}
 
     def __init__(self, g):
         self.g, self.page, self.sel, self.kind, self.open, self.keys = g, "track", 0, 0, True, ""
+        self.armed = False               # the books' last line, sell the line, must be chosen twice
 
     def var(self):
         """The track screen has three forms: 0 no track yet, 1 no engine, 2 an engine."""
@@ -137,9 +138,9 @@ class Office:
         self.keys += k
         n = self.MENU[self.page]
         if k == "U":
-            self.sel = (self.sel - 1) % n
+            self.sel, self.armed = (self.sel - 1) % n, False
         elif k == "D":
-            self.sel = (self.sel + 1) % n
+            self.sel, self.armed = (self.sel + 1) % n, False
         else:
             self.fire()
 
@@ -154,7 +155,7 @@ class Office:
         if self.page == page:
             return
         if self.page != "track":
-            self.choose(self.MENU[self.page] - 1)        # GO BACK
+            self.choose(5 if self.page == "yard" else 2)  # GO BACK
         if page != "track":
             self.choose(3)                               # THE YARD
             if page == "books":
@@ -179,8 +180,13 @@ class Office:
                 g.borrow(500)
             elif s == 1:
                 g.repay(500)
-            else:
+            elif s == 2:
                 self.page, self.sel = "track", 0
+            elif self.armed:
+                g.sell_up()
+                self.open = False
+            else:
+                self.armed = True
         elif s == 3:
             self.page, self.sel = "yard", 0
         elif s == 4:
@@ -224,6 +230,7 @@ class Clerk(Master):
     def __init__(self, **kw):
         super().__init__(**kw)
         self.uses_office = False
+        self.sell_at = None              # the season to sell the line in, for tools/compare.py
 
     def fund(self, o, amount):
         g = o.g
@@ -270,6 +277,11 @@ class Clerk(Master):
         if g.busy or g.x:
             return None
         o, t = Office(g), g.row
+        if self.sell_at is not None and g.season >= self.sell_at:
+            o.goto("books")
+            o.choose(3)
+            o.press("F")
+            return o.keys
         buying = self.expand and not self.pause[0] <= g.season < self.pause[1]
         if self.routes:
             for good in range(1, 5):

@@ -47,6 +47,7 @@ def main():
     ap.add_argument("--level", type=int, default=1, help="0 easy, 1 normal, 2 hard")
     ap.add_argument("--furnished", action="store_true", help="the old test: a furnished floor and no shopping")
     ap.add_argument("--idle", action="store_true", help="the attendant never moves")
+    ap.add_argument("--sellat", type=int, default=None, help="sell the arcade in this month or after")
     args = ap.parse_args()
     sym = symbols()
 
@@ -67,6 +68,7 @@ def main():
     else:
         g = Arcade(args.seed, level=args.level)
         bot = Shopper(walks=not args.idle)
+        bot.sell_at = args.sellat
     shopped = 0
     schedule, expected = [], []
     for t in range(args.ticks):

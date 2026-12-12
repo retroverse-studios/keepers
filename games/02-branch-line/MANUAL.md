@@ -99,7 +99,7 @@ The line below shows what the town pays today for the good you have chosen. Mail
 
 ![The books](../../site/branch-line/pictures/books.png)
 
-Cash, debt, the costs due at the season's end, takings this season and last, and what the line is worth. **BORROW** and **REPAY** move $500 at a time.
+Cash, debt, the costs due at the season's end, takings this season and last, and what the line is worth. **BORROW** and **REPAY** move $500 at a time. The last line, **SELL LINE**, ends the game: you sell up and take the score card for the line as it stands. It must be chosen twice. The first press of fire turns the line orange, and the second sells. Move the bar away and it is forgotten.
 
 ## GOODS AND PRICES
 
@@ -163,7 +163,7 @@ Opening the farm track costs $3,000, the forest track $4,000 and the port track 
 
 ## THE END
 
-The game ends when the line closes or when 1899 is out. The line is worth its cash, less its debt, plus each engine at its resale price and each track at half what it cost to open.
+The game ends when the line closes, when you sell it, or when 1899 is out. The line is worth its cash, less its debt, plus each engine at its resale price and each track at half what it cost to open.
 
 | Still running, and worth | Rank |
 | --- | --- |
@@ -172,6 +172,8 @@ The game ends when the line closes or when 1899 is out. The line is worth its ca
 | $4,000 or more | SOUND LINE |
 | $10,000 or more | COUNTY PRIDE |
 | $18,000 or more | RAILWAY KING |
+
+A line you sold is ranked the same way, by what it was worth on the day, but it cannot be RAILWAY KING: that is kept for a line that ran the ten years.
 
 A line that closed is ranked by its last year: GONE IN 1890 to GONE IN 1899.
 

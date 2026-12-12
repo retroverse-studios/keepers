@@ -152,6 +152,8 @@ The line is worth its cash, less its debt, plus each engine at its resale price 
 | $10,000 or more | COUNTY PRIDE |
 | $18,000 or more | RAILWAY KING |
 
+A line that was sold (the books' last line, SELL LINE, chosen twice; Michael asked for a way to leave early, 2026-12-12) is ranked by its worth like one still running, but no higher than COUNTY PRIDE. The strip and the end screen say LINE SOLD.
+
 A line that closed is ranked by the year: GONE IN 1890 to GONE IN 1899.
 
 | Badge | For |

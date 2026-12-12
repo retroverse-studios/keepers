@@ -82,6 +82,14 @@ def test_the_numbers_make_a_game():
     assert sum(t < c for _, t, c, *_ in last) >= len(last) * 3 // 4, "December 1983 should lose money"
 
 
+def test_selling_the_arcade():
+    g = Arcade(1)
+    g.cash = 30000
+    assert g.rank() == 4
+    g.sell_up()
+    assert g.over == "sold" and g.rank() == 3, "the top rank is for an arcade that stayed open"
+
+
 if __name__ == "__main__":
     tests = [f for n, f in sorted(globals().items()) if n.startswith("test_")]
     for t in tests:

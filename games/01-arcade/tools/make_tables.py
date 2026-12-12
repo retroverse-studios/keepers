@@ -413,7 +413,7 @@ def main():
         cells.group("StYear", ["81", "82", "83"])
         number_cells(cells, "St")
         cells.emit(f)
-        emit_lines(f, [("CLOSED", "   CLOSED   "), ("SURVIVED", " STILL OPEN ")], "Line")
+        emit_lines(f, [("CLOSED", "   CLOSED   "), ("SURVIVED", " STILL OPEN "), ("SOLD", "    SOLD    ")], "Line")
         table(f, "MonOf", [m % 12 for m in range(A.MONTHS)])
         table(f, "YearOf", [m // 12 for m in range(A.MONTHS)])
 
@@ -449,7 +449,7 @@ def main():
                   ("EMPTY", " EMPTY BOX  "), ("FIX", "FIX IT   $30"),
                   ("SEEBOOKS", " SEE BOOKS  "),
                   ("BORROW", "BORROW  $500"), ("REPAY", "REPAY   $500"), ("BACK", "BACK TO WORK"),
-                  ("GOBACK", "  GO BACK   ")]
+                  ("GOBACK", "  GO BACK   "), ("SELLUP", "SELL ARCADE ")]
         emit_lines(f, lines, "SLine")
         f.write("\n        ALIGN 256\n; labels: the left half of a line, with a number to its right\n")
         labels = ["CASH", "DEBT", "COST", "COINS", "PULL", "SELL", "OWNED", "COND", "FIXES",
@@ -477,7 +477,7 @@ def main():
         cells.emit(f, "ECell")
         assert len(A.RANKS) == 8
         lines = [(f"RANK{i}", r.center(12)) for i, r in enumerate(A.RANKS)]
-        lines += [("OPEN", " STILL OPEN "), ("SHUT", "   CLOSED   "),
+        lines += [("OPEN", " STILL OPEN "), ("SHUT", "   CLOSED   "), ("ESOLD", "ARCADE SOLD "),
                   ("DEBTFREE", " DEBT FREE  "), ("NEVERSHORT", "NEVER SHORT "),
                   ("GOODNAME", " GOOD NAME  "), ("EVERYKIND", " EVERY KIND "),
                   ("AGAIN", " PRESS FIRE ")]

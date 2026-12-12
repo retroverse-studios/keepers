@@ -67,7 +67,7 @@ Short           ds 1            ; not 0: a month's costs once went on the debt
 Kinds           ds 1            ; a bit for each kind of machine ever bought
 Rep             ds 1            ; the arcade's name
 Rate            ds 1            ; chance in 256 a tick that a child arrives
-Over            ds 1            ; 0 open, 1 closed, 2 survived
+Over            ds 1            ; 0 open, 1 closed, 2 survived, 3 sold
 ACol            ds 1            ; the attendant: 0 left passage, 1-6 places, 7 right passage
 AttRow          ds 1
 ABusy           ds 1
@@ -121,6 +121,7 @@ KeepFrom                        ; a new game clears everything before this
 Rand            ds 2
 Level           ds 1            ; 0 easy, 1 normal, 2 hard
 SndOff          ds 1
+Armed           ds 1            ; not 0: sell the arcade has been chosen once, and waits for a second fire
 RamEnd
 TSel            = Tick          ; the title screen borrows these
 TPrev           = Day
@@ -2033,8 +2034,28 @@ NumDisp4 NUMDISP_BODY
 ShopOp
         lda ShAct
         bne .some
+        lda ShSel               ; the bar has left sell the arcade: it must be chosen twice again
+        cmp #3
+        beq .armed
+        lda #0
+        sta Armed
+.armed  jmp RetOp
+.some   cmp #13
+        bne .notUp
+        lda Armed               ; ---- sell the arcade: chosen twice           (sell_up)
+        bne .sold
+        inc Armed
+        lda #0
+        sta ShAct
         jmp RetOp
-.some   ldx ShSlot
+.sold   lda #3
+        sta Over
+        inc ShClose
+        lda #0
+        sta ShAct
+        sta Armed
+        jmp RetOp
+.notUp  ldx ShSlot
         cmp #9
         bcc .act
         beq .jb
@@ -2419,7 +2440,7 @@ EndSums
         ldy Over
         cpy #1
         beq .ranked
-        lda #0                  ; still open: by what it is worth
+        lda #0                  ; still open, or sold: by what it is worth
         ldy M2
         bmi .ranked
         ldx #1                  ; not in the red: one rank up for each mark passed
@@ -2432,6 +2453,12 @@ EndSums
         cpx #4
         bne .rank
 .got    txa
+        ldy Over                ; sold: the top rank is for an arcade that lasted the three years
+        cpy #3
+        bne .ranked
+        cmp #4
+        bcc .ranked
+        lda #3
 .ranked sta ERank
         lda M1
         sta T0
@@ -2868,6 +2895,14 @@ Books   lda #$62
         jsr MenuCol
         ldx #LINE_GOBACK
         jsr DrawLine
+        lda #3
+        jsr MenuCol
+        lda Armed               ; chosen once: it asks, in another colour, to be chosen again
+        beq .unsure
+        lda #$3A
+        sta T2
+.unsure ldx #LINE_SELLUP
+        jsr DrawLine
         jmp ShWait
 
         SUBROUTINE
@@ -2885,11 +2920,11 @@ ShWait
 .open   OVERSCAN_END
         jmp ShopLoop
 
-MenuLen     .byte 5, 5, 3
+MenuLen     .byte 5, 5, 4
 MenuBase    .byte 0, 5, 10
 MenuActs    .byte 1, 6, 4, 20, 21       ; the shop: buy, next page, borrow, the books, back to work
             .byte 2, 3, 22, 20, 21      ; maintenance: sell, price, empty or fix, the books, back
-            .byte 4, 5, 23              ; the books: borrow, repay, go back
+            .byte 4, 5, 23, 13          ; the books: borrow, repay, go back, sell the arcade
 
         INCLUDE "gen/tables5.inc"
 
@@ -2990,9 +3025,11 @@ EndLoop
         sta T2
         ldx #LINE_OPEN
         lda Over
-        cmp #1
-        bne .head
+        cmp #2
+        beq .head
         ldx #LINE_SHUT
+        bcc .head
+        ldx #LINE_ESOLD
 .head   jsr EDraw
         TGAP 6
         lda #$0A
