@@ -6,8 +6,8 @@ Keepers is made with the help of generative AI models. This page says what they 
 
 Working under Michael Borck's direction, generative AI models helped with:
 
-- **The briefs and specs.** The six game briefs, the arcade's rules and the railway's rules, drafted from his ideas and revised with him.
-- **The code.** The 6502 assembly of the arcade and railway cartridges, and the Python versions of their rules.
+- **The briefs and specs.** The six game briefs and the rules of the arcade, the railway and the dinosaur park, drafted from his ideas and revised with him.
+- **The code.** The 6502 assembly of the arcade and railway cartridges, and the Python versions of their rules and of the dinosaur park's.
 - **The tests.** The code players, the balance runs, and the tool that runs the cartridge beside the Python version.
 - **The art.** The arcade's machines, attendant and children, the railway's engines, stations and stationmaster, and the lettering, drawn as small grids in the build tools. The painting at the top of the site was made with a generative image model run on his own machine; `art/README.md` has the prompt and the seed. There is no box art yet.
 - **The sound.** Both cartridges' sound effects.
@@ -37,6 +37,8 @@ The programs, which each of the two built games has in its own folder:
 4. `make compare` plays the Python version with a code player that walks, does the jobs and uses the menus. It feeds the same stick pushes and button presses to the cartridge in an emulator, and compares the cartridge's memory with the Python version after every step of the rules. Any difference fails.
 
 The railway's cartridge has been compared with its Python version over a whole game of ten years, with about 1,700 choices made in the office, and over the first four years on the easy and hard levels. Its prices, costs and ranks have been tuned with code players only, so expect them to change with play. The rank and badges on the railway's end screen are worked out by the cartridge alone and are not part of the comparison; they were checked by eye on two short test games.
+
+The dinosaur park has its Python rules only so far. In `games/03-paddock`, `make test` runs nine checks on them and `make balance` plays whole games with twelve code players. Its numbers have been tuned with those players only.
 
 These checks show the cartridge follows its rules and keeps time. They cannot show the game is fun. That judgement is the author's.
 

@@ -1,0 +1,130 @@
+"""Checks on the rules. Run: python3 test_model.py"""
+from bots import *
+
+CAREFUL = dict(pause=(16, 30))
+
+
+def run(g, ticks, stick=NONE, fire=False):
+    for _ in range(ticks):
+        g.step(stick, fire)
+
+
+def test_same_seed_same_game():
+    a, b = play(Keeper(), 7), play(Keeper(), 7)
+    assert a.log == b.log and a.rand == b.rand
+    assert play(Keeper(), 8).log != a.log
+
+
+def test_pages():
+    g = Park(1)
+    assert not g.buy_animal(0, STEGOSAUR), "a pen holds one animal"
+    assert not g.buy_animal(1, STEGOSAUR), "the second pen is not built"
+    g.cash = 500
+    assert not g.build_pen(), "not enough money"
+    g.cash = 20000
+    assert g.build_pen() and g.built[1] and g.cash == 19000 and g.next_pen() == 2
+    assert not g.buy_animal(1, IGUANODON), "one of each kind"
+    assert not g.buy_animal(1, TYRANNOSAUR), "not out until 1928"
+    assert g.buy_animal(1, TRICERATOPS) and g.cash == 15000
+    assert g.better_fence(1) and g.grade[1] == 1 and g.fence[1] == 208 and g.cash == 14400
+    assert g.sell_animal(1) and g.cash == 16400 and g.kind[1] == NO_KIND
+    g.set_price(9)
+    assert g.price == 1
+    g.set_price(3)
+    assert g.price == 3
+    g.borrow(99999)
+    assert g.debt == g.L["credit"]
+    g.repay(99999)
+    assert g.debt == 0
+
+
+def test_feeding():
+    g = Park(1)
+    run(g, TICKS_PER_WEEK * 3)
+    assert g.hunger[0] == 48
+    cash = g.cash
+    g.step(NONE, True)
+    assert g.job == ("feed", 0)
+    run(g, FEED_TICKS)
+    assert g.hunger[0] == 0 and g.cash == cash - 30
+    g.step(NONE, True)
+    assert not g.busy, "it is not hungry enough to feed again"
+
+
+def test_a_week_at_the_gate():
+    g = Park(1)
+    run(g, TICKS_PER_WEEK)
+    first = g.takings
+    assert first > 0 and g.crowd > 0
+    g.cleared = True                     # nobody on the path for a week
+    run(g, TICKS_PER_WEEK)
+    assert g.takings == first
+
+
+def test_the_fence_and_the_escape():
+    g = Park(3)
+    g.fence[0] = 10
+    while not g.pending:
+        g.step()
+    assert g.state[0] == LOOSE and g.escapes == 1 and g.name < START_NAME
+    g.alarm(CLEAR_PATH)
+    assert g.cleared and not g.warden_t
+    bot = Keeper()
+    for _ in range(600):
+        g.step(*bot.act(g))
+        if g.state[0] == IN:
+            break
+    assert g.state[0] == IN and not g.cleared and g.fence[0] == CAUGHT_FENCE and g.hurt == 0
+
+
+def test_the_wardens():
+    g = Park(3)
+    g.fence[0] = 10
+    while not g.pending:
+        g.step()
+    debt, cash = g.debt, g.cash
+    g.alarm(WARDENS)
+    assert (cash - g.cash) + (g.debt - debt) == WARDEN_FEE and g.cleared
+    run(g, WARDEN_TICKS)
+    assert g.state[0] == IN and not g.cleared
+
+
+def test_staying_open_can_shut_the_park():
+    shut = 0
+    for seed in range(1, 30):
+        g = Park(seed)
+        g.kind[0] = TYRANNOSAUR
+        g.fence[0] = 0
+        while not g.over and g.season < 2:
+            g.step()                     # nobody chases it, and the path stays open
+        shut += g.over == "shut"
+    assert shut >= 25, shut
+
+
+def test_sickness():
+    g = Park(1)
+    g.sick[0] = 1
+    cash = g.cash
+    assert g.vet(0) and g.sick[0] == 0 and g.cash == cash - VET
+    g.sick[0] = 1
+    run(g, TICKS_PER_WEEK * SICK_MAX)
+    assert g.kind[0] == NO_KIND, "an animal left sick dies"
+
+
+def test_the_numbers_make_a_game():
+    lazy = [play(Keeper(fires=False, expand=False, fair=False, vets=False), s) for s in range(1, 9)]
+    assert all(g.over != "survived" for g in lazy), "a keeper who does nothing must not last"
+    good = [play(Keeper(**CAREFUL), s) for s in range(1, 9)]
+    assert sum(g.over == "survived" for g in good) >= 6, "a careful keeper usually lasts"
+    greedy = [play(Keeper(max_debt=10500), s) for s in range(1, 9)]
+    assert sum(g.over == "survived" for g in greedy) <= 3, "buying all the time must be a risk"
+    for g in lazy + good + greedy:
+        assert 0 <= g.cash <= MONEY_MAX and 0 <= g.debt < 65536 * 10 and 0 <= g.name <= 255
+
+
+if __name__ == "__main__":
+    tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
+    for t in tests:
+        t()
+        print("ok  ", t.__name__)
+    print(len(tests), "checks passed")

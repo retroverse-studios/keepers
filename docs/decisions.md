@@ -75,3 +75,17 @@ Michael agreed these before its rules were written.
 ## One keeper, 2026-12-12
 
 The walking figure is dressed the same in every game: brown cap, white shirt, blue trousers, dark shoes. Michael asked for this after seeing the stationmaster in plain white beside the arcade's attendant. The colours are the arcade attendant's. The size may differ: the attendant is 18 lines tall and the stationmaster 10, because a railway band also has to hold a track and an engine.
+
+## Paddock's three choices, 2026-12-12
+
+Michael chose these before its rules were written.
+
+| Choice | Why |
+| --- | --- |
+| An escape is an alarm page, then a chase. The page stops time and offers three answers: stay open, clear the path, call the wardens. Unless the wardens are called, the keeper walks out and darts the animal | He liked a menu whose choices have consequences, and feared a third "walk to the broken thing" would repeat the first two games. The page is the decision and the walk is the action. The chase differs from a repair because the animal moves. Offering menu or walk as a setting was ruled out: two sets of rules to balance and check |
+| Visitors are frightened and can be hurt, shown as a number. Nobody is eaten | The tone of the first two games. Enough visitors hurt and the county shuts the park |
+| 1925 to 1934: an expedition brings animals back from a lost valley, and the crash of 1929 thins the crowds | Good years, lean years and debt, as in the first two games. Ten years at about a minute a season |
+
+The picture, as described to him: five pens one above the other, one large animal in each, a fence that shows its wear, visitors on a path down one side and the keeper's lane down the other. No map and no pointer: he walks to a gate and pushes the stick in to open that pen's page.
+
+Two smaller choices were made in the rules and are open to change: the park holds one of each kind of animal, and neighbouring pens do not affect each other.

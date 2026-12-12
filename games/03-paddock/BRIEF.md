@@ -2,9 +2,9 @@
 
 A management game for the Atari 2600. You run a park of living dinosaurs. Visitors pay to see them. The animals must be fed and kept in. "Paddock" is a working title.
 
-**Status, 2026-12-12:** this brief and nothing else. Third in the series; not started until the arcade plays.
+**Status, 2026-12-12:** the rules are drafted in Python and play in a terminal (`make play`). They are in [`docs/01-spec.md`](docs/01-spec.md), and differ from this brief in places: the keeper walks to feed and mend, the park has one of each kind of animal, and the years are 1925 to 1934. The numbers have been tuned with code players only. There is no cartridge yet.
 
-The series rules are in [`../../docs/decisions.md`](../../docs/decisions.md). Everything here is a proposal.
+The series rules are in [`../../docs/decisions.md`](../../docs/decisions.md). What follows is the first proposal, kept as it was written.
 
 Nothing comes from any film, book or published game: the park, its animals' names and its story are to be invented here. Real dinosaur species are free to use.
 
