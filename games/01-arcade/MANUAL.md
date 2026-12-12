@@ -237,7 +237,7 @@ None of these methods is new. They were worked out and written up over many year
 
 ## ABOUT THIS CARTRIDGE
 
-The Arcade is the first of Keepers, five management games for the Atari 2600 from RetroVerse Studios. It is free: the cartridge file and the source are at <https://keepers.retroverse.studio/>.
+The Arcade is the first of Keepers, six management games for the Atari 2600 from RetroVerse Studios. It is free: the cartridge file and the source are at <https://keepers.retroverse.studio/>.
 
 ### HOW THIS GAME WAS MADE
 

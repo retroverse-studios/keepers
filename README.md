@@ -1,10 +1,10 @@
 # Keepers
 
-Five management games for the Atari 2600. In each one you keep something going: an arcade, a railway, a park, a town, a colony. You are a small figure who walks to whatever needs doing, month by month, and tries to keep the place open. Michael chose the series name on 2026-12-12. The game names are working titles.
+Six management games for the Atari 2600. In each one you keep something going: an arcade, a railway, a park, a town, a colony, an airfield. You are a small figure who walks to whatever needs doing, month by month, and tries to keep the place open. Michael chose the series name on 2026-12-12. The game names are working titles.
 
 **[The site](https://keepers.retroverse.studio/)** has a page for each game, and **[The Arcade](https://keepers.retroverse.studio/arcade/)** can be played there in the browser.
 
-**Status, 2026-12-12:** five briefs. The arcade, first to be built, is a whole game on a cartridge, in an early build: title, shop, rules and sound. The other four are briefs only.
+**Status, 2026-12-12:** six briefs. The arcade, first to be built, is a whole game on a cartridge, in an early build: title, shop, rules and sound. The other five are briefs only.
 
 | # | Folder | You run | Brief |
 | --- | --- | --- | --- |
@@ -13,12 +13,13 @@ Five management games for the Atari 2600. In each one you keep something going: 
 | 3 | `games/03-paddock` | A dinosaur park | [brief](games/03-paddock/BRIEF.md) |
 | 4 | `games/04-roadside` | A town along one highway | [brief](games/04-roadside/BRIEF.md) |
 | 5 | `games/05-island` | An island colony | [brief](games/05-island/BRIEF.md) |
+| 6 | `games/06-airfield` | A country airstrip | [brief](games/06-airfield/BRIEF.md) |
 
-The series exists to show that the 2600 can run this kind of game. The five share code and a way of playing, and no story: each is a game on its own.
+The series exists to show that the 2600 can run this kind of game. The six share code and a way of playing, and no story: each is a game on its own.
 
 None of these is a remake. Each takes a kind of game (city builder, park builder, railway builder) and nothing from any one published game: no names, maps, art or rules.
 
-## The rules for all five
+## The rules for all six
 
 The reasons are in [`docs/decisions.md`](docs/decisions.md).
 

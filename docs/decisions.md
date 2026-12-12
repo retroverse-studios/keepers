@@ -58,3 +58,7 @@ Michael asked for a ledger for each machine, to help decide when to sell one. Th
 
 A ledger for each machine would mean a move to the 3E cartridge type. Not planned.
 
+## A sixth game, 2026-12-12
+
+Michael asked for a sixth, and raised air traffic control. That is a different kind of game: orders given against the clock, with no money, nothing to build and no walking figure. Airfield takes its place: a country airstrip kept by a figure who walks out to the planes. The first table's "five games" is now six. Whether a 2600 air traffic control game already exists was not looked up.
+

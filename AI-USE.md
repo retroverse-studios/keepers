@@ -6,7 +6,7 @@ Keepers is made with the help of generative AI models. This page says what they 
 
 Working under Michael Borck's direction, generative AI models helped with:
 
-- **The briefs and specs.** The five game briefs and the arcade's rules, drafted from his ideas and revised with him.
+- **The briefs and specs.** The six game briefs and the arcade's rules, drafted from his ideas and revised with him.
 - **The code.** The 6502 assembly of the arcade cartridge, and the Python version of its rules.
 - **The tests.** The code players, the balance runs, and the tool that runs the cartridge beside the Python version.
 - **The art.** The machines, the attendant, the children and the lettering on the cartridge, drawn as small grids in the build tools. The painting at the top of the site was made with a generative image model run on his own machine; `art/README.md` has the prompt and the seed. There is no box art yet.
@@ -15,7 +15,7 @@ Working under Michael Borck's direction, generative AI models helped with:
 
 ## What Michael did
 
-The series idea and the five game ideas are his. He chose the hardware (a 32K Superchip cartridge and no ARM chip), chose that the player is a figure who walks the floor, named the series, and decides what goes in and what is cut. He reviewed, edited and approved the briefs, the decisions and the pages.
+The series idea and the six game ideas are his. He chose the hardware (a 32K Superchip cartridge and no ARM chip), chose that the player is a figure who walks the floor, named the series, and decides what goes in and what is cut. He reviewed, edited and approved the briefs, the decisions and the pages.
 
 He is a long-time watcher of the 2600 scene who makes things with AI. He is not an expert programmer of the console.
 

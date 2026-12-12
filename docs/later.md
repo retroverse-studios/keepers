@@ -7,4 +7,4 @@ Michael listed these on 2026-12-12. None is started. The games and the site come
 - Cartridge labels.
 - 3D-print files (STL) of things from the games: an arcade machine, the attendant, an engine.
 - Comic books.
-- A book of stories set in the five places.
+- A book of stories set in the six places.
