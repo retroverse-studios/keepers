@@ -41,10 +41,6 @@
 GLYPH_BLANK     = 10
 GLYPH_PIP       = 11
 
-        MAC TEXT48_STRIP
-        lda #{1}
-        jsr Text48              ; arrives at cycle 11 of the first strip line
-        ENDM
 
         IFNCONST T48_NO_PREP    ; a game that sets the six pointers itself leaves these out
 ; ---------------------------------------------------------------------
@@ -84,8 +80,9 @@ T48Bcd
 
 ; ---------------------------------------------------------------------
 ; The strip. Cycle counts are landing cycles within the scanline.
-        SUBROUTINE
-Text48                          ; 11  A = colour
+; The routine is a macro, so a cartridge can have a copy in more than one
+; bank:    Text48  TEXT48_BODY
+        MAC TEXT48_BODY         ; 11  A = colour
         sta COLUP0              ; 14
         sta COLUP1              ; 17
         lda #$10                ; 19  P0: one pixel left
@@ -157,4 +154,4 @@ Text48                          ; 11  A = colour
             ECHO "Text48's wait loop crosses a page"
             ERR
         ENDIF
-Text48End
+        ENDM

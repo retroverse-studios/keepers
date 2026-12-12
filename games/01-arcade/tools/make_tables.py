@@ -288,6 +288,20 @@ def table(f, label, values, note=""):
         f.write("        .byte " + ", ".join(str(v) for v in values[i:i + 8]) + "\n")
 
 
+def emit_lines(f, lines, prefix):
+    """Thirty bytes a line, eight lines a page, so no line crosses a page."""
+    f.write("\n        ALIGN 256\n")
+    for i, (name, text) in enumerate(lines):
+        assert len(text) == 12, text
+        if i and i % 8 == 0:
+            f.write("        ALIGN 256\n")
+        f.write(f"LINE_{name} = {i}\n{prefix}{i}   ; \"{text}\"\n")
+        for c in range(6):
+            f.write("        .byte " + ", ".join(f"${v:02X}" for v in cell(text[2 * c:2 * c + 2])) + "\n")
+    f.write(f"{prefix}Lo\n        .byte " + ", ".join(f"<{prefix}{i}" for i in range(len(lines))) + "\n")
+    f.write(f"{prefix}Hi\n        .byte " + ", ".join(f">{prefix}{i}" for i in range(len(lines))) + "\n")
+
+
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     out = os.path.join(here, "..", "src", "gen")
@@ -368,6 +382,16 @@ def main():
         table(f, "RowOf", [s // 6 for s in range(18)])
         table(f, "ColBit", [1 << (s % 6) for s in range(18)])
         table(f, "RowBase", [0, 6, 12])
+        # ---- the shop
+        table(f, "PriceLo", [k[2] // 10 & 255 for k in KINDS], "tens of dollars")
+        table(f, "PriceHi", [k[2] // 10 >> 8 for k in KINDS])
+        out_months = [max(0, k[1]) for k in KINDS]
+        assert out_months == sorted(out_months), "the shop counts on kinds coming out in order"
+        table(f, "OutTab", out_months, "the month each kind comes out")
+        table(f, "ResaleTab", [A.resale(k, m) // 10 for m in range(A.MONTHS) for k in range(8)],
+              "tens of dollars; eight kinds a month, as PullTab")
+        table(f, "PullBcd", [0xAA] + [0xA0 + p if p < 10 else 0x10 + p - 10 for p in range(1, 16)],
+              "a pull as the strip's pair cell")
         table(f, "StartKinds", [len(KINDS) if not f_ else f_[0] | (16 if f_[1] == 2 else 0) for f_ in TEST_FLOOR],
               "the test floor, sims/scenario.py")
     with open(os.path.join(out, "tables2.inc"), "w") as f:
@@ -379,7 +403,8 @@ def main():
         cells.group("StMonB", [m[2] + "8" for m in months])
         cells.group("StYear", ["1 ", "2 ", "3 "])
         # by 11 * (cash below zero) + thousands digit, where 10 means no digit
-        cells.group("StSign", [sign + d for sign in "$-" for d in "0123456789 "])
+        # 22 is an empty cell, for a number with no dollar sign
+        cells.group("StSign", [sign + d for sign in "$-" for d in "0123456789 "] + ["  "])
         # by a BCD byte; $A0 + d is a lone digit, $AA nothing
         pair = ["  "] * 0xAB
         for v in range(100):
@@ -387,26 +412,37 @@ def main():
         for d in range(10):
             pair[0xA0 + d] = f" {d}"
         cells.group("StPair", pair)
-        cells.group("StLast", [f"{d}0" for d in range(10)])
+        # 10 is an empty cell; 11 is nought, which has no second digit
+        cells.group("StLast", [f"{d}0" for d in range(10)] + ["  ", " 0"])
         cells.emit(f)
         # ---- whole lines of twelve characters, six cells side by side
-        lines = [("KEEPERS", "  KEEPERS   "), ("ARCADE", " THE ARCADE "),
-                 ("EASY", " LEVEL EASY "), ("NORMAL", "LEVEL NORMAL"), ("HARD", " LEVEL HARD "),
-                 ("SOUND_ON", "  SOUND ON  "), ("SOUND_OFF", " SOUND OFF  "),
-                 ("FIRE", " PRESS FIRE "), ("CLOSED", "   CLOSED   "), ("SURVIVED", " STILL OPEN ")]
-        f.write("\n        ALIGN 256\n; Thirty bytes a line, eight lines a page, so no line crosses a page.\n")
-        for i, (name, text) in enumerate(lines):
-            assert len(text) == 12, text
-            if i and i % 8 == 0:
-                f.write("        ALIGN 256\n")
-            f.write(f"LINE_{name} = {i}\nLine{i}   ; \"{text}\"\n")
-            for c in range(6):
+        lines = [(f"NAME{k}", kind[0].center(12)) for k, kind in enumerate(KINDS)]
+        lines += [("BUY", "BUY THIS ONE"), ("NEXT", "NEXT MACHINE"),
+                  ("PLAY25", "PLAY FOR 25C"), ("PLAY50", "PLAY FOR 50C"),
+                  ("BORROW", "BORROW  $500"), ("REPAY", "REPAY   $500"), ("BACK", "BACK TO WORK"),
+                  ("CLOSED", "   CLOSED   "), ("SURVIVED", " STILL OPEN ")]
+        emit_lines(f, lines, "Line")
+        # ---- labels: the left half of a line, with a number to its right
+        f.write("; fifteen bytes a label; they share the last page of lines\n")
+        labels = ["CASH", "DEBT", "COST", "COINS", "PULL", "SELL"]
+        for i, name in enumerate(labels):
+            text = name.ljust(6)
+            f.write(f"LAB_{name} = {i}\nLab{i}    ; \"{text}\"\n")
+            for c in range(3):
                 f.write("        .byte " + ", ".join(f"${v:02X}" for v in cell(text[2 * c:2 * c + 2])) + "\n")
-        f.write("LineLo\n        .byte " + ", ".join(f"<Line{i}" for i in range(len(lines))) + "\n")
-        f.write("LineHi\n        .byte " + ", ".join(f">Line{i}" for i in range(len(lines))) + "\n")
+        f.write("LabLo\n        .byte " + ", ".join(f"<Lab{i}" for i in range(len(labels))) + "\n")
+        f.write("LabHi\n        .byte " + ", ".join(f">Lab{i}" for i in range(len(labels))) + "\n")
+        assert len(lines) % 8 * 30 + len(labels) * 15 <= 256, "labels no longer fit the last page of lines"
         table(f, "MonOf", [m % 12 for m in range(A.MONTHS)])
         table(f, "YearOf", [m // 12 for m in range(A.MONTHS)])
 
+    with open(os.path.join(out, "tables3.inc"), "w") as f:
+        f.write("; Made by tools/make_tables.py. Do not edit. The title screen's words, bank 3.\n")
+        emit_lines(f, [("KEEPERS", "  KEEPERS   "), ("ARCADE", " THE ARCADE "),
+                       ("EASY", " LEVEL EASY "), ("NORMAL", "LEVEL NORMAL"), ("HARD", " LEVEL HARD "),
+                       ("SOUND_ON", "  SOUND ON  "), ("SOUND_OFF", " SOUND OFF  "),
+                       ("FIRE", " PRESS FIRE "),
+                       ("STUDIO", " RETROVERSE "), ("AI", "MADE WITH AI")], "TLine")
     flick = [m for m in range(64) if bin(m).count("1") <= 3 and one_player(m) is None]
     print(f"tables written. {len(flick)} of 42 ways to seat up to three children need two players.")
 

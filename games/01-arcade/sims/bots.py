@@ -91,3 +91,102 @@ def play(bot, seed, level=1):
     while not g.over:
         g.step(*bot.act(g))
     return g
+
+
+class Shopper(Keeper):
+    """A keeper who shops the way the cartridge lets a player shop: only for
+    the place stood under, and loans $500 at a time.
+
+    ops(g) gives what to do in the shop before this tick, or nothing. The
+    caller does it with do(), which also gives the buttons a player would
+    press on the cartridge's shop screen: U D L R and F for fire.
+    """
+
+    def __init__(self, **kw):
+        Keeper.__init__(self, **kw)
+        self.shops = False              # none of Keeper's shopping from anywhere on the floor
+
+    def wants(self, g):
+        """The kind to buy now, or None."""
+        if g.month > self.stop_buying or all(g.slots):
+            return None
+        room = max(0, self.max_debt - g.debt) // 500 * 500
+        can = g.cash + room - g.rent()
+        out = [k for k in range(len(KINDS)) if KINDS[k][1] <= g.month and KINDS[k][2] <= can]
+        return max(out, key=lambda k: pull_of(k, g.month)) if out else None
+
+    def act(self, g):
+        if not self.walks or g.busy:
+            return NONE, False
+        stick, fire = Keeper.act(self, g) if any(g.slots) else (NONE, False)
+        if (stick, fire) != (NONE, False):
+            return stick, fire
+        if self.wants(g) is None:
+            return NONE, False
+        # nothing else to do: walk to the empty place nearest the door
+        i = max((i for i, m in enumerate(g.slots) if not m), key=lambda i: (i // COLS, -(i % COLS)))
+        r, c = i // COLS, i % COLS
+        if (g.row, g.col) == (r, c):
+            return NONE, False
+        if g.row == r:
+            return (LEFT if c < g.col else RIGHT), False
+        if not 0 <= g.col < COLS:
+            return (UP if r < g.row else DOWN), False
+        k = min((-1, COLS), key=lambda k: abs(g.col - k) + abs(c - k))
+        return (LEFT if k < g.col else RIGHT), False
+
+    def ops(self, g):
+        if g.busy or not 0 <= g.col < COLS:
+            return []
+        slot = g.row * COLS + g.col
+        m, out = g.slots[slot], []
+        if m is None:
+            kind = self.wants(g)
+            if kind is not None:
+                short = KINDS[kind][2] + g.rent() // 2 - g.cash
+                out += [("borrow",)] * max(0, -(-short // 500))
+                out.append(("buy", kind))
+        elif g.tick == 0 and not m.user:
+            p = pull_of(m.kind, g.month)
+            if m.price != (2 if p >= 9 else 1):
+                out.append(("price",))
+            if p <= 2:
+                out.append(("sell",))
+            if g.cash > 3 * g.rent() + 500 and g.debt >= 500:
+                out.append(("repay",))
+        return out
+
+    @staticmethod
+    def do(g, ops):
+        """Do the ops in the Python version; return the buttons for the cartridge."""
+        slot = g.row * COLS + g.col
+        newest = max(k for k in range(len(KINDS)) if KINDS[k][1] <= g.month)
+        keys, row, page = [], 0, newest
+
+        def to(n):
+            nonlocal row
+            keys.append(("D" if n > row else "U") * abs(n - row))
+            row = n
+
+        for op in ops:
+            if op[0] == "buy":
+                keys.append(("R" if op[1] > page else "L") * abs(op[1] - page))
+                page = op[1]
+                to(0)
+                g.buy(op[1], slot)
+            elif op[0] == "sell":
+                to(0)
+                g.sell(slot)
+            elif op[0] == "price":
+                to(1)
+                g.set_price(slot, 3 - g.slots[slot].price)
+            elif op[0] == "borrow":
+                to(2)
+                g.borrow(500)
+            elif op[0] == "repay":
+                to(3)
+                g.repay(500)
+            keys.append("F")
+        to(4)
+        keys.append("F")
+        return "".join(keys)

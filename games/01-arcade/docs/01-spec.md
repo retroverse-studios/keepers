@@ -37,7 +37,7 @@ The side passages make the walk between aisles cost time. That is what turns a b
 | Up, down, in a side passage | The next aisle | 4 ticks |
 | Fire under a broken machine | Fix it, for $30. It comes back in good but not new condition | 24 ticks |
 | Fire under a working machine | Empty its coin box into the till | 4 ticks |
-| SELECT | Open the shop for the place you stand under | none |
+| Down, under a place | Open the shop for that place | none |
 
 Standing under a machine that a troublemaker is kicking sends him away.
 
@@ -45,13 +45,23 @@ The attendant can do one thing at a time. A fix cannot be stopped once begun.
 
 ## The shop
 
-It acts on the place the attendant stands under, so no pointer is needed.
+Pull the stick down while standing under a place, with nothing in hand, and the shop opens for that place. Time stops while it is open.
 
-- At an empty place: buy any machine that has come out.
-- At a machine: sell it, or switch its price between 25c and 50c.
-- Anywhere: borrow or repay $500.
+The screen shows the cash and the debt, then the machine and a menu. Up and down choose a line, fire does it.
 
-A machine sells for half its price when new, and less as its pull fades. A broken one sells for half that again.
+| Under an empty place | Under a machine |
+| --- | --- |
+| The catalogue: a machine's name, cost and pull. Left and right turn its pages | The machine's name, the coins in its box, and its pull |
+| BUY THIS ONE | SELL, with what it would fetch |
+| NEXT MACHINE | PLAY FOR 25C or 50C: fire changes it |
+| BORROW $500 | BORROW $500 |
+| REPAY $500 | REPAY $500 |
+| BACK TO WORK | BACK TO WORK |
+
+- The catalogue opens at the newest machine and holds only machines that have come out.
+- A machine sells for half its price when new, and less as its pull fades. A broken one sells for half that again. The coins in its box come with the sale.
+- A machine that someone is playing, walking to or kicking cannot be sold or have its price changed.
+- Borrowing stops at the credit limit. Repaying takes $500, or the whole debt, or all the cash, whichever is least.
 
 ## Machines
 
@@ -153,13 +163,13 @@ The code players never tire and always walk the shortest way. A person will do w
 
 ## The cartridge
 
-`src/arcade.asm` runs these rules, without the shop: the floor starts furnished from `sims/scenario.py`. `tools/compare.py` plays the Python version with a code player, feeds the same stick pushes to the cartridge in an emulator, and after every tick checks the cartridge's memory against the Python version: every machine, every child, the money, the date and the random number. It also checks that every frame is 262 lines.
+`src/arcade.asm` runs these rules, shop and all, from an empty floor. `tools/compare.py` plays the Python version with a code player that shops as a person would, feeds the same stick pushes and the same presses on the shop's menu to the cartridge in an emulator, and after every tick checks the cartridge's memory against the Python version: every machine, every child, the money, the date and the random number. It also checks that every frame is 262 lines.
 
 - Whole numbers only, and money in tens of dollars. Everything that looks like a sum over months (pull, arrivals, rent) is a table in ROM, made from the Python version by `tools/make_tables.py`.
 - Random numbers come from one 16-bit shift register, drawn in the same order by both.
 - A tick's work is cut into eight parts over four frames, so no frame runs long. The list is at the top of `src/arcade.asm`.
 - Memory: 126 of the Superchip's 128 bytes (machines 72, children 36, scratch 18) and about 100 of the console's 128.
-- Of the cartridge's eight banks, three are in use: the picture in bank 0, the rules in bank 1, words and the title screen in bank 2.
+- Of the cartridge's eight banks, four are in use: the floor's picture in bank 0, the rules in bank 1, the status strip and the shop's screen in bank 2, the title screen in bank 3.
 
 ## Not decided
 
@@ -169,4 +179,4 @@ The code players never tire and always walk the shortest way. A person will do w
 
 ## Not built
 
-The shop. Until it is, the cartridge starts with the furnished floor in `sims/scenario.py`, which is not how the game is meant to start. Also: the score at the end, the door, and a machine's screen changing while it is played.
+The score at the end, the door, a child seen walking, and a machine's screen changing while it is played. The picture rolls for two frames as a game starts from the title.

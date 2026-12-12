@@ -2,7 +2,7 @@
 
 A management game for the Atari 2600. You own a video arcade from January 1981 to December 1983. You buy machines, set the price of a play, keep the machines working, and pay the rent. The boom of 1981 and 1982 makes it easy. 1983 does not. "The Arcade" is a working title.
 
-**Status, 2026-12-12:** the rules are written (`docs/01-spec.md`) and play in a terminal (`make play`). The cartridge has a title screen with three levels and sound on or off, runs the same rules, draws the floor with the date and money, and makes sounds (`make run`). It is checked against the Python version tick by tick (`make compare`). It has no shop yet, so it starts with a furnished floor. Nobody has played either version by hand. Where this brief and the spec differ, the spec is newer.
+**Status, 2026-12-12:** the whole game is on the cartridge (`make run`): a title screen with three levels and sound on or off, an empty floor to furnish from the shop, the rules, the date and money, and sounds. It is checked against the Python version tick by tick, shopping included (`make compare`). The Python version plays in a terminal (`make play`). Nobody has played either by hand. The score is not shown at the end yet. Where this brief and the spec differ, the spec is newer.
 
 The series rules are in [`../../docs/decisions.md`](../../docs/decisions.md).
 
@@ -69,7 +69,7 @@ The Superchip gives 128 bytes and the console 128. Eighteen machines at four byt
 
 ## Next
 
-1. Michael plays both versions.
-2. The shop, which needs a screen of its own, and then an empty floor at the start.
-3. The score at the end.
-4. Better drawings of the machines; a child seen walking.
+1. Michael plays both versions and says what feels wrong.
+2. The score at the end.
+3. Better drawings of the machines; a child seen walking.
+4. A page on keepers.retroverse.studio with the ROM and browser play.

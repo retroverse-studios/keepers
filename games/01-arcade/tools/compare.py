@@ -16,7 +16,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "sims"))
 from arcade_model import Arcade, NONE          # noqa: E402
-from bots import Keeper                        # noqa: E402
+from bots import Keeper, Shopper               # noqa: E402
 from scenario import TEST_FLOOR                # noqa: E402
 
 BUILD = os.path.join(HERE, "..", "build")
@@ -45,6 +45,7 @@ def main():
     ap.add_argument("--ticks", type=int, default=4000)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--level", type=int, default=1, help="0 easy, 1 normal, 2 hard")
+    ap.add_argument("--furnished", action="store_true", help="the old test: a furnished floor and no shopping")
     ap.add_argument("--idle", action="store_true", help="the attendant never moves")
     args = ap.parse_args()
     sym = symbols()
@@ -55,28 +56,41 @@ def main():
         rom[at:at + len(values)] = bytes(values)
 
     patch("Seed", 1, args.seed & 0xFF, args.seed >> 8)
-    patch("TestMode", 1, 1, args.level)         # no title screen, this level
-    patch("TestFlag2", 2, 1)
+    patch("TestMode", 1, 2 if args.furnished else 1, args.level)   # no title screen, this level
+    patch("TestFlag2", 3, 1)                    # the title screen is in bank 3
     rom_path = os.path.join(BUILD, f"compare-{args.seed}.bin")
     open(rom_path, "wb").write(rom)
 
-    g = Arcade(args.seed, floor=TEST_FLOOR, level=args.level)
-    bot = Keeper(shops=False, walks=not args.idle)
+    if args.furnished:
+        g = Arcade(args.seed, floor=TEST_FLOOR, level=args.level)
+        bot = Keeper(shops=False, walks=not args.idle)
+    else:
+        g = Arcade(args.seed, level=args.level)
+        bot = Shopper(walks=not args.idle)
+    shopped = 0
     schedule, expected = [], []
     for t in range(args.ticks):
-        stick, fire = bot.act(g) if t else (NONE, False)
-        schedule.append(str(stick + (5 if fire else 0)))
+        ops = bot.ops(g) if t and not args.furnished else []
+        if ops:
+            # shopping stops the clock; the tick after it has the stick at rest
+            schedule.append([0, bot.do(g, ops)])
+            shopped += len(ops)
+            stick, fire = NONE, False
+        else:
+            stick, fire = bot.act(g) if t else (NONE, False)
+            schedule.append(stick + (5 if fire else 0))
         g.step(stick, fire)
         if g.over:
             break
         expected.append(g.dump())
-    sched_path = os.path.join(BUILD, f"schedule-{args.seed}.txt")
-    open(sched_path, "w").write("".join(schedule))
+    sched_path = os.path.join(BUILD, f"schedule-{args.seed}.json")
+    json.dump(schedule, open(sched_path, "w"))
 
     out_path = os.path.join(BUILD, f"trace-{args.seed}.bin")
     t0 = time.time()
     res = subprocess.run(["node", os.path.join(HERE, "trace.mjs"), rom_path, sched_path, out_path,
-                          f"{sym['TickNo']:x}", str(len(expected) + (1 if g.over else 0))],
+                          f"{sym['TickNo']:x}", str(len(expected) + (1 if g.over else 0)),
+                          f"{sym['ShopOpen']:x}"],
                          capture_output=True, text=True)  # one more tick if the game ends: the last one
     if res.returncode:
         sys.exit("the emulator failed:\n" + res.stdout + res.stderr)
@@ -88,7 +102,7 @@ def main():
     for t, (rec, exp) in enumerate(zip(ticks, expected)):
         bad = [(n, v, read(rec, sym, n)) for n, v in exp.items() if read(rec, sym, n) != v]
         if bad:
-            print(f"MISMATCH after tick {t + 1} (stick {schedule[t]}), seed {args.seed}:")
+            print(f"MISMATCH after tick {t + 1} (asked for: {schedule[t]}), seed {args.seed}:")
             for n, want, got in bad[:12]:
                 print(f"  {n:10} Python {want:3}   cartridge {got:3}")
             sys.exit(1)
@@ -107,7 +121,7 @@ def main():
         print(f"TIMING: {info['oddCount']} frames were not 262 lines. First: {info['odd']} (frame, lines, tick)")
         sys.exit(2)
     months = len(ticks) / (32 * 28)
-    print(f"seed {args.seed}: {len(ticks)} ticks match ({months:.1f} months{end}), "
+    print(f"seed {args.seed}: {len(ticks)} ticks match ({months:.1f} months{end}), {shopped} things done in the shop, "
           f"{info['frames']} frames all 262 lines, {time.time() - t0:.0f}s")
 
 
