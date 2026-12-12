@@ -2,7 +2,7 @@
 CHECK = node $(HOME)/.claude/skills/atari-2600/scripts/check.mjs
 ROM = build/park.bin
 
-.PHONY: all run check compare test play balance clean
+.PHONY: compare all run check compare test play balance clean
 all: $(ROM)
 
 src/gen/tables0.inc: tools/make_tables.py sims/park_model.py
@@ -24,5 +24,10 @@ play:
 	cd sims && python3 play.py
 balance:
 	cd sims && python3 balance.py
+# Hold the cartridge to the Python rules, tick by tick.
+compare: all
+	python3 tools/compare.py --ticks 6000 --seed 1
+	python3 tools/compare.py --ticks 6000 --seed 4 --level 2 --alarm 0
+
 clean:
 	rm -rf build src/gen

@@ -4,7 +4,7 @@
 //   node trace.mjs rom.bin schedule.json out.bin TICKNO_ADDR_HEX MAX_TICKS SHOPOPEN_ADDR_HEX
 //
 // schedule.json: one entry a tick. A number is the stick (0 none 1 left 2 right
-// 3 up 4 down) plus 5 if fire is held. [0, "LLF..."] is a tick that begins with
+// 3 up 4 down) plus 5 if fire is held. [stick, "UDF..."] is a tick that begins with
 // shopping: the buttons to press on the shop's screen, U D L R and F for fire. out.bin: 256 bytes a tick (RAM $80-$FF, then the
 // Superchip's 128), then one last record of how things stood at the end.
 // Prints a line of JSON: ticks written, frames run, frames that were not 262 lines.
@@ -94,7 +94,7 @@ while (lastTick < maxTicks && quiet < 60 && !stuck) {
       // A tick that begins with shopping is asked for with the stick down.
       const entry = schedule[lastTick] ?? 0;
       if (Array.isArray(entry)) {
-        code = 1;       // the stick left at the platform end opens the office
+        code = entry[0];   // 1: the stick left at a gate opens the pen's page; the alarm page opens itself
         keys = entry[1];
         shopFrames = 0;
       } else code = entry;

@@ -16,7 +16,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "sims"))
 from park_model import Park, NONE, TICKS_PER_WEEK, WEEKS   # noqa: E402
-from bots import Keeper                        # noqa: E402
+from bots import Hand, Pages                   # noqa: E402
 
 BUILD = os.path.join(HERE, "..", "build")
 
@@ -45,6 +45,7 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--level", type=int, default=1, help="0 easy, 1 normal, 2 hard")
     ap.add_argument("--mend", type=int, default=120, help="how weak a fence before the keeper goes to it")
+    ap.add_argument("--alarm", type=int, default=1, help="the answer to the alarm: 0 stay open, 1 clear, 2 wardens")
     ap.add_argument("--idle", action="store_true", help="the keeper never moves")
     args = ap.parse_args()
     sym = symbols()
@@ -60,19 +61,28 @@ def main():
     open(rom_path, "wb").write(rom)
 
     g = Park(args.seed, level=args.level)
-    bot = Keeper(walks=not args.idle, fires=not args.idle, expand=False, mend_at=args.mend)
+    bot = Hand(walks=not args.idle, fires=not args.idle, mend_at=args.mend, alarm=args.alarm, pause=(16, 30),
+               sells=True)
     shopped = 0
     schedule, expected = [], []
     for t in range(args.ticks):
-        keys = None                             # no pages yet
-        if keys:
-            # the office stops the clock; the tick after it has the stick at rest
-            schedule.append([0, keys])
-            shopped += keys.count("F")
-            stick, fire = NONE, False
+        if g.pending:
+            # the alarm page comes up by itself; the stick is read before it
+            o = Pages(g, alarm=True)
+            o.choose(args.alarm)
+            stick, fire = bot.act(g)
+            schedule.append([stick + (5 if fire else 0), o.keys])
+            shopped += 1
         else:
-            stick, fire = bot.act(g) if t else (NONE, False)
-            schedule.append(stick + (5 if fire else 0))
+            keys = bot.visit(g) if t and not args.idle else None
+            if keys:
+                # a page stops the clock; the tick after it has the stick at rest
+                schedule.append([1, keys])
+                shopped += keys.count("F")
+                stick, fire = NONE, False
+            else:
+                stick, fire = bot.act(g) if t else (NONE, False)
+                schedule.append(stick + (5 if fire else 0))
         g.step(stick, fire)
         if g.over:
             break
@@ -115,7 +125,7 @@ def main():
         print(f"TIMING: {info['oddCount']} frames were not 262 lines. First: {info['odd']} (frame, lines, tick)")
         sys.exit(2)
     seasons = len(ticks) / (TICKS_PER_WEEK * WEEKS)
-    print(f"seed {args.seed}: {len(ticks)} ticks match ({seasons:.1f} seasons{end}), {shopped} things chosen in the office, "
+    print(f"seed {args.seed}: {len(ticks)} ticks match ({seasons:.1f} seasons{end}), {shopped} things chosen on the pages, "
           f"{info['frames']} frames all 262 lines, {time.time() - t0:.0f}s")
 
 

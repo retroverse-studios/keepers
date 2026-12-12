@@ -283,6 +283,33 @@ def main():
         cells.emit(f)
         emit_lines(f, [("SCLOSED", "PARK CLOSED "), ("SOPEN", " STILL OPEN "), ("SSHUT", " SHUT DOWN  "),
                        ("SALARM", "PATH CLEARED")], "Line")
+    with open(os.path.join(out, "tables5.inc"), "w") as f:
+        f.write("; Made by tools/make_tables.py. Do not edit. The pages' words, bank 5.\n")
+        lines = [(f"PEN{i}", f"PEN {i + 1}".ljust(12)) for i in range(M.PENS)]
+        lines += [(f"K{i}", a[0].ljust(12)) for i, a in enumerate(A)]
+        lines += [("BUILD", "BUILD PEN   "), ("NOTYET", "NOT YET     "), ("BORROW", "BORROW $500 "),
+                  ("BOOKS", "THE BOOKS   "), ("BACK", "BACK TO WORK"), ("BUY", "BUY THIS ONE"),
+                  ("NEXT", "NEXT ANIMAL "), ("VET", f"VET    ${M.VET} ".ljust(12)), ("BEST", "BEST FENCE  "),
+                  ("WELL", "IT IS WELL  "), ("SICK", "IT IS SICK  "), ("HUNGRY", "IT IS HUNGRY"),
+                  ("OUT", "IT IS LOOSE ")]
+        lines += [("REPAY", "REPAY $500  "), ("GOBACK", "GO BACK     "), ("ALARM", "   ALARM    "),
+                  ("STAY", "STAY OPEN   "), ("CLEAR", "CLEAR PATH  "),
+                  ("WARDENS", f"WARDENS ${M.WARDEN_FEE}".ljust(12))]
+        emit_lines(f, lines, "SLine")
+        labels = ["CASH", "DEBT", "COST", "TAKEN", "WORTH", "NAME", "DRAW", "WAGES", "HUNGER", "FENCE", "SELL",
+                  "TIMBER", "STEEL", "TICKET", "FAIR"]
+        assert len(labels) <= 17, "a page of labels"
+        f.write("\n        ALIGN 256\n")
+        for i, name in enumerate(labels):
+            f.write(f"LAB_{name} = {i}\nSLab{i}    ; \"{name}\"\n")
+            for c in range(3):
+                f.write("        .byte " + ", ".join(f"${v:02X}" for v in cell(f"{name:6}"[2 * c:2 * c + 2])) + "\n")
+        cells = Cells()
+        number_cells(cells, "Nm")
+        cells.group("Dollar", ["  "] + [f"${i}" for i in range(1, M.PRICE_MAX + 1)])
+        cells.emit(f, "NCell")
+        table(f, "SLabLo", [f"<SLab{i}" for i in range(len(labels))])
+        table(f, "SLabHi", [f">SLab{i}" for i in range(len(labels))])
     print("tables written.")
 
 

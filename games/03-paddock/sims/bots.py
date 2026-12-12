@@ -124,3 +124,193 @@ def play(bot, seed=1, level=1, seasons=SEASONS):
             bot.shop(g)
         g.step(*bot.act(g))
     return g
+
+
+class Pages:
+    """The cartridge's pages, worked key by key on the Python game.
+    U and D move the bar, F chooses. `keys` is everything pressed."""
+    LEN = [4, 5, 5, 4, 3]            # a pen not built, no animal, an animal; the books; the alarm
+
+    def __init__(self, g, alarm=False):
+        self.g, self.page, self.sel, self.kind, self.open, self.keys = g, "alarm" if alarm else "pen", 0, 0, True, ""
+
+    def var(self):
+        p = self.g.row
+        return 0 if not self.g.built[p] else 2 if self.g.kind[p] != NO_KIND else 1
+
+    def menu(self):
+        return self.var() if self.page == "pen" else 3 if self.page == "books" else 4
+
+    def press(self, k):
+        self.keys += k
+        n = self.LEN[self.menu()]
+        if k == "U":
+            self.sel = (self.sel - 1) % n
+        elif k == "D":
+            self.sel = (self.sel + 1) % n
+        else:
+            self.fire()
+
+    def choose(self, line):
+        n = self.LEN[self.menu()]
+        down = (line - self.sel) % n
+        for _ in range(min(down, n - down)):
+            self.press("D" if down <= n - down else "U")
+        self.press("F")
+
+    def books(self):
+        if self.page == "pen":
+            self.choose(2 if self.var() == 0 else 3)
+
+    def pen(self):
+        if self.page == "books":
+            self.choose(3)
+
+    def borrow(self):
+        if self.page == "pen" and self.var() < 2:
+            self.choose(1 if self.var() == 0 else 2)
+        else:
+            self.books()
+            self.choose(1)
+
+    def close(self):
+        self.pen()
+        self.choose(3 if self.var() == 0 else 4)
+
+    def fire(self):
+        g, p, s, m = self.g, self.g.row, self.sel, self.menu()
+        if m == 4:
+            g.alarm(s)
+            self.open = False
+        elif m == 3:
+            if s == 0:
+                g.set_price(g.price % PRICE_MAX + 1)
+            elif s == 1:
+                g.borrow(500)
+            elif s == 2:
+                g.repay(500)
+            else:
+                self.page, self.sel = "pen", 0
+        elif s == self.LEN[m] - 1:
+            self.open = False
+        elif s == self.LEN[m] - 2:
+            self.page, self.sel = "books", 0
+        elif m == 0:
+            if s == 0 and p == g.next_pen():
+                g.build_pen()
+            elif s == 1:
+                g.borrow(500)
+        elif m == 1:
+            if s == 0:
+                g.buy_animal(p, self.kind)
+            elif s == 1:
+                while True:
+                    self.kind = (self.kind + 1) % KINDS
+                    if ANIMALS[self.kind][1] <= g.season // 4:
+                        break
+            else:
+                g.borrow(500)
+        elif s == 0:
+            g.vet(p)
+        elif s == 1:
+            g.better_fence(p)
+        else:
+            g.sell_animal(p)
+
+
+class Hand(Keeper):
+    """A keeper who does his shopping through the cartridge's pages, for
+    tools/compare.py. visit() returns the keys pressed, or None if there
+    was nothing to do there."""
+
+    def buying(self, g):
+        return self.expand and not (self.pause and self.pause[0] <= g.season <= self.pause[1])
+
+    def room(self, g):
+        return min(self.max_debt, g.L["credit"]) - g.debt + g.cash - self.reserve
+
+    def best(self, g):
+        """The dearest animal he can pay for, or None."""
+        for k in reversed(range(KINDS)):
+            if not g.owned(k) and ANIMALS[k][1] <= g.season // 4 and self.room(g) >= ANIMALS[k][2]:
+                return k
+        return None
+
+    def cheapest(self, g):
+        return min((ANIMALS[k][2] for k in range(KINDS) if not g.owned(k) and ANIMALS[k][1] <= g.season // 4),
+                   default=None)
+
+    def raise_cash(self, o, amount):
+        g = o.g
+        while g.cash < amount and g.debt + 500 <= g.L["credit"]:
+            o.borrow()
+        o.pen()
+        return g.cash >= amount
+
+    def sell_row(self, g):
+        """The till will not cover the season: the pen of the dearest animal, to sell it."""
+        if not (self.sells and g.season >= 20 and g.week >= 10 and g.cash < sum(g.costs())):
+            return None
+        pens = [p for p in range(PENS) if g.on_show(p) and not g.sick[p]]
+        return max(pens, key=lambda q: g.kind[q]) if len(pens) > 1 else None
+
+    def wants_row(self, g):
+        """A gate worth walking to for its page."""
+        for p in range(PENS):
+            if self.vets and g.kind[p] != NO_KIND and g.sick[p]:
+                return p
+        if self.sell_row(g) is not None:
+            return self.sell_row(g)
+        if not self.buying(g):
+            return None
+        for p in range(PENS):
+            if g.built[p] and g.kind[p] == NO_KIND and self.best(g) is not None:
+                return p
+        p = g.next_pen()
+        cheap = self.cheapest(g)
+        if p is not None and cheap is not None and self.room(g) >= PEN_COST[p] + cheap:
+            return p
+        return None
+
+    def act(self, g):
+        stick, fire = super().act(g)
+        if stick == NONE and not fire and not g.busy and self.fires and self.walks:
+            p = self.wants_row(g)
+            if p is not None and not (g.row == p and g.x == 0):
+                return self.goto(g, p, 0), False
+        return stick, fire
+
+    def visit(self, g):
+        if g.busy or g.x != 0 or not self.fires:
+            return None
+        o, p = Pages(g), g.row
+        v = o.var()
+        if v == 2:
+            if self.vets and g.sick[p]:
+                o.choose(0)
+            if (self.fences and g.grade[p] < 2 and g.cash > FENCES[g.grade[p] + 1][2] + 4000):
+                o.choose(1)
+            if self.sell_row(g) == p:
+                o.choose(2)
+        elif v == 1 and self.buying(g):
+            k = self.best(g)
+            if k is not None and self.raise_cash(o, ANIMALS[k][2]):
+                while o.kind != k:
+                    o.choose(1)
+                o.choose(0)
+        elif v == 0 and p == g.next_pen() and self.buying(g):
+            cheap = self.cheapest(g)
+            if cheap is not None and self.room(g) >= PEN_COST[p] + cheap and self.raise_cash(o, PEN_COST[p]):
+                o.choose(0)
+        if self.fair and g.price != g.fair_price():
+            o.books()
+            while g.price != g.fair_price():
+                o.choose(0)
+        if g.debt and g.cash > 3000:
+            o.books()
+            while g.debt and g.cash >= 2500:
+                o.choose(2)
+        if not o.keys:
+            return None
+        o.close()
+        return o.keys

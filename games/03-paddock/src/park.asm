@@ -10,9 +10,10 @@
 ; the picture (V) and one after (O), so a tick's work is cut into eight parts:
 ;
 ;   V0 the keeper                    O0 loose animals, the wardens
-;   V1 the path: open, and scares    O1 nothing
-;   V2 the week: the gate, the       O2 the clock: the season's account
-;      park's name, the animals
+;   V1 the path: open, and scares;   O1 nothing
+;      the week's gate money
+;   V2 the week: the park's name,    O2 the clock: the season's account
+;      the animals
 ;   V3 the money for the strip       O3 read the stick
 ;
 ; The week's work is done on the week's last tick, before the clock turns.
@@ -105,9 +106,17 @@ KeepFrom                        ; a new game clears everything before this
 Rand            ds 2
 Level           ds 1            ; 0 easy, 1 normal, 2 hard
 SndOff          ds 1
+ShNum           ds 18           ; six numbers as a page shows them, three bytes each
+OPage           ds 1            ; 0 the pen's page, 1 the books, 2 the alarm
+OSel            ds 1            ; the menu line chosen
+OAct            ds 1            ; what to do this frame: see OfficeOp
+OPrev           ds 1            ; buttons held last frame
+OVar            ds 1            ; the pen's page: 0 not built, 1 no animal, 2 an animal
 RamEnd
+OClose          = Nxt           ; not 0: back to work
+OKind           = Cnt           ; the animal the catalogue shows
 T48_NO_PREP     = 1
-        IF RamEnd > $F0
+        IF RamEnd > $F8
             ECHO "too little room left for the stack"
             ERR
         ENDIF
@@ -122,6 +131,10 @@ RetI            = $FF5E
 CallS           = $FF64         ; the strip, in bank 2
 RetS            = $FF6A
 Reset           = $FF70
+CallOffice      = $FF76         ; from bank 0: the pages, in bank 5
+RetOffice       = $FF7C
+CallOp          = $FF82         ; from bank 5: a page's sums, in bank 1
+RetOp           = $FF88
 
         MAC BANK_START
         ORG {1}*$1000
@@ -150,6 +163,14 @@ Reset           = $FF70
         jmp SBack
         lda $FFF4               ; Reset
         jmp Start
+        lda $FFF9               ; CallOffice
+        jmp Office
+        lda $FFF4               ; RetOffice
+        jmp OfficeBack
+        lda $FFF5               ; CallOp
+        jmp OfficeOp
+        lda $FFF9               ; RetOp
+        jmp OpBack
         ORG {1}*$1000+$FFC
         RORG $FFFC
         .word Reset
@@ -334,7 +355,12 @@ OBack
         and #3
         sta Sub
         jsr Plan
-        jmp OWait
+        lda OfficeOpen          ; a page has its own frames, in bank 5
+        beq .floor
+        jmp CallOffice
+OfficeBack                      ; from a page, part way through its last frame
+        jsr Plan
+.floor  jmp OWait
         ALIGN 16                ; keeps the wait inside one page
 OWait
         OVERSCAN_END
@@ -1223,20 +1249,21 @@ VLogic
         bne .done
         lda Sub
         bne .not0
-        lda #0                  ; no alarm page yet: the park stays open
-        sta Pending
         jsr DoKeeper
         jmp .done
 .not0   cmp #1
         bne .not1
         jsr Scare
+        lda Tick                ; no scare falls on a week's last tick, so there is time
+        cmp #TICKS_PER_WEEK-1
+        bne .done
+        jsr WeekA
         jmp .done
 .not1   cmp #2
         bne .money
         lda Tick
         cmp #TICKS_PER_WEEK-1
         bne .done
-        jsr WeekA               ; both here: there is more spare time before the picture than after
         jsr WeekB
         jmp .done
 .money  lda Cash
@@ -1286,6 +1313,20 @@ OLogic
         eor #$80
         and #$80
         sta FireNow
+        lda Pending             ; an animal is out: the alarm page, before anything else
+        beq .calm
+        lda #2
+        sta OfficeOpen
+        bne .done
+.calm   cpx #1                  ; the stick left at a gate, nothing in hand: the pen's page
+        bne .done
+        lda MX
+        ora Busy
+        bne .done
+        sta StickNow
+        sta FireNow
+        lda #1
+        sta OfficeOpen
 .done   jmp RetO
 
 ; ---- a new game                                             (__init__)
@@ -1373,6 +1414,428 @@ NumA    sta T0
         sta T1
         jmp NumDisp
 
+; Small: A, 0 to 99, as a plain number at X.
+        SUBROUTINE
+Small
+        cmp #10
+        bcs .two
+        ora #$A0                ; one digit
+        bne .put
+.two    ldy #0
+.ten    sec
+        sbc #10
+        iny
+        cmp #10
+        bcs .ten
+        sta T0
+        tya
+        asl
+        asl
+        asl
+        asl
+        ora T0
+.put    sta $01,x
+        lda #22                 ; no dollar sign
+        sta $00,x
+        lda #10
+        sta $02,x
+        rts
+
+; ---- a page's work, one piece a frame. OAct says which:
+;   1 the vet              2 a better fence         3 sell the animal
+;   4 buy an animal        5 the catalogue's next   6 build the pen
+;   7 the ticket's price   8 borrow                 9 repay
+;  11 stay open           12 clear the path        13 call the wardens
+;  30 work out the page's numbers; 31 the rest of the books'
+        SUBROUTINE
+OfficeOp
+        lda OAct
+        bne .some
+        jmp RetOp
+.some   cmp #30
+        bcc .act
+        jmp Numbers
+.act    ldx Row
+        cmp #1
+        bne .n1
+        lda PKind,x             ; ---- the vet                                  (vet)
+        cmp #NO_KIND
+        beq .jDone
+        lda SC_R+PSICK,x
+        beq .jDone
+        lda #VET
+        jsr Pay
+        lda #0
+        sta SC_W+PSICK,x
+.jDone  jmp OpDone
+.n1     cmp #2
+        bne .n2
+        cpx Built               ; ---- a better fence                           (better_fence)
+        bcs .jDone
+        ldy SC_R+PGRADE,x
+        iny
+        cpy #3
+        bcs .jDone
+        lda Cash
+        cmp FenceCostLo,y
+        lda Cash+1
+        sbc FenceCostHi,y
+        bcc .jDone
+        sec
+        lda Cash
+        sbc FenceCostLo,y
+        sta Cash
+        lda Cash+1
+        sbc FenceCostHi,y
+        sta Cash+1
+        tya
+        sta SC_W+PGRADE,x
+        lda FenceMax,y
+        sta PFence,x
+        jmp OpDone
+.n2     cmp #3
+        bne .n3
+        lda PKind,x             ; ---- sell the animal: in its pen, and well    (sell_animal)
+        cmp #NO_KIND
+        beq .jDone
+        tay
+        lda PState,x
+        bne .jDone
+        lda SC_R+PSICK,x
+        bne .jDone
+        clc
+        lda Cash
+        adc KResaleLo,y
+        sta Cash
+        lda Cash+1
+        adc KResaleHi,y
+        sta Cash+1
+        jsr CapCash
+        lda #NO_KIND
+        sta PKind,x
+        jmp OpDone
+.n3     cmp #4
+        bne .n4
+        cpx Built               ; ---- buy the animal shown                     (buy_animal)
+        bcs .jDone2
+        lda PKind,x
+        cmp #NO_KIND
+        bne .jDone2
+        ldy #PENS-1             ; one of each kind
+        lda OKind
+.own    cmp PKind,y
+        beq .jDone2
+        dey
+        bpl .own
+        tay
+        lda Season
+        lsr
+        lsr
+        cmp KOut,y
+        bcc .jDone2
+        lda Cash
+        cmp KPriceLo,y
+        lda Cash+1
+        sbc KPriceHi,y
+        bcc .jDone2
+        sec
+        lda Cash
+        sbc KPriceLo,y
+        sta Cash
+        lda Cash+1
+        sbc KPriceHi,y
+        sta Cash+1
+        sty PKind,x
+        lda #0
+        sta PState,x
+        sta PHunger,x
+        sta SC_W+PSICK,x
+.jDone2 jmp OpDone
+.n4     cmp #5
+        bne .n5
+        ldy OKind               ; ---- the next animal that is for sale yet
+.nextK  iny
+        cpy #KINDS
+        bcc .k
+        ldy #0
+.k      lda Season
+        lsr
+        lsr
+        cmp KOut,y
+        bcc .nextK
+        sty OKind
+        jmp OpDone
+.n5     cmp #6
+        bne .n6
+        cpx Built               ; ---- build this pen, if it is the next        (build_pen)
+        bne .jDone2
+        lda Cash
+        cmp PenCostLo,x
+        lda Cash+1
+        sbc PenCostHi,x
+        bcc .jDone2
+        sec
+        lda Cash
+        sbc PenCostLo,x
+        sta Cash
+        lda Cash+1
+        sbc PenCostHi,x
+        sta Cash+1
+        lda FenceMax
+        sta PFence,x
+        lda #0
+        sta SC_W+PGRADE,x
+        inc Built
+        jmp OpDone
+.n6     cmp #7
+        bne .n7
+        ldy Price               ; ---- the ticket: a dollar more, and round again  (set_price)
+        iny
+        cpy #PRICE_MAX+1
+        bcc .p
+        ldy #1
+.p      sty Price
+        jmp OpDone
+.n7     cmp #11
+        bcc .loan
+        cmp #12                 ; ---- the answer to the alarm                  (alarm)
+        bcc .answered
+        ldy #1
+        sty Cleared
+        cmp #13
+        bcc .answered
+        lda WardenT
+        bne .answered
+        lda #WARDEN_FEE
+        jsr Pay
+        lda #WARDEN_TICKS
+        sta WardenT
+.answered
+        lda #0
+        sta Pending
+        sta OAct
+        lda #1
+        sta OClose
+        jmp RetOp
+.loan   cmp #8
+        bne .n8
+        ldy Level               ; ---- borrow $500, or what the bank will still lend  (borrow)
+        sec
+        lda CreditLo,y
+        sbc Debt
+        sta T0
+        lda CreditHi,y
+        sbc Debt+1
+        bcc .jDone3
+        bne .fifty
+        lda T0
+        cmp #50
+        bcc .lend
+.fifty  lda #50
+.lend   sta T0
+        clc
+        adc Debt
+        sta Debt
+        bcc .b1
+        inc Debt+1
+.b1     lda T0
+        clc
+        adc Cash
+        sta Cash
+        bcc .jDone3
+        inc Cash+1
+        jmp OpDone
+.n8     lda #50                 ; ---- repay $500, or what there is             (repay)
+        ldy Debt+1
+        bne .r1
+        cmp Debt
+        bcc .r1
+        lda Debt
+.r1     ldy Cash+1
+        bne .r2
+        cmp Cash
+        bcc .r2
+        lda Cash
+.r2     sta T0
+        sec
+        lda Debt
+        sbc T0
+        sta Debt
+        bcs .r3
+        dec Debt+1
+.r3     sec
+        lda Cash
+        sbc T0
+        sta Cash
+        bcs OpDone
+        dec Cash+1
+OpDone  lda #30
+        sta OAct
+        jmp RetOp
+.jDone3 jmp OpDone
+
+; Worth: what the park is worth, in T0, T1.                  (worth)
+        SUBROUTINE
+Worth
+        sec
+        lda Cash
+        sbc Debt
+        sta T0
+        lda Cash+1
+        sbc Debt+1
+        sta T1
+        ldx #PENS-1
+.pen    ldy PKind,x
+        cpy #NO_KIND
+        beq .none
+        clc
+        lda T0
+        adc KResaleLo,y
+        sta T0
+        lda T1
+        adc KResaleHi,y
+        sta T1
+.none   dex
+        bpl .pen
+        ldy Built
+        clc
+        lda T0
+        adc HalfPensLo,y
+        sta T0
+        lda T1
+        adc HalfPensHi,y
+        sta T1
+        bmi .rts                ; below nothing
+        lda #<MONEY_MAX         ; and counted as no more than the till can hold
+        cmp T0
+        lda #>MONEY_MAX
+        sbc T1
+        bcs .rts
+        lda #<MONEY_MAX
+        sta T0
+        lda #>MONEY_MAX
+        sta T1
+.rts    rts
+
+; Pct: A, 0 to 255, as 0 to 99 at X.
+        SUBROUTINE
+Pct
+        stx T2
+        ldy #100
+        jsr Mul8
+        ldx T2
+        jmp Small
+
+; Numbers: the numbers the page shows.
+        SUBROUTINE
+Numbers
+        cmp #31
+        bne .first
+        lda Takings             ; ---- the books' second three
+        sta T0
+        lda Takings+1
+        sta T1
+        ldx #ShNum+9
+        jsr NumDisp
+        jsr Worth
+        ldx #ShNum+12
+        jsr NumDisp
+        lda Name
+        ldx #ShNum+15
+        jsr Pct
+        jmp .done
+.first  lda OPage
+        beq .pen
+        cmp #1
+        beq .books
+        jmp .done               ; the alarm has no numbers
+.books  ldx #ShNum              ; ---- the books' first three
+        jsr NumCash
+        lda Debt
+        sta T0
+        lda Debt+1
+        sta T1
+        ldx #ShNum+3
+        jsr NumDisp
+        jsr Costs
+        ldx #ShNum+6
+        jsr NumDisp
+        jsr CalcDraw            ; for the fair price
+        lda #31
+        sta OAct
+        jmp RetOp
+.pen    ldx Row
+        cpx Built
+        bcc .isBuilt
+        lda #0                  ; ---- not built: the till, and what building it costs
+        sta OVar
+        lda PenCostLo,x
+        sta T0
+        lda PenCostHi,x
+        sta T1
+        ldx #ShNum+3
+        jsr NumDisp
+        ldx #ShNum
+        jsr NumCash
+        jmp .done
+.isBuilt
+        lda PKind,x
+        cmp #NO_KIND
+        bne .animal
+        lda #1                  ; ---- no animal: the till, and the catalogue
+        sta OVar
+        ldy OKind
+        lda KPriceLo,y
+        sta T0
+        lda KPriceHi,y
+        sta T1
+        ldx #ShNum+3
+        jsr NumDisp
+        ldy OKind
+        lda KDraw,y
+        ldx #ShNum+6
+        jsr Small
+        ldy OKind
+        lda KWagesLo,y
+        sta T0
+        lda KWagesHi,y
+        sta T1
+        ldx #ShNum+9
+        jsr NumDisp
+        ldx #ShNum
+        jsr NumCash
+        jmp .done
+.animal lda #2                  ; ---- an animal: how it is, and its fence
+        sta OVar
+        lda PHunger,x
+        ldx #ShNum
+        jsr Pct
+        ldx Row
+        lda PFence,x
+        ldx #ShNum+3
+        jsr Pct
+        ldx Row
+        ldy PKind,x
+        lda KResaleLo,y
+        sta T0
+        lda KResaleHi,y
+        sta T1
+        ldx #ShNum+6
+        jsr NumDisp
+        ldx Row
+        ldy SC_R+PGRADE,x
+        cpy #2
+        bcs .done
+        lda FenceCostLo+1,y
+        sta T0
+        lda FenceCostHi+1,y
+        sta T1
+        ldx #ShNum+9
+        jsr NumDisp
+.done   lda #0
+        sta OAct
+        jmp RetOp
+
         INCLUDE "gen/tables1.inc"
 
         BANK_END 1
@@ -1445,7 +1908,400 @@ SetLine SETLINE LineLo, LineHi
         BANK_END 3
         BANK_START 4
         BANK_END 4
+; ============================== bank 5: the pages
         BANK_START 5
+
+        INCLUDE "gen/tables5.inc"   ; first, where its pages waste least
+
+SText48 TEXT48_BODY
+
+SSetLine SETLINE SLineLo, SLineHi
+
+; DrawX: line X of the words, in colour T2. Show: the line the cells point at.
+        SUBROUTINE
+DrawX   jsr SSetLine
+Show    sta WSYNC
+        nop
+        lda T2                  ; three cycles: the text must be reached at cycle 11
+        jsr SText48
+        rts
+
+; DrawLN: label X and the number at Y, as one line.
+        SUBROUTINE
+DrawLN
+        jsr SetLab
+        ldx $00,y
+        lda NmSignLo,x
+        sta T48Ptr+6
+        lda NmSignHi,x
+        sta T48Ptr+7
+        ldx $01,y
+        lda NmPairLo,x
+        sta T48Ptr+8
+        lda NmPairHi,x
+        sta T48Ptr+9
+        ldx $02,y
+        lda NmLastLo,x
+        sta T48Ptr+10
+        lda NmLastHi,x
+        sta T48Ptr+11
+        jmp Show
+
+; SetLab: label X in the line's first three cells. Keeps Y.
+SetLab
+        lda SLabHi,x
+        sta T48Ptr+1
+        sta T48Ptr+3
+        sta T48Ptr+5
+        lda SLabLo,x
+        sta T48Ptr
+        clc
+        adc #5
+        sta T48Ptr+2
+        adc #5
+        sta T48Ptr+4
+        rts
+
+; Gap: X empty lines. MenuCol: bright if menu line A is the one chosen.
+        SUBROUTINE
+Gap     sta WSYNC
+        dex
+        bne Gap
+        rts
+MenuCol ldx #$06
+        cmp OSel
+        bne .dim
+        ldx #$1E
+.dim    stx T2
+        rts
+
+; MENU n, line: menu line n, the words' line `line`
+        MAC MENU
+        lda #{1}
+        jsr MenuCol
+        ldx #{2}
+        jsr DrawX
+        ENDM
+; NUM label, slot: a label and the number in slot `slot`
+        MAC NUM
+        ldx #{1}
+        ldy #ShNum+{2}*3
+        jsr DrawLN
+        ENDM
+
+; PriceLine: label X and a price of Y dollars.
+        SUBROUTINE
+PriceLine
+        jsr SetLab
+        lda DollarLo,y
+        sta T48Ptr+8
+        lda DollarHi,y
+        sta T48Ptr+9
+        lda DollarLo
+        sta T48Ptr+6
+        sta T48Ptr+10
+        lda DollarHi
+        sta T48Ptr+7
+        sta T48Ptr+11
+        jmp Show
+
+; ---- a page. Entered from the park, late in a frame.
+        SUBROUTINE
+Office
+        lda #0
+        sta OSel
+        sta OKind
+        sta OClose
+        sta AUDV0
+        ldx OfficeOpen          ; 1 the pen's page, 2 the alarm
+        dex
+        beq .which
+        ldx #2
+.which  stx OPage
+        lda #$FF
+        sta OPrev               ; a button held on the way in does not count
+        lda #30
+        sta OAct
+        jmp OEnd
+        ALIGN 16                ; keeps the wait inside one page
+OEnd
+        OVERSCAN_END
+OLoop
+        FRAME_START
+        lda OAct
+        beq .read
+        jmp CallOp              ; a sum is in hand: no buttons until it is done
+.read   lda SWCHA               ; bit 4 up, bit 5 down
+        eor #$FF
+        and #$30
+        sta T0
+        lda INPT4
+        bmi .noFire
+        inc T0                  ; bit 0 fire
+.noFire lda T0
+        tax
+        eor OPrev
+        and T0                  ; newly pressed
+        stx OPrev
+        ldx OPage               ; which menu: the pen's three, the books, the alarm
+        beq .pens
+        inx
+        inx
+        bne .menu
+.pens   ldx OVar
+.menu   ldy MenuLen,x
+        lsr
+        bcs .fire
+        and #$18                ; now bit 3 up, bit 4 down
+        beq .op
+        and #$08
+        bne .up
+        inc OSel
+        cpy OSel
+        bne .op
+        lda #0
+        sta OSel
+        beq .op
+.up     dec OSel
+        bpl .op
+        dey
+        sty OSel
+.op     jmp CallOp
+.fire   lda PageBase,x          ; which action: by menu and line
+        clc
+        adc OSel
+        tax
+        lda Acts,x
+        cmp #20
+        bcs .screen
+        sta OAct
+        jmp CallOp
+.screen cmp #23
+        bne .page
+        lda #1
+        sta OClose
+        jmp CallOp
+.page   sec
+        sbc #21                 ; 21 the books, 22 back to the pen
+        eor #1
+        sta OPage
+        lda #0
+        sta OSel
+        lda #30
+        sta OAct
+        jmp CallOp
+MenuLen .byte 4, 5, 5, 4, 3
+PageBase .byte 0, 4, 9, 14, 18
+Acts    .byte 6, 8, 21, 23              ; a pen not built
+        .byte 4, 5, 8, 21, 23           ; no animal
+        .byte 1, 2, 3, 21, 23           ; an animal
+        .byte 7, 8, 9, 22               ; the books
+        .byte 11, 12, 13                ; the alarm
+PageCol .byte $F2, $62, $42
+
+        ALIGN 8                 ; keeps the wait inside one page
+OpBack
+        VBLANK_END
+        lda #227
+        sta TIM64T
+        ldx OPage
+        lda PageCol,x
+        sta COLUBK
+        ldx #5
+        jsr Gap
+        lda #$0E
+        sta T2
+        lda OPage
+        beq .title
+        cmp #1
+        bne .alarm
+        jmp DrawBooks
+.alarm  jmp DrawAlarm
+.title  lda Row                 ; the pen's number
+        clc
+        adc #LINE_PEN0
+        tax
+        jsr DrawX
+        ldx #3
+        jsr Gap
+        lda #$0A
+        sta T2
+        lda OVar
+        beq Draw0
+        cmp #1
+        beq .d1
+        jmp Draw2
+.d1     jmp Draw1
+
+; ---- a pen not built
+Draw0
+        NUM LAB_CASH, 0
+        NUM LAB_COST, 1
+        ldx #6
+        jsr Gap
+        lda #0
+        jsr MenuCol
+        ldx #LINE_BUILD
+        lda Row
+        cmp Built
+        beq .next
+        ldx #LINE_NOTYET        ; pens are built in order
+.next   jsr DrawX
+        MENU 1, LINE_BORROW
+        MENU 2, LINE_BOOKS
+        MENU 3, LINE_BACK
+        jmp OBottom
+
+; ---- no animal: the catalogue
+Draw1
+        NUM LAB_CASH, 0
+        ldx #3
+        jsr Gap
+        lda OKind
+        clc
+        adc #LINE_K0
+        tax
+        jsr DrawX
+        NUM LAB_COST, 1
+        NUM LAB_DRAW, 2
+        NUM LAB_WAGES, 3
+        ldx #6
+        jsr Gap
+        MENU 0, LINE_BUY
+        MENU 1, LINE_NEXT
+        MENU 2, LINE_BORROW
+        MENU 3, LINE_BOOKS
+        MENU 4, LINE_BACK
+        jmp OBottom
+
+; ---- an animal
+Draw2
+        ldx Row
+        lda PKind,x
+        clc
+        adc #LINE_K0
+        tax
+        jsr DrawX
+        NUM LAB_HUNGER, 0
+        NUM LAB_FENCE, 1
+        ldy Row                 ; how it is
+        ldx #LINE_OUT
+        lda PState,y
+        bne .state
+        ldx #LINE_SICK
+        lda SC_R+PSICK,y
+        bne .state
+        ldx #LINE_HUNGRY
+        lda PHunger,y
+        cmp #HUNGRY
+        bcs .state
+        ldx #LINE_WELL
+.state  jsr DrawX
+        ldx #6
+        jsr Gap
+        MENU 0, LINE_VET
+        lda #1
+        jsr MenuCol
+        ldx Row
+        lda SC_R+PGRADE,x
+        cmp #2
+        bcc .better
+        ldx #LINE_BEST
+        jsr DrawX
+        jmp .sell
+.better clc
+        adc #LAB_TIMBER
+        tax
+        ldy #ShNum+9
+        jsr DrawLN
+.sell   lda #2
+        jsr MenuCol
+        NUM LAB_SELL, 2
+        MENU 3, LINE_BOOKS
+        MENU 4, LINE_BACK
+        jmp OBottom
+
+; ---- the books
+DrawBooks
+        ldx #4
+        jsr Gap
+        lda #$0A
+        sta T2
+        NUM LAB_CASH, 0
+        NUM LAB_DEBT, 1
+        NUM LAB_COST, 2
+        NUM LAB_TAKEN, 3
+        NUM LAB_WORTH, 4
+        NUM LAB_NAME, 5
+        lda DrawNow             ; the price the visitors think fair
+        asl
+        rol
+        rol
+        and #3
+        tay
+        iny
+        ldx #LAB_FAIR
+        jsr PriceLine
+        ldx #4
+        jsr Gap
+        lda #0
+        jsr MenuCol
+        ldy Price
+        ldx #LAB_TICKET
+        jsr PriceLine
+        MENU 1, LINE_BORROW
+        MENU 2, LINE_REPAY
+        MENU 3, LINE_GOBACK
+        jmp OBottom
+
+; ---- the alarm
+DrawAlarm
+        ldx #LINE_ALARM
+        jsr DrawX
+        ldx #6
+        jsr Gap
+        ldy #0                  ; the first animal that is out
+.who    lda PKind,y
+        cmp #NO_KIND
+        beq .nw
+        lda PState,y
+        bne .found
+.nw     iny
+        cpy #PENS-1
+        bcc .who
+.found  lda PKind,y
+        cmp #NO_KIND
+        bne .name
+        lda #0
+.name   clc
+        adc #LINE_K0
+        tax
+        jsr DrawX
+        ldx #LINE_OUT
+        jsr DrawX
+        ldx #10
+        jsr Gap
+        MENU 0, LINE_STAY
+        MENU 1, LINE_CLEAR
+        MENU 2, LINE_WARDENS
+        jmp OBottom
+
+        ALIGN 32                ; keeps the waits below inside one page
+OBottom
+.bottom bit TIMINT
+        bpl .bottom
+        sta WSYNC
+        OVERSCAN_START
+        lda #0
+        sta COLUBK
+        lda OClose
+        bne .close
+        OVERSCAN_END
+        jmp OLoop
+.close  lda #0
+        sta OfficeOpen
+        jmp RetOffice
+
         BANK_END 5
         BANK_START 6
         BANK_END 6
