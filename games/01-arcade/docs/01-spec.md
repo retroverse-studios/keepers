@@ -3,9 +3,12 @@
 First pass, 2026-12-12. The Python version in `sims/arcade_model.py` is the authority: where this page and the code differ, the code is right and this page needs fixing. Every number here is a first guess that has been tried only by code players, not by a person.
 
 ```
-make play       play it in a terminal
-make test       the checks
-make balance    how four kinds of code player get on
+make play       play the Python version in a terminal
+make test       the checks on the Python version
+make balance    how five kinds of code player get on
+make            build the cartridge, build/arcade.bin
+make run        the cartridge in Stella
+make compare    hold the cartridge to the Python version, tick by tick
 ```
 
 ## Time
@@ -77,9 +80,11 @@ Laser Lanes is the trap of 1983: the strongest pull, the highest price, and it w
 
 ## Children
 
-A child arrives with 3 to 7 quarters, and picks a machine by pull among those that are working, free and not full. A 50c machine counts as 4 less pull, so only a strong machine can charge it. The child walks there, plays for 16 ticks, and picks again.
+A child arrives with 3 to 7 quarters, and picks a machine by pull among those that are working, free and not full. A 50c machine counts as 4 less pull, so only a strong machine can charge it. The child walks there, plays for 14 ticks, and picks again.
 
-A child with nowhere to play waits 32 ticks, then leaves. Leaving with half their money unspent lowers the arcade's name by 2. Leaving with it all spent raises the name by 1, one time in four.
+A waiting child looks for a machine one tick in nine, each child on its own tick. This rule is for the cartridge: choosing a machine is the longest sum in the game, and this way the console never has to do two in one tick.
+
+A child with nowhere to play waits 48 ticks, then leaves. Leaving with half their money unspent lowers the arcade's name by 2. Leaving with it all spent raises the name by 1, one time in four.
 
 At most 9 children are inside, and at most 3 in one aisle. The limit comes from what the 2600 can draw.
 
@@ -115,20 +120,24 @@ Forty games each, `make balance`:
 | Player | Survived | Worth at the end, middle game |
 | --- | --- | --- |
 | Buys machines, never leaves the door | 0 of 40, closes in late 1981 | |
-| Careful: stops buying in December 1982 | 40 of 40 | $5,900 |
-| Greedy: keeps buying through 1983 | 40 of 40 | $4,200 |
-| Timid: borrows no more than the starting loan | 18 of 40 | $3,500 |
-| Lazy: empties boxes only when full | 37 of 40 | $3,200 |
+| Careful: stops buying in December 1982 | 40 of 40 | $3,200 |
+| Greedy: keeps buying through 1983 | 39 of 40 | $2,800 |
+| Timid: borrows no more than the starting loan | 24 of 40 | $1,200 |
+| Lazy: empties boxes only when full | 29 of 40 | $1,500 |
 
 So walking the floor is needed, borrowing to grow pays, and buying into 1983 costs. The careful player loses money in every one of the last three months, which is the ending the brief asked for.
 
 The code players never tire and always walk the shortest way. A person will do worse, so these numbers may be too hard. Only play will tell.
 
-## For the cartridge
+## The cartridge
 
-- Whole numbers only. Everything that looks like a sum over months (pull, resale price, arrivals, rent) becomes a table in ROM, made by the Python version.
-- Random numbers come from one 16-bit shift register, so the cartridge and the Python version can be held to the same game.
-- Memory: 18 machines at 4 bytes (kind and price, condition, coin box, state) is 72 bytes. Nine children at 3 bytes is 27. With money, date and the attendant, about 115 bytes of the 256.
+`src/arcade.asm` runs these rules, without the shop: the floor starts furnished from `sims/scenario.py`. `tools/compare.py` plays the Python version with a code player, feeds the same stick pushes to the cartridge in an emulator, and after every tick checks the cartridge's memory against the Python version: every machine, every child, the money, the date and the random number. It also checks that every frame is 262 lines.
+
+- Whole numbers only, and money in tens of dollars. Everything that looks like a sum over months (pull, arrivals, rent) is a table in ROM, made from the Python version by `tools/make_tables.py`.
+- Random numbers come from one 16-bit shift register, drawn in the same order by both.
+- A tick's work is cut into eight parts over four frames, so no frame runs long. The list is at the top of `src/arcade.asm`.
+- Memory: 126 of the Superchip's 128 bytes (machines 72, children 36, scratch 18) and about 90 of the console's 128.
+- The rules are in bank 1 of the cartridge's eight, and the picture in bank 0.
 
 ## Not decided
 

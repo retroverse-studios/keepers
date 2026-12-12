@@ -15,8 +15,9 @@ class Keeper:
     walks: False gives an owner who shops but never leaves the door.
     """
 
-    def __init__(self, stop_buying=24, walks=True, box_at=16, max_debt=4500):
+    def __init__(self, stop_buying=24, walks=True, box_at=16, max_debt=4500, shops=True):
         self.stop_buying, self.walks, self.box_at, self.max_debt = stop_buying, walks, box_at, max_debt
+        self.shops = shops
 
     def shop(self, g):
         rent = RENT[g.month // 12]
@@ -54,7 +55,7 @@ class Keeper:
             g.repay(g.cash - 2 * rent)
 
     def act(self, g):
-        if g.tick == 0:
+        if g.tick == 0 and self.shops:
             self.shop(g)
         if not self.walks or g.busy:
             return NONE, False

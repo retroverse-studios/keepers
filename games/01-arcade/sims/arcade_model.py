@@ -1,6 +1,10 @@
 """The Arcade: the rules, in whole numbers only so a 6507 can match them.
 
 One tick is four frames, 15 ticks a second. Nothing here draws or reads keys.
+
+The cartridge is held to this file tick by tick (tools/compare.py), so the
+order things happen in, and every call for a random number, is part of the
+rules. All money is in whole tens of dollars.
 """
 
 TICKS_PER_DAY = 32
@@ -31,12 +35,12 @@ POWER = 20                   # a machine, a month
 START_CASH, START_DEBT, CREDIT = 3500, 3000, 8000
 COIN = 10                    # dollars a quarter on screen stands for
 BOX_MAX = 32                 # quarters a coin box holds
-PLAY_TICKS = 16
+PLAY_TICKS = 14
 FIX_TICKS, FIX_COST, FIXED_COND = 24, 30, 224
 EMPTY_TICKS = 4
 STEP_TICKS, AISLE_TICKS = 2, 4
 MAX_KIDS, AISLE_KIDS = 9, 3
-PATIENCE = 32
+PATIENCE = 48
 PEST_CHANCE, PEST_TICKS, PEST_HARM = 24, 40, 2
 
 NONE, LEFT, RIGHT, UP, DOWN = range(5)
@@ -50,14 +54,14 @@ def pull_of(kind, month):
 
 
 def resale(kind, month):
-    """What a machine sells for second-hand."""
-    return KINDS[kind][2] * pull_of(kind, month) // (KINDS[kind][3] * 2)
+    """What a machine sells for second-hand, to the nearest $10 below."""
+    return KINDS[kind][2] * pull_of(kind, month) // (KINDS[kind][3] * 2) // 10 * 10
 
 
 class Machine:
-    def __init__(self, kind):
+    def __init__(self, kind, price=1):
         self.kind, self.cond, self.box = kind, 255, 0
-        self.price = 1               # quarters a play
+        self.price = price           # quarters a play
         self.broken = False
         self.user = None             # a Kid, "pest", or None
 
@@ -69,14 +73,17 @@ class Kid:
 
 
 class Arcade:
-    def __init__(self, seed=1):
+    def __init__(self, seed=1, floor=None):
+        """floor: for tests, 18 entries of None or (kind, price) already in place."""
         self.rand = (seed & 0xFFFF) or 1
         self.tick_no = 0
         self.month, self.day, self.tick = 0, 0, 0
         self.cash, self.debt = START_CASH, START_DEBT
         self.rep = 128
         self.slots = [None] * SLOTS
-        self.kids = []
+        if floor:
+            self.slots = [Machine(*f) if f else None for f in floor]
+        self.places = [None] * MAX_KIDS  # the children inside, by place in the list
         self.row, self.col = 2, -1       # the attendant; cols -1 and 6 are the side passages
         self.busy, self.job = 0, None    # job: ("fix"|"empty", slot)
         self.pest_slot, self.pest_timer = None, 0
@@ -85,6 +92,10 @@ class Arcade:
         self.log = []                    # one line of accounts a month
         self.takings = 0
         self._day_start()
+
+    @property
+    def kids(self):
+        return [k for k in self.places if k]
 
     # ---- random numbers: a 16-bit shift register the cartridge can copy
     def rand8(self):
@@ -106,13 +117,14 @@ class Arcade:
         m = self.slots[slot]
         if not m or m.user:
             return False
-        self.cash += resale(m.kind, self.month) // (2 if m.broken else 1) + m.box * COIN
+        self.cash += resale(m.kind, self.month) // (2 if m.broken else 1) // 10 * 10 + m.box * COIN
         self.slots[slot] = None
         return True
 
     def set_price(self, slot, quarters):
-        if self.slots[slot] and quarters in (1, 2):
-            self.slots[slot].price = quarters
+        m = self.slots[slot]
+        if m and not m.user and quarters in (1, 2):
+            m.price = quarters
 
     def borrow(self, n):
         n = min(n, CREDIT - self.debt)
@@ -120,7 +132,7 @@ class Arcade:
         self.cash += n
 
     def repay(self, n):
-        n = min(n, self.debt, self.cash)
+        n = max(0, min(n, self.debt, self.cash))
         self.debt -= n
         self.cash -= n
 
@@ -161,7 +173,7 @@ class Arcade:
 
     def _month_end(self):
         n = sum(1 for m in self.slots if m)
-        rent, power, interest = RENT[self.month // 12], POWER * n, self.debt >> 6
+        rent, power, interest = RENT[self.month // 12], POWER * n, (self.debt // 10 >> 6) * 10
         self.cash -= rent + power + interest
         if self.cash < 0:
             self.debt -= self.cash
@@ -201,12 +213,14 @@ class Arcade:
             elif m and m.box:
                 self.busy, self.job = EMPTY_TICKS, ("empty", slot)
             return
-        if stick == LEFT and self.col > -1:
-            self.col -= 1
-            self.busy = STEP_TICKS - 1
-        elif stick == RIGHT and self.col < COLS:
-            self.col += 1
-            self.busy = STEP_TICKS - 1
+        if stick == LEFT:
+            if self.col > -1:
+                self.col -= 1
+                self.busy = STEP_TICKS - 1
+        elif stick == RIGHT:
+            if self.col < COLS:
+                self.col += 1
+                self.busy = STEP_TICKS - 1
         elif stick in (UP, DOWN) and not on_floor:
             row = self.row + (-1 if stick == UP else 1)
             if 0 <= row < ROWS:
@@ -260,10 +274,17 @@ class Arcade:
 
     def _kids(self):
         if len(self.kids) < MAX_KIDS and self.rand8() < self.rate:
-            self.kids.append(Kid(3 + (self.rand8() & 3) + (self.rand8() & 1)))
-        for kid in list(self.kids):
+            coins = 3 + (self.rand8() & 3)
+            coins += self.rand8() & 1
+            self.places[self.places.index(None)] = Kid(coins)
+        # A waiting child looks for a machine one tick in nine, each child on
+        # its own tick. It bounds the work the cartridge does in a tick.
+        looker = self.tick_no % MAX_KIDS
+        for i, kid in enumerate(self.places):
+            if not kid:
+                continue
             if kid.state == "wait":
-                slot = self._choose(kid)
+                slot = self._choose(kid) if i == looker else None
                 if slot is not None:
                     kid.slot, kid.state = slot, "walk"
                     kid.timer = 4 + 2 * (slot % COLS) + 4 * (ROWS - 1 - slot // COLS)
@@ -271,7 +292,7 @@ class Arcade:
                 else:
                     kid.timer -= 1
                     if kid.timer == 0:
-                        self._leave(kid)
+                        self._leave(i)
             elif kid.state == "walk":
                 kid.timer -= 1
                 if kid.timer == 0:
@@ -291,11 +312,46 @@ class Arcade:
                     if kid.coins:
                         kid.state, kid.timer = "wait", PATIENCE
                     else:
-                        self._leave(kid)
+                        self._leave(i)
 
-    def _leave(self, kid):
+    def _leave(self, i):
+        kid = self.places[i]
         if kid.coins * 2 >= kid.start:
             self._rep(-2)
         elif self.rand8() < 64:
             self._rep(1)
-        self.kids.remove(kid)
+        self.places[i] = None
+
+    # ---- the same state as the cartridge keeps it, for tools/compare.py
+    def dump(self):
+        d = {"Rand": self.rand & 0xFF, "Rand+1": self.rand >> 8,
+             "Tick": self.tick, "Day": self.day, "Month": self.month,
+             "Cash": (self.cash // 10) & 0xFF, "Cash+1": (self.cash // 10) >> 8 & 0xFF,
+             "Debt": (self.debt // 10) & 0xFF, "Debt+1": (self.debt // 10) >> 8,
+             "Takings": (self.takings // 10) & 0xFF, "Takings+1": (self.takings // 10) >> 8,
+             "Rep": self.rep, "Rate": self.rate,
+             "Over": {None: 0, "closed": 1, "survived": 2}[self.over],
+             "ACol": self.col + 1, "AttRow": self.row, "ABusy": self.busy,
+             "AJob": {None: 0, "fix": 1, "empty": 2}[self.job[0] if self.job else None],
+             "PestSlot": 0xFF if self.pest_slot is None else self.pest_slot}
+        if self.job:
+            d["AJobSlot"] = self.job[1]
+        if self.pest_slot is not None:
+            d["PestTimer"] = self.pest_timer
+        for i, m in enumerate(self.slots):
+            if not m:
+                d[f"MKIND+{i}"] = len(KINDS)
+                continue
+            d[f"MKIND+{i}"] = m.kind | (16 if m.price == 2 else 0) | (128 if m.broken else 0)
+            d[f"MCOND+{i}"] = m.cond
+            d[f"MBOX+{i}"] = m.box
+            d[f"MUSER+{i}"] = (0 if m.user is None else 0x80 if m.user == "pest"
+                               else self.places.index(m.user) + 1)
+        for i, k in enumerate(self.places):
+            d[f"KSTATE+{i}"] = 0 if not k else {"wait": 1, "walk": 2, "play": 3}[k.state]
+            if k:
+                d[f"KTIMER+{i}"] = k.timer
+                d[f"KCOINS+{i}"] = k.start << 4 | k.coins
+                if k.slot is not None:
+                    d[f"KSLOT+{i}"] = k.slot
+        return d

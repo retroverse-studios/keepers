@@ -2,7 +2,7 @@
 
 A management game for the Atari 2600. You own a video arcade from January 1981 to December 1983. You buy machines, set the price of a play, keep the machines working, and pay the rent. The boom of 1981 and 1982 makes it easy. 1983 does not. "The Arcade" is a working title.
 
-**Status, 2026-12-12:** the rules are written (`docs/01-spec.md`) and play in a terminal (`make play`). A test cartridge draws the floor (`make run`). The numbers have been tried only by code players; nobody has played either by hand. The cartridge has no rules in it yet. Where this brief and the spec differ, the spec is newer.
+**Status, 2026-12-12:** the rules are written (`docs/01-spec.md`) and play in a terminal (`make play`). The cartridge runs the same rules and draws the floor (`make run`), and is checked against the Python version tick by tick (`make compare`). It has no shop yet, so it starts with a furnished floor, and shows no date or money. Nobody has played either version by hand. Where this brief and the spec differ, the spec is newer.
 
 The series rules are in [`../../docs/decisions.md`](../../docs/decisions.md).
 
@@ -69,6 +69,7 @@ The Superchip gives 128 bytes and the console 128. Eighteen machines at four byt
 
 ## Next
 
-1. Michael plays the terminal version and looks at the test cartridge in Stella.
-2. Better drawings of the machines.
-3. The rules in the cartridge, held to the Python version.
+1. Michael plays the terminal version and looks at the cartridge in Stella.
+2. The text strips: date, money, messages.
+3. The shop, which needs a screen of its own.
+4. Better drawings of the machines; a child seen walking; sound.

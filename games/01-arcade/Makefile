@@ -1,22 +1,27 @@
 # The Arcade
 CHECK = node $(HOME)/.claude/skills/atari-2600/scripts/check.mjs
-ROM = build/floor.bin
+ROM = build/arcade.bin
 
-.PHONY: all run check test play balance clean
+.PHONY: all run check compare test play balance clean
 all: $(ROM)
 
-src/gen/tables.inc: tools/make_tables.py sims/arcade_model.py
+src/gen/tables0.inc: tools/make_tables.py sims/arcade_model.py
 	python3 tools/make_tables.py
 
-$(ROM): src/floor.asm src/gen/tables.inc ../../shared/*.inc
+$(ROM): src/arcade.asm src/gen/tables0.inc ../../shared/*.inc
 	mkdir -p build
-	dasm src/floor.asm -Isrc -I../../shared -f3 -o$(ROM) -lbuild/floor.lst -sbuild/floor.sym
+	dasm src/arcade.asm -Isrc -I../../shared -f3 -o$(ROM) -lbuild/arcade.lst -sbuild/arcade.sym
 
 run: $(ROM)
 	stella -bs F4SC -pp YES -ppblend 60 $(ROM)
 
 check: $(ROM)
-	$(CHECK) $(ROM) --png build/floor.png
+	$(CHECK) $(ROM) --png build/arcade.png
+
+compare: $(ROM)
+	python3 tools/compare.py --ticks 9000 --seed 1
+	python3 tools/compare.py --ticks 9000 --seed 77
+	python3 tools/compare.py --ticks 9000 --seed 4242 --idle
 
 test:
 	cd sims && python3 test_model.py

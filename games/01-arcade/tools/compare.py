@@ -1,0 +1,108 @@
+"""Hold the cartridge to the Python rules, tick by tick.
+
+    python3 tools/compare.py [--ticks N] [--seed S] [--idle]
+
+A code player walks the Python version's floor. The same stick pushes are
+fed to the cartridge in an emulator, and after every tick the cartridge's
+memory must match the Python version's. Every frame must be 262 lines.
+"""
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "sims"))
+from arcade_model import Arcade, NONE          # noqa: E402
+from bots import Keeper                        # noqa: E402
+from scenario import TEST_FLOOR                # noqa: E402
+
+BUILD = os.path.join(HERE, "..", "build")
+
+
+def symbols():
+    sym = {}
+    for line in open(os.path.join(BUILD, "arcade.sym")):
+        parts = line.split()
+        if len(parts) >= 2:
+            try:
+                sym[parts[0]] = int(parts[1], 16)
+            except ValueError:
+                pass
+    return sym
+
+
+def read(record, sym, name):
+    base, _, plus = name.partition("+")
+    addr = sym[base] + int(plus or 0)
+    return record[addr - 0x80] if addr >= 0x80 else record[128 + addr]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--ticks", type=int, default=4000)
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--idle", action="store_true", help="the attendant never moves")
+    args = ap.parse_args()
+    sym = symbols()
+
+    rom = bytearray(open(os.path.join(BUILD, "arcade.bin"), "rb").read())
+    at = 0x1000 + (sym["Seed"] & 0xFFF)         # Seed is in bank 1
+    rom[at], rom[at + 1] = args.seed & 0xFF, args.seed >> 8
+    rom_path = os.path.join(BUILD, f"compare-{args.seed}.bin")
+    open(rom_path, "wb").write(rom)
+
+    g = Arcade(args.seed, floor=TEST_FLOOR)
+    bot = Keeper(shops=False, walks=not args.idle)
+    schedule, expected = [], []
+    for t in range(args.ticks):
+        stick, fire = bot.act(g) if t else (NONE, False)
+        schedule.append(str(stick + (5 if fire else 0)))
+        g.step(stick, fire)
+        if g.over:
+            break
+        expected.append(g.dump())
+    sched_path = os.path.join(BUILD, f"schedule-{args.seed}.txt")
+    open(sched_path, "w").write("".join(schedule))
+
+    out_path = os.path.join(BUILD, f"trace-{args.seed}.bin")
+    t0 = time.time()
+    res = subprocess.run(["node", os.path.join(HERE, "trace.mjs"), rom_path, sched_path, out_path,
+                          f"{sym['TickNo']:x}", str(len(expected))], capture_output=True, text=True)
+    if res.returncode:
+        sys.exit("the emulator failed:\n" + res.stdout + res.stderr)
+    info = json.loads(res.stdout.strip().splitlines()[-1])
+    data = open(out_path, "rb").read()
+    records = [data[i:i + 256] for i in range(0, len(data), 256)]
+    ticks, final = records[:-1], records[-1]
+
+    for t, (rec, exp) in enumerate(zip(ticks, expected)):
+        bad = [(n, v, read(rec, sym, n)) for n, v in exp.items() if read(rec, sym, n) != v]
+        if bad:
+            print(f"MISMATCH after tick {t + 1} (stick {schedule[t]}), seed {args.seed}:")
+            for n, want, got in bad[:12]:
+                print(f"  {n:10} Python {want:3}   cartridge {got:3}")
+            sys.exit(1)
+    if len(ticks) < len(expected):
+        sys.exit(f"the cartridge stopped after {len(ticks)} ticks; expected {len(expected)}")
+    end = ""
+    if g.over:
+        want = g.dump()
+        bad = [(n, want[n], read(final, sym, n)) for n in ("Over", "Month", "Cash", "Cash+1", "Debt", "Debt+1")
+               if read(final, sym, n) != want[n]]
+        if bad:
+            print("MISMATCH at the end of the game:", bad)
+            sys.exit(1)
+        end = f", to the end of the game ({g.over})"
+    if info["oddCount"]:
+        print(f"TIMING: {info['oddCount']} frames were not 262 lines. First: {info['odd']} (frame, lines, tick)")
+        sys.exit(2)
+    months = len(ticks) / (32 * 28)
+    print(f"seed {args.seed}: {len(ticks)} ticks match ({months:.1f} months{end}), "
+          f"{info['frames']} frames all 262 lines, {time.time() - t0:.0f}s")
+
+
+if __name__ == "__main__":
+    main()

@@ -7,7 +7,9 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "sims"))
+import arcade_model as A
 from arcade_model import KINDS
+from scenario import TEST_FLOOR
 
 MX, PITCH = 36, 16          # left edge of the first place, and the step to the next
 ROW_H, AISLE_H = 24, 20
@@ -181,20 +183,29 @@ def split(mask):
     raise ValueError(mask)
 
 
+def table(f, label, values, note=""):
+    f.write(f"{label}" + (f"  ; {note}" if note else "") + "\n")
+    for i in range(0, len(values), 8):
+        f.write("        .byte " + ", ".join(str(v) for v in values[i:i + 8]) + "\n")
+
+
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     out = os.path.join(here, "..", "src", "gen")
     os.makedirs(out, exist_ok=True)
-    with open(os.path.join(out, "tables.inc"), "w") as f:
+    with open(os.path.join(out, "tables0.inc"), "w") as f:
         f.write("; Made by tools/make_tables.py. Do not edit.\n\n")
         f.write(f"MX = {MX}\nROW_H = {ROW_H}\nAISLE_H = {AISLE_H}\nEMPTY_KIND = {len(KINDS)}\n\n")
         f.write("        ALIGN 256\nMachineGfx\n")
         for k, kind in enumerate(KINDS):
             emit(f, f"Machine{k}", machine(kind[0]), ROW_H)
         emit(f, f"Machine{len(KINDS)}", rows(EMPTY), ROW_H)
+        f.write("; by kind; a broken machine read on a blink frame lands at $80 + kind\n")
         f.write("MachineLo\n")
         for k in range(len(KINDS) + 1):
             f.write(f"        .byte <Machine{k}\n")
+        f.write(f"        ds $80 - {len(KINDS) + 1}, <Machine{len(KINDS)}\n")
+        f.write(f"        ds {len(KINDS) + 1}, <Machine{len(KINDS)}\n")
         f.write("\n        ALIGN 256\nAisleGfx\n")
         emit(f, "GfxNone", ["........"] * AISLE_H, AISLE_H)
         emit(f, "GfxAttendant", rows(ATTENDANT), AISLE_H)
@@ -214,8 +225,39 @@ def main():
         for m in range(64):
             first = next((c for c in range(6) if m >> c & 1), 0)
             f.write(f"        .byte {MX + PITCH * first}\n")
+        table(f, "ColX", [MX - PITCH + PITCH * c for c in range(8)], "the attendant's x by column")
+
+    with open(os.path.join(out, "tables1.inc"), "w") as f:
+        f.write("; Made by tools/make_tables.py. Do not edit. The rules' tables, bank 1.\n")
+        # ---- the rules' numbers, from the Python version
+        c = {"PATIENCE": A.PATIENCE, "PLAY_TICKS": A.PLAY_TICKS, "FIX_TICKS": A.FIX_TICKS,
+             "EMPTY_TICKS": A.EMPTY_TICKS, "STEP_BUSY": A.STEP_TICKS - 1, "AISLE_BUSY": A.AISLE_TICKS - 1,
+             "FIXED_COND": A.FIXED_COND, "FIX_COST_T": A.FIX_COST // 10, "POWER_T": A.POWER // 10,
+             "BOX_MAX": A.BOX_MAX, "PEST_CHANCE": A.PEST_CHANCE, "PEST_TICKS": A.PEST_TICKS,
+             "PEST_HARM": A.PEST_HARM, "CREDIT_T": A.CREDIT // 10, "START_CASH_T": A.START_CASH // 10,
+             "START_DEBT_T": A.START_DEBT // 10, "MAX_KIDS": A.MAX_KIDS, "AISLE_KIDS": A.AISLE_KIDS,
+             "MONTHS": A.MONTHS, "TICKS_PER_DAY": A.TICKS_PER_DAY, "DAYS_PER_MONTH": A.DAYS_PER_MONTH}
+        assert A.COIN == 10 and A.POWER == 20, "the cartridge counts money in tens and power as 2 a machine"
+        f.write("\n")
+        for k, v in c.items():
+            f.write(f"{k} = {v}\n")
+
+        f.write("\n        ALIGN 256\n")
+        table(f, "PullTab", [A.pull_of(k, m) for m in range(A.MONTHS) for k in range(8)],
+              "eight kinds a month")
+        f.write("\n        ALIGN 256\n")
+        table(f, "WearTab", [k[5] for k in KINDS])
+        table(f, "DemandTab", A.DEMAND)
+        table(f, "RentTab", [A.RENT[m // 12] // 10 for m in range(A.MONTHS)], "tens of dollars")
+        table(f, "WalkTab", [4 + 2 * (s % 6) + 4 * (2 - s // 6) for s in range(18)],
+              "ticks from the door to each place")
+        table(f, "RowOf", [s // 6 for s in range(18)])
+        table(f, "ColBit", [1 << (s % 6) for s in range(18)])
+        table(f, "RowBase", [0, 6, 12])
+        table(f, "StartKinds", [len(KINDS) if not f_ else f_[0] | (16 if f_[1] == 2 else 0) for f_ in TEST_FLOOR],
+              "the test floor, sims/scenario.py")
     flick = [m for m in range(64) if bin(m).count("1") <= 3 and one_player(m) is None]
-    print(f"tables.inc written. {len(flick)} of 42 ways to seat up to three children need two players.")
+    print(f"tables written. {len(flick)} of 42 ways to seat up to three children need two players.")
 
 
 if __name__ == "__main__":

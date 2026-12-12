@@ -27,7 +27,7 @@ def test_month_end_and_closing():
     for _ in range(TICKS_PER_DAY * DAYS_PER_MONTH):
         g.step()
     assert g.month == 1
-    assert g.cash == START_CASH - RENT[0] - (START_DEBT >> 6)
+    assert g.cash == START_CASH - RENT[0] - (START_DEBT // 10 >> 6) * 10
     while not g.over:
         g.step()
     assert g.over == "closed" and g.debt > CREDIT, "an empty arcade must close"
