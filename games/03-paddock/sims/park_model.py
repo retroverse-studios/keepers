@@ -123,7 +123,7 @@ class Park:
         self.crowd = 0                   # last week's visitors, in tens
         self.row, self.x = 0, 0          # the keeper
         self.busy, self.job = 0, None    # job: ("feed" | "mend" | "dart", pen)
-        self.over = None                 # None, "closed", "shut" or "survived"
+        self.over = None                 # None, "closed", "shut", "survived" or "sold"
         self.short = False
         self.takings = self.stalls = 0   # this season: all the money in, and the stalls' part of it
         self.log = []
@@ -262,7 +262,13 @@ class Park:
         that closed or was shut, by the year."""
         if self.over in ("closed", "shut"):
             return 5 + self.season // 4
-        return sum(self.worth() >= w for w in RANK_WORTH)
+        r = sum(self.worth() >= w for w in RANK_WORTH)
+        return min(r, len(RANKS) - 2) if self.over == "sold" else r     # the top rank is for ten years
+
+    def sell_park(self):
+        """The owner sells up: the game ends, and the park is ranked by what it is worth."""
+        if not self.over:
+            self.over = "sold"
 
     def badges(self):
         return [name for name, won in (("DEBT FREE", self.debt == 0), ("NEVER SHORT", not self.short),
@@ -478,7 +484,7 @@ class Park:
              "Takings": (self.takings // 10) & 0xFF, "Takings+1": (self.takings // 10) >> 8,
              "Stalls": (self.stalls // 10) & 0xFF, "Stalls+1": (self.stalls // 10) >> 8,
              "Short": int(self.short), "Escapes": min(255, self.escapes),
-             "Over": {None: 0, "closed": 1, "survived": 2, "shut": 3}[self.over],
+             "Over": {None: 0, "closed": 1, "survived": 2, "shut": 3, "sold": 4}[self.over],
              "Built": sum(self.built), "Row": self.row, "MX": self.x, "Busy": self.busy,
              "Job": {None: 0, "feed": 1, "mend": 2, "dart": 3}[self.job[0] if self.job else None],
              "Price": self.price, "Name": self.name, "Hurt": self.hurt, "Cleared": int(self.cleared),

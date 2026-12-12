@@ -133,10 +133,11 @@ def play(bot, seed=1, level=1, seasons=SEASONS):
 class Pages:
     """The cartridge's pages, worked key by key on the Python game.
     U and D move the bar, F chooses. `keys` is everything pressed."""
-    LEN = [4, 5, 5, 4, 3]            # a pen not built, no animal, an animal; the books; the alarm
+    LEN = [4, 5, 5, 5, 3]            # a pen not built, no animal, an animal; the books; the alarm
 
     def __init__(self, g, alarm=False):
         self.g, self.page, self.sel, self.kind, self.open, self.keys = g, "alarm" if alarm else "pen", 0, 0, True, ""
+        self.armed = False               # the books' last line, sell the park, must be chosen twice
 
     def var(self):
         p = self.g.row
@@ -149,9 +150,9 @@ class Pages:
         self.keys += k
         n = self.LEN[self.menu()]
         if k == "U":
-            self.sel = (self.sel - 1) % n
+            self.sel, self.armed = (self.sel - 1) % n, False
         elif k == "D":
-            self.sel = (self.sel + 1) % n
+            self.sel, self.armed = (self.sel + 1) % n, False
         else:
             self.fire()
 
@@ -193,8 +194,13 @@ class Pages:
                 g.borrow(500)
             elif s == 2:
                 g.repay(500)
-            else:
+            elif s == 3:
                 self.page, self.sel = "pen", 0
+            elif self.armed:
+                g.sell_park()
+                self.open = False
+            else:
+                self.armed = True
         elif s == self.LEN[m] - 1:
             self.open = False
         elif s == self.LEN[m] - 2:
@@ -288,6 +294,11 @@ class Hand(Keeper):
         if g.busy or g.x != 0 or not self.fires:
             return None
         o, p = Pages(g), g.row
+        if getattr(self, "sell_park_at", None) is not None and g.season >= self.sell_park_at:
+            o.books()
+            o.choose(4)
+            o.press("F")
+            return o.keys
         v = o.var()
         if v == 2:
             if self.vets and g.sick[p]:

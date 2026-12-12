@@ -42,7 +42,8 @@ K1N             = 50            ; its width;
 KPF             = 55            ; and the colour of the gate and the fence
 KRAIL           = 60            ; the fence's rails: a table in RailPage
 K0R             = 70            ; REFP0: which way the animal faces
-K0N             = 65            ; NUSIZ0: the gate post is wide for a fed animal, thin for a hungry one
+K0N             = 65            ; NUSIZ0
+ARMED           = 75            ; not 0: sell the park has been chosen once, and waits for a second fire: the gate post is wide for a fed animal, thin for a hungry one
 
 COL_STRIP       = $0E
 COL_STRIP_BK    = $90
@@ -61,7 +62,7 @@ Takings         ds 2            ; this season
 Stalls          ds 2            ; and the stalls' part of them
 Short           ds 1            ; not 0: a season's costs once went on the debt
 Escapes         ds 1            ; animals that have got out, ever
-Over            ds 1            ; 0 running, 1 closed, 2 survived, 3 shut down
+Over            ds 1            ; 0 running, 1 closed, 2 survived, 3 shut down, 4 sold
 Built           ds 1            ; pens built, 1-5
 Row             ds 1            ; the keeper: which pen,
 MX              ds 1            ; and how far from its gate
@@ -1817,6 +1818,7 @@ Small
 ;   1 the vet              2 a better fence         3 sell the animal
 ;   4 buy an animal        5 the catalogue's next   6 build the pen
 ;   7 the ticket's price   8 borrow                 9 repay
+;  10 sell the park
 ;  11 stay open           12 clear the path        13 call the wardens
 ;  30 work out the page's numbers; 31 the rest of the books'
         SUBROUTINE
@@ -1825,13 +1827,33 @@ OfficeOp
         bne .some
         lda OClose              ; leaving: the books borrowed the top line's money for the stalls
         beq .idle
-        ldx #DispA
+.leave  ldx #DispA
         jsr NumCash
-.idle   jmp RetOp
+        jmp RetOp
+.idle   lda OSel                ; the bar has left sell the park: it must be chosen twice again
+        cmp #4
+        beq .ret
+        lda #0
+        sta SC_W+ARMED
+.ret    jmp RetOp
 .some   cmp #30
         bcc .act
         jmp Numbers
-.act    ldx Row
+.act    cmp #10
+        bne .notS
+        lda SC_R+ARMED          ; ---- sell the park: chosen twice             (sell_park)
+        bne .sold
+        lda #1
+        sta SC_W+ARMED
+        jmp OpDone
+.sold   lda #4
+        sta Over
+        lda #1
+        sta OClose
+        lda #0
+        sta OAct
+        beq .leave
+.notS   ldx Row
         cmp #1
         bne .n1
         lda PKind,x             ; ---- the vet                                  (vet)
@@ -2116,8 +2138,10 @@ EndSums
         adc #5                  ; closed or shut: ranked by the year
         ldy Over
         cpy #2
+        beq .worth
+        cpy #4
         bne .ranked
-        lda #0                  ; still open: by what it is worth
+.worth  lda #0                  ; still open: by what it is worth
         ldy T1
         bmi .ranked
         ldx #0
@@ -2131,6 +2155,12 @@ EndSums
         bne .rank
 .got    inx
         txa
+        ldy Over                ; sold: the top rank is for a park that lasted the ten years
+        cpy #4
+        bne .ranked
+        cmp #4
+        bcc .ranked
+        lda #3
 .ranked sta ERank
         ldx #ShNum+3
         jsr NumDisp
@@ -2626,8 +2656,8 @@ EndLoop
         sta TIM64T
         ldx #$40                ; green for a park still open, red for one that is not
         lda Over
-        cmp #2
-        bne .bk
+        lsr
+        bcs .bk                 ; (closed and shut down are the odd ones)
         ldx #$C0
 .bk     stx COLUBK
         ldx #8
@@ -2948,14 +2978,11 @@ OLoop
         lda #30
         sta OAct
         jmp CallOp
-MenuLen .byte 4, 5, 5, 4, 3
-PageBase .byte 0, 4, 9, 14, 18
 Acts    .byte 6, 8, 21, 23              ; a pen not built
         .byte 4, 5, 8, 21, 23           ; no animal
         .byte 1, 2, 3, 21, 23           ; an animal
-        .byte 7, 8, 9, 22               ; the books
+        .byte 7, 8, 9, 22, 10           ; the books
         .byte 11, 12, 13                ; the alarm
-PageCol .byte $F2, $62, $42
 
         ALIGN 8                 ; keeps the wait inside one page
 OpBack
@@ -3103,7 +3130,7 @@ Draw2
 
 ; ---- the books
 DrawBooks
-        ldx #4
+        ldx #2
         jsr Gap
         lda #$0A
         sta T2
@@ -3125,7 +3152,7 @@ DrawBooks
         iny
         ldx #LAB_FAIR
         jsr PriceLine
-        ldx #4
+        ldx #2
         jsr Gap
         lda #0
         jsr MenuCol
@@ -3135,6 +3162,14 @@ DrawBooks
         MENU 1, LINE_BORROW
         MENU 2, LINE_REPAY
         MENU 3, LINE_GOBACK
+        lda #4
+        jsr MenuCol
+        lda SC_R+ARMED          ; chosen once: it asks, in another colour, to be chosen again
+        beq .unsure
+        lda #$3A
+        sta T2
+.unsure ldx #LINE_SELLPARK
+        jsr DrawX
         jmp OBottom
 
 ; ---- the alarm

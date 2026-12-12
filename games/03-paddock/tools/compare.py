@@ -48,6 +48,7 @@ def main():
     ap.add_argument("--mend", type=int, default=120, help="how weak a fence before the keeper goes to it")
     ap.add_argument("--alarm", type=int, default=1, help="the answer to the alarm: 0 stay open, 1 clear, 2 wardens")
     ap.add_argument("--idle", action="store_true", help="the keeper never moves")
+    ap.add_argument("--sellpark", type=int, default=None, help="sell the park in this season or after")
     args = ap.parse_args()
     sym = symbols()
 
@@ -65,6 +66,7 @@ def main():
     g = Park(args.seed, level=args.level)
     bot = Hand(walks=not args.idle, fires=not args.idle, mend_at=args.mend, alarm=args.alarm, pause=(16, 30),
                sells=True)
+    bot.sell_park_at = args.sellpark
     shopped = 0
     schedule, expected = [], []
     for t in range(args.ticks):

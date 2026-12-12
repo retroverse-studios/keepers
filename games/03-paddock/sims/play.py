@@ -92,7 +92,7 @@ def page(scr, g):
             f = FENCES[g.grade[p]]
             up = f"F  {FENCES[g.grade[p] + 1][0].lower()} fence ${FENCES[g.grade[p] + 1][2]}" if g.grade[p] < 2 else ""
             scr.addstr(y + 3, 0, f"Fence: {f[0].lower()}, {g.fence[p] * 100 // 256} of {f[1] * 100 // 256}.  {up}")
-        scr.addstr(y + 5, 0, "+ -  ticket price     L  borrow $500     R  repay $500     any other key: back to work")
+        scr.addstr(y + 5, 0, "+ -  ticket price     L  borrow $500     R  repay $500     X  sell the park     any other key: back to work")
         c = scr.getkey().lower()
         if c == "b":
             g.build_pen()
@@ -114,6 +114,11 @@ def page(scr, g):
             g.borrow(500)
         elif c == "r":
             g.repay(500)
+        elif c == "x":
+            scr.addstr(y + 6, 0, "Sell the park and end the game? X again to sell.")
+            if scr.getkey().lower() == "x":
+                g.sell_park()
+                break
         else:
             break
     scr.nodelay(True)

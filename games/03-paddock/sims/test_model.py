@@ -112,6 +112,20 @@ def test_sickness():
     assert g.kind[0] == NO_KIND, "an animal left sick dies"
 
 
+def test_selling_the_park():
+    g = Park(1)
+    g.sell_park()
+    assert g.over == "sold" and g.rank() <= 1, "a park sold at once is near the bottom"
+    g = Park(1)
+    g.cash = MONEY_MAX
+    assert g.rank() == 4
+    g.sell_park()
+    assert g.rank() == 3, "the top rank is for a park that lasted the ten years"
+    cash = g.cash
+    run(g, 10)
+    assert g.cash == cash, "the game has stopped"
+
+
 def test_the_numbers_make_a_game():
     lazy = [play(Keeper(fires=False, expand=False, fair=False, vets=False), s) for s in range(1, 9)]
     assert all(g.over != "survived" for g in lazy), "a keeper who does nothing must not last"

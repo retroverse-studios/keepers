@@ -105,6 +105,7 @@ Cash, debt, the costs due at the season's end, all the money taken this season, 
 
 - **TICKET** changes the price of a ticket, $1 to $4. **FAIR** is the price the visitors think fair for what there is to see.
 - **BORROW** and **REPAY** move $500 at a time.
+- **SELL PARK** ends the game: you sell up and take the score card for the park as it stands. It must be chosen twice. The first press of fire turns the line orange, and the second sells. Move the bar away and it is forgotten.
 
 ## FENCES
 
@@ -173,7 +174,7 @@ Feed, mending, the vet, the wardens and compensation are paid as they fall. Anim
 
 ## THE END
 
-The game ends when the park closes, when the county shuts it, or when 1934 is out. The park is worth its cash, less its debt, plus each animal at its resale price and each pen at half what it cost to build.
+The game ends when the park closes, when the county shuts it, when you sell it, or when 1934 is out. The park is worth its cash, less its debt, plus each animal at its resale price and each pen at half what it cost to build.
 
 ![The end screen](../../site/paddock/pictures/end.png)
 
@@ -193,6 +194,8 @@ A park that closed or was shut is ranked by its last year: GONE IN 1925 to GONE 
 | NEVER SHORT | The till paid every season's costs in full |
 | FULL PARK | An animal in all five pens at the end |
 | NO ESCAPE | No animal ever got out |
+
+A park you sold is ranked the same way, by what it was worth on the day, but it cannot be WORLD FAMOUS: that is kept for a park that lasted the ten years. Selling in 1928, before the slump, is a fair way to play. So is staying.
 
 Press fire on the end screen to go back to the title.
 

@@ -315,7 +315,7 @@ def main():
         number_cells(cells, "St")
         cells.emit(f)
         emit_lines(f, [("SCLOSED", "PARK CLOSED "), ("SOPEN", " STILL OPEN "), ("SSHUT", " SHUT DOWN  "),
-                       ("SALARM", "PATH CLEARED"), ("NNOTBUILT", " NOT BUILT  "), ("NEMPTY", " EMPTY PEN  "),
+                       ("SSOLD", " PARK SOLD  "), ("SALARM", "PATH CLEARED"), ("NNOTBUILT", " NOT BUILT  "), ("NEMPTY", " EMPTY PEN  "),
                        ("NLOOSE", "IT IS LOOSE "), ("NMEND", " MEND FENCE "), ("NVET", "SICK GET VET"),
                        ("NFEED", "FEED AT GATE"), ("NWELL", "ALL IS WELL ")] + [(f"MSG{i + 1}", t) for i, (_, t) in enumerate(MESSAGES)],
                    "Line")
@@ -331,7 +331,8 @@ def main():
         lines = [("KEEPERS", "  KEEPERS   "), ("PADDOCK", "  PADDOCK   ")]
         lines += [(n, f"LEVEL {n}".ljust(12)) for n in M.LEVEL_NAMES]
         lines += [("SOUNDON", "SOUND ON    "), ("SOUNDOFF", "SOUND OFF   "), ("FIRE", " PRESS FIRE "),
-                  ("ECLOSED", "PARK CLOSED "), ("EOPEN", " STILL OPEN "), ("ESHUT", " SHUT DOWN  ")]
+                  ("ECLOSED", "PARK CLOSED "), ("EOPEN", " STILL OPEN "), ("ESHUT", " SHUT DOWN  "),
+                  ("ESOLD", " PARK SOLD  ")]
         lines += [(f"RANK{i}", r.center(12)) for i, r in enumerate(M.RANKS)]
         lines += [("GONE", f"GONE IN {M.FIRST_YEAR // 100}  "), ("DEBTFREE", " DEBT FREE  "),
                   ("NEVERSHORT", "NEVER SHORT "), ("FULLPARK", " FULL PARK  "), ("NOESCAPE", " NO ESCAPE  ")]
@@ -358,7 +359,7 @@ def main():
                   ("NEXT", "NEXT ANIMAL "), ("VET", f"VET    ${M.VET} ".ljust(12)), ("BEST", "BEST FENCE  "),
                   ("WELL", "IT IS WELL  "), ("SICK", "IT IS SICK  "), ("HUNGRY", "IT IS HUNGRY"),
                   ("OUT", "IT IS LOOSE ")]
-        lines += [("REPAY", "REPAY $500  "), ("GOBACK", "GO BACK     "), ("ALARM", "   ALARM    "),
+        lines += [("REPAY", "REPAY $500  "), ("GOBACK", "GO BACK     "), ("SELLPARK", "SELL PARK   "), ("ALARM", "   ALARM    "),
                   ("STAY", "STAY OPEN   "), ("CLEAR", "CLEAR PATH  "),
                   ("WARDENS", f"WARDENS ${M.WARDEN_FEE}".ljust(12))]
         emit_lines(f, lines, "SLine")
@@ -376,6 +377,22 @@ def main():
         cells.emit(f, "NCell")
         table(f, "SLabLo", [f"<SLab{i}" for i in range(len(labels))])
         table(f, "SLabHi", [f">SLab{i}" for i in range(len(labels))])
+    # Eight lines of words fill 240 bytes of a page and leave 16. The pages' small
+    # tables go in the first of those gaps: the bank has no other room for them.
+    path = os.path.join(out, "tables5.inc")
+    text = open(path).read().split("        ALIGN 256\n")
+    small = ("MenuLen  .byte 4, 5, 5, 5, 3      ; lines on each menu: a pen not built, no animal, an animal; the books; the alarm\n"
+             "PageBase .byte 0, 4, 9, 14, 19    ; where each menu's actions begin in Acts\n"
+             "PageCol  .byte $F2, $62, $42      ; the pages' grounds\n")
+    text[1] += small
+    # The fourth page of lines has seven, and room for the labels' addresses but not
+    # for the lines' own: the two tables change places.
+    i = text[4].index("SLineLo")
+    line_tables, text[4] = text[4][i:], text[4][:i]
+    j = text[-1].index("SLabLo")
+    text[4] += text[-1][j:]
+    text[-1] = text[-1][:j] + line_tables
+    open(path, "w").write("        ALIGN 256\n".join(text))
     print("tables written.")
 
 
