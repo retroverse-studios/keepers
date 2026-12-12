@@ -30,9 +30,18 @@ KINDS = [
 DEMAND = [16, 17, 18, 18, 19, 20, 21, 21, 22, 23, 24, 24,     # 1981
           25, 26, 27, 28, 30, 32, 32, 31, 30, 29, 28, 27,     # 1982
           24, 21, 18, 15, 12, 10, 8, 7, 6, 5, 4, 3]         # 1983
-RENT = [350, 600, 900]       # a month, by year
 POWER = 20                   # a machine, a month
-START_CASH, START_DEBT, CREDIT = 3500, 3000, 8000
+START_DEBT = 3000
+
+# What the difficulty changes: 0 easy, 1 normal, 2 hard. Chosen on the title screen.
+LEVEL_NAMES = ["EASY", "NORMAL", "HARD"]
+LEVELS = [
+    dict(start_cash=5000, credit=8000, rent=[300, 500, 750], pest_chance=12),
+    dict(start_cash=3500, credit=8000, rent=[350, 600, 900], pest_chance=24),
+    dict(start_cash=3000, credit=8000, rent=[375, 625, 925], pest_chance=48),
+]
+# The normal level's numbers, under their old names.
+RENT, START_CASH, CREDIT = LEVELS[1]["rent"], LEVELS[1]["start_cash"], LEVELS[1]["credit"]
 COIN = 10                    # dollars a quarter on screen stands for
 BOX_MAX = 32                 # quarters a coin box holds
 PLAY_TICKS = 14
@@ -41,7 +50,8 @@ EMPTY_TICKS = 4
 STEP_TICKS, AISLE_TICKS = 2, 4
 MAX_KIDS, AISLE_KIDS = 9, 3
 PATIENCE = 48
-PEST_CHANCE, PEST_TICKS, PEST_HARM = 24, 40, 2
+PEST_TICKS, PEST_HARM = 40, 2
+PEST_CHANCE = LEVELS[1]["pest_chance"]
 
 NONE, LEFT, RIGHT, UP, DOWN = range(5)
 
@@ -73,12 +83,14 @@ class Kid:
 
 
 class Arcade:
-    def __init__(self, seed=1, floor=None):
+    def __init__(self, seed=1, floor=None, level=1):
         """floor: for tests, 18 entries of None or (kind, price) already in place."""
+        self.level = level
+        self.L = LEVELS[level]
         self.rand = (seed & 0xFFFF) or 1
         self.tick_no = 0
         self.month, self.day, self.tick = 0, 0, 0
-        self.cash, self.debt = START_CASH, START_DEBT
+        self.cash, self.debt = self.L["start_cash"], START_DEBT
         self.rep = 128
         self.slots = [None] * SLOTS
         if floor:
@@ -127,7 +139,7 @@ class Arcade:
             m.price = quarters
 
     def borrow(self, n):
-        n = min(n, CREDIT - self.debt)
+        n = min(n, self.L["credit"] - self.debt)
         self.debt += n
         self.cash += n
 
@@ -135,6 +147,9 @@ class Arcade:
         n = max(0, min(n, self.debt, self.cash))
         self.debt -= n
         self.cash -= n
+
+    def rent(self):
+        return self.L["rent"][self.month // 12]
 
     def worth(self):
         return (self.cash - self.debt + sum(resale(m.kind, self.month) + m.box * COIN
@@ -164,7 +179,7 @@ class Arcade:
         rate = DEMAND[self.month] * (2 if self.day % 7 >= 5 else 1)
         rate = rate * (self.rep + 128) >> 8
         self.rate = min(255, rate * attract >> 4)
-        if self.pest_slot is None and self.rand8() < PEST_CHANCE:
+        if self.pest_slot is None and self.rand8() < self.L["pest_chance"]:
             free = [i for i, m in enumerate(self.slots) if m and not m.broken and not m.user]
             if free:
                 self.pest_slot = free[self.rand8() % len(free)]
@@ -173,7 +188,7 @@ class Arcade:
 
     def _month_end(self):
         n = sum(1 for m in self.slots if m)
-        rent, power, interest = RENT[self.month // 12], POWER * n, (self.debt // 10 >> 6) * 10
+        rent, power, interest = self.rent(), POWER * n, (self.debt // 10 >> 6) * 10
         self.cash -= rent + power + interest
         if self.cash < 0:
             self.debt -= self.cash
@@ -181,7 +196,7 @@ class Arcade:
         self.log.append((self.month, self.takings, rent + power + interest,
                          self.cash, self.debt, self.rep, n))
         self.takings = 0
-        if self.debt > CREDIT:
+        if self.debt > self.L["credit"]:
             self.over = "closed"
             return
         self.month += 1

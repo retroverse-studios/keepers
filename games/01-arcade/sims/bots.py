@@ -20,7 +20,7 @@ class Keeper:
         self.shops = shops
 
     def shop(self, g):
-        rent = RENT[g.month // 12]
+        rent = g.rent()
         for i, m in enumerate(g.slots):
             if m:
                 p = pull_of(m.kind, g.month)
@@ -84,8 +84,8 @@ class Keeper:
         return (LEFT if k < g.col else RIGHT), False
 
 
-def play(bot, seed):
-    g = Arcade(seed)
+def play(bot, seed, level=1):
+    g = Arcade(seed, level=level)
     g.buy(1, 12)
     g.buy(0, 13)
     while not g.over:

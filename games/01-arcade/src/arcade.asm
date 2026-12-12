@@ -40,6 +40,15 @@ COL_ROW1        = $CA
 COL_ROW2        = $3A
 COL_FLOOR       = $00
 COL_AISLE       = $02
+COL_STRIP       = $0E
+COL_STRIP_BK    = $90
+
+SND_COIN        = 1             ; a child pays
+SND_EMPTY       = 2             ; a coin box into the till
+SND_FIX         = 3
+SND_MONTH       = 4
+SND_PEST        = 5
+SND_BREAK       = 6             ; later numbers win over earlier ones
 
         SEG.U ram
         ORG $80
@@ -98,8 +107,18 @@ T1              ds 1
 M1              ds 1
 M2              ds 1
 ProdLo          ds 1
+DispA           ds 1            ; the money as the strip shows it: sign and thousands,
+DispB           ds 1            ; hundreds and tens,
+DispC           ds 1            ; units (of ten dollars)
+Snd             ds 1            ; the sound playing
+SndT            ds 1            ; frames it has left; $FF = just asked for
+FullOr          ds 1
 RamEnd
-        IF RamEnd > $E0
+T48Ptr          = MPtr          ; the strip borrows the machines' pointers
+T48Line         = TmpC0
+T48Tmp          = TmpC1
+T48_NO_PREP     = 1
+        IF RamEnd > $F0
             ECHO "too little room left for the stack"
             ERR
         ENDIF
@@ -125,8 +144,12 @@ RamEnd
         sta COLUBK
 .S      SET 0
         REPEAT 6
+        lda SC_R+MBOX+{1}*6+.S
+        cmp #BOX_MAX-1          ; carry set: the coin box is full
         lda SC_R+MKIND+{1}*6+.S
         and BlinkAnd            ; a broken machine blinks: see MachineLo
+        bcc *+4
+        ora FullOr              ; a full one flashes the coin sign
         tax
         lda MachineLo,x
         sta MPtr+.S*2
@@ -235,6 +258,8 @@ RetV            = $FFE2         ; and the ways back
 RetO            = $FFE8
 RetI            = $FFEE         ; ends at $FFF3, the last byte before the switches
 Reset           = $FFCA
+CallS           = $FFBE         ; from bank 0: draw the status strip, in bank 2
+RetS            = $FFC4
 
         MAC BANK_START
         ORG {1}*$1000
@@ -243,8 +268,12 @@ Reset           = $FFCA
         ENDM
 
         MAC BANK_END
-        ORG {1}*$1000+$FCA
-        RORG $FFCA
+        ORG {1}*$1000+$FBE
+        RORG $FFBE
+        lda $FFF6               ; CallS
+        jmp Strip
+        lda $FFF4               ; RetS
+        jmp SBack
         lda $FFF4               ; Reset
         jmp Start
         lda $FFF5               ; CallV
@@ -299,12 +328,18 @@ VBack
         VBLANK_END
         lda #227                ; 191 lines and a little: the picture's length
         sta TIM64T
-        lda #$06
+        lda #COL_FLOOR
         sta COLUBK
-        ldx #6
-.top    sta WSYNC
-        dex
-        bne .top
+        jmp CallS               ; the status strip, in bank 2
+SBack
+        lda #>MachineGfx        ; give the pointers back to the machines
+        sta MPtr+1
+        sta MPtr+3
+        sta MPtr+5
+        sta MPtr+7
+        sta MPtr+9
+        sta MPtr+11
+        sta WSYNC
 
         FLOOR_ROW 0, COL_ROW0
         FLOOR_ROW 1, COL_ROW1
@@ -339,6 +374,46 @@ OBack
         beq .steady
         ldx #$8F
 .steady stx BlinkAnd
+        lda Frame               ; full coin boxes flash the coin sign
+        asl
+        asl
+        and #$20
+        sta FullOr
+
+        ; ---- the sound
+        ldx Snd
+        lda SndT
+        beq .quiet
+        cmp #$FF
+        bne .sounding
+        lda SndLen,x            ; just asked for
+        sta SndT
+.sounding
+        dec SndT
+        lda SndT
+        lsr
+        ldy SndMode,x
+        beq .flat
+        dey
+        beq .rise
+        dey
+        beq .fall
+        and #2                  ; warble
+        asl
+        bpl .add
+.fall   eor #$FF                ; the pitch falls as the number grows
+        sec
+        bcs .sum
+.rise
+.add    clc
+.sum    adc SndF,x
+        bne .pitch              ; always
+.flat   lda SndF,x
+.pitch  sta AUDF0
+        lda SndC,x
+        sta AUDC0
+        lda SndV,x
+.quiet  sta AUDV0
 
         ; ---- who draws what in each aisle
         ldx #2
@@ -355,8 +430,14 @@ OBack
         sta AX0,x
         lda #0
         sta ANu0,x
-        lda #1
-        sta AG0,x
+        ldy #1
+        lda AJob                ; at work: wave the arms
+        beq .pose
+        lda Frame
+        and #8
+        beq .pose
+        ldy #3
+.pose   sty AG0,x
         ldy MaskA
         lda MaskB
         beq .p1
@@ -390,8 +471,18 @@ OBack
         dex
         bpl .plan
 
+        jmp OWait
+        ALIGN 16                ; keeps the wait inside one page
+OWait
         OVERSCAN_END
         jmp MainLoop
+
+; Sounds, by number. Mode: 0 one note, 1 rising, 2 falling, 3 warble.
+SndLen  .byte 0,  3, 10, 14, 20, 28, 22
+SndC    .byte 0,  4,  4, 12, 12,  3,  8
+SndF    .byte 0,  9,  6,  8, 14, 10, 18
+SndV    .byte 0,  3,  8,  8,  7,  8,  9
+SndMode .byte 0,  0,  1,  1,  2,  3,  0
 
         INCLUDE "gen/tables0.inc"
 
@@ -447,6 +538,22 @@ Mod8
         bne .div
         rts
 
+; Sfx: ask for sound A. A louder event wins over one still playing. Keeps X, Y.
+Sfx
+        pha
+        lda SndT
+        beq .sfxTake
+        pla
+        cmp Snd
+        bcc .sfxNo
+        pha
+.sfxTake
+        pla
+        sta Snd
+        lda #$FF
+        sta SndT
+.sfxNo  rts
+
 RepDown2
         lda Rep
         sec
@@ -480,6 +587,8 @@ DoAttendant
         sta SC_W+MKIND,x
         lda #FIXED_COND
         sta SC_W+MCOND,x
+        lda #SND_FIX
+        jsr Sfx
         sec
         lda Cash
         sbc #FIX_COST_T
@@ -501,7 +610,8 @@ DoAttendant
         inc Takings+1
 .noC2   lda #0
         sta SC_W+MBOX,x
-        rts
+        lda #SND_EMPTY
+        jmp Sfx
 .free   ldx ACol
         beq .move               ; in a passage
         cpx #7
@@ -602,7 +712,9 @@ DoPest
         lda SC_R+MKIND,x        ; kicked to bits
         ora #$80
         sta SC_W+MKIND,x
-        bne .unseen
+        lda #SND_BREAK
+        jsr Sfx
+        jmp .unseen
 .alive  lda PestTimer
         bne .rts
 .unseen jsr RepDown2
@@ -709,7 +821,8 @@ ProcKid
         sta SC_W+KSTATE,x
         lda #PLAY_TICKS
         sta SC_W+KTIMER,x
-        rts
+        lda #SND_COIN
+        jmp Sfx
 .play   lda SC_R+KTIMER,x
         sec
         sbc #1
@@ -735,6 +848,8 @@ ProcKid
         lda SC_R+MKIND,y
         ora #$80
         sta SC_W+MKIND,y
+        lda #SND_BREAK
+        jsr Sfx
 .holds  lda #0
         sta SC_W+MUSER,y
         ldx KidIx
@@ -944,7 +1059,9 @@ MonthEnd
         lda #0
         sta Cash
         sta Cash+1
-.paid   lda #0
+.paid   lda #SND_MONTH
+        jsr Sfx
+        lda #0
         sta Takings
         sta Takings+1
         lda #<CREDIT_T
@@ -1075,7 +1192,98 @@ NewPest
         sta PestTimer
         lda #$80
         sta SC_W+MUSER,x
+        lda #SND_PEST
+        jsr Sfx
 .rts    rts
+
+; ---- the money as the strip shows it: Cash to DispA, DispB, DispC
+        SUBROUTINE
+CashDisp
+        ldy #0
+        lda Cash
+        sta T0
+        lda Cash+1
+        sta T1
+        bpl .abs
+        ldy #11                 ; below zero: the minus sign
+        sec
+        lda #0
+        sbc T0
+        sta T0
+        lda #0
+        sbc T1
+        sta T1
+.abs    sty DispA
+        lda T0                  ; the strip has four digits
+        cmp #<10000
+        lda T1
+        sbc #>10000
+        bcc .fits
+        lda #<9999
+        sta T0
+        lda #>9999
+        sta T1
+.fits   ldx #0
+.thou   sec
+        lda T0
+        sbc #<1000
+        tay
+        lda T1
+        sbc #>1000
+        bcc .thouDone
+        sta T1
+        sty T0
+        inx
+        bne .thou
+.thouDone
+        stx M1                  ; thousands
+        ldx #0
+.hund   sec
+        lda T0
+        sbc #100
+        tay
+        lda T1
+        sbc #0
+        bcc .hundDone
+        sta T1
+        sty T0
+        inx
+        bne .hund
+.hundDone
+        stx M2                  ; hundreds
+        ldx #0
+        lda T0
+.tens   cmp #10
+        bcc .tensDone
+        sbc #10
+        inx
+        bne .tens
+.tensDone
+        sta DispC               ; units
+        stx T0                  ; tens
+        lda M1
+        bne .lead
+        lda #10                 ; no thousands: a space
+.lead   clc
+        adc DispA
+        sta DispA
+        lda M2
+        asl
+        asl
+        asl
+        asl
+        ora T0                  ; hundreds and tens as two digits
+        ldy M1
+        bne .pair
+        ldy M2
+        bne .pair
+        lda T0                  ; no hundreds either: one digit, or none
+        ora #$A0
+        cmp #$A0
+        bne .pair
+        lda #$AA
+.pair   sta DispB
+        rts
 
 ; ---- who stands where, for the picture
         SUBROUTINE
@@ -1144,6 +1352,7 @@ InitGame
         sta PullPtr+1
         jsr DayStart
         jsr NewPest
+        jsr CashDisp
         jmp RetI
 
         SUBROUTINE
@@ -1165,10 +1374,11 @@ VLogic
         jsr TickEnd
         jmp VEnd
 .v3     lda DayDue
-        beq VEnd
+        beq .money
         lda #0
         sta DayDue
         jsr NewPest
+.money  jsr CashDisp
 VEnd    jmp RetV
 
         SUBROUTINE
@@ -1242,9 +1452,58 @@ Seed    .word 1                 ; tools/compare.py writes other seeds here
 
         BANK_END 1
 
-; ============================== banks 2 to 7, empty for now
-BANKN   SET 2
-        REPEAT 6
+; ============================== bank 2: words and numbers
+        BANK_START 2
+
+        INCLUDE "text48.inc"
+
+        SUBROUTINE
+Strip
+        ; The status strip, "JAN81 $ 3500": six cells of two characters.
+        ldx Month
+        ldy MonOf,x
+        lda StMonALo,y
+        sta T48Ptr
+        lda StMonAHi,y
+        sta T48Ptr+1
+        lda StMonBLo,y
+        sta T48Ptr+2
+        lda StMonBHi,y
+        sta T48Ptr+3
+        ldy YearOf,x
+        lda StYearLo,y
+        sta T48Ptr+4
+        lda StYearHi,y
+        sta T48Ptr+5
+        ldy DispA
+        lda StSignLo,y
+        sta T48Ptr+6
+        lda StSignHi,y
+        sta T48Ptr+7
+        ldy DispB
+        lda StPairLo,y
+        sta T48Ptr+8
+        lda StPairHi,y
+        sta T48Ptr+9
+        ldy DispC
+        lda StLastLo,y
+        sta T48Ptr+10
+        lda StLastHi,y
+        sta T48Ptr+11
+        lda #COL_STRIP_BK
+        sta WSYNC
+        sta COLUBK              ; three cycles: Text48 must be reached at cycle 11
+        lda #COL_STRIP
+        jsr Text48
+        jmp RetS
+
+        INCLUDE "gen/tables2.inc"
+
+        BANK_END 2
+
+; ============================== banks 3 to 7, empty for now
+BANKN   SET 3
+        REPEAT 5
         BANK_START BANKN
         BANK_END BANKN
 BANKN   SET BANKN+1

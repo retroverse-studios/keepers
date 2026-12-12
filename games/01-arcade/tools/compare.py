@@ -70,7 +70,8 @@ def main():
     out_path = os.path.join(BUILD, f"trace-{args.seed}.bin")
     t0 = time.time()
     res = subprocess.run(["node", os.path.join(HERE, "trace.mjs"), rom_path, sched_path, out_path,
-                          f"{sym['TickNo']:x}", str(len(expected))], capture_output=True, text=True)
+                          f"{sym['TickNo']:x}", str(len(expected) + (1 if g.over else 0))],
+                         capture_output=True, text=True)  # one more tick if the game ends: the last one
     if res.returncode:
         sys.exit("the emulator failed:\n" + res.stdout + res.stderr)
     info = json.loads(res.stdout.strip().splitlines()[-1])

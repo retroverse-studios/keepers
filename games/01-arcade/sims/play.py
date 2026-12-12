@@ -1,4 +1,4 @@
-"""Play The Arcade in a terminal. Run: python3 play.py [seed]
+"""Play The Arcade in a terminal. Run: python3 play.py [seed] [level: 0 easy, 1 normal, 2 hard]
 
 Arrows walk. Space empties a coin box or fixes a broken machine.
 S opens the shop for the place you stand under. P pauses. Q quits.
@@ -43,7 +43,7 @@ def shop(scr, g):
     slot = g.row * COLS + g.col if 0 <= g.col < COLS else None
     while True:
         scr.erase()
-        scr.addstr(0, 0, f"THE SHOP   cash ${g.cash}   debt ${g.debt} of ${CREDIT}")
+        scr.addstr(0, 0, f"THE SHOP   cash ${g.cash}   debt ${g.debt} of ${g.L['credit']}")
         m = g.slots[slot] if slot is not None else None
         if slot is None:
             scr.addstr(2, 0, "Stand under a place on the floor to buy or sell.")
@@ -72,10 +72,10 @@ def shop(scr, g):
     scr.nodelay(True)
 
 
-def main(scr, seed):
+def main(scr, seed, level):
     curses.curs_set(0)
     scr.nodelay(True)
-    g = Arcade(seed)
+    g = Arcade(seed, level=level)
     paused, note = False, "Walk under an empty place and press S to buy your first machine."
     while not g.over:
         t0 = time.time()
@@ -101,6 +101,7 @@ def main(scr, seed):
 
 
 if __name__ == "__main__":
-    g = curses.wrapper(main, int(sys.argv[1]) if len(sys.argv) > 1 else int(time.time()) & 0xFFFF)
+    level = int(sys.argv[2]) if len(sys.argv) > 2 else 1        # 0 easy, 1 normal, 2 hard
+    g = curses.wrapper(main, int(sys.argv[1]) if len(sys.argv) > 1 else int(time.time()) & 0xFFFF, level)
     end = {"closed": "The arcade closed", "survived": "Still open at the end of 1983", None: "Stopped"}[g.over]
     print(f"{end}, {MONTH_NAMES[g.month % 12]} {1981 + g.month // 12}. Worth ${g.worth()}.")

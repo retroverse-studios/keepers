@@ -79,6 +79,33 @@ X......X
 X......X
 """
 
+FULL = """
+........
+........
+........
+...XX...
+..XXXX..
+.XX..XX.
+.XX.....
+.XX.....
+..XXX...
+...XXX..
+.....XX.
+.....XX.
+.XX..XX.
+..XXXX..
+...XX...
+........
+..XXXX..
+.XXXXXX.
+XXXXXXXX
+XXXXXXXX
+.XXXXXX.
+..XXXX..
+........
+........
+"""
+
 EMPTY = "\n".join(["........"] * 23 + ["..X..X.."])
 
 ATTENDANT = """
@@ -103,6 +130,76 @@ X.XXXX.X 3C
 .XX..XX. 04
 ........ 00
 """
+
+WORKING = """
+X......X 3C
+X.XXXX.X 3C
+XXXXXXXX F4
+.XXXXXX. 3C
+.XXXXXX. 3C
+..XXXX.. 3C
+.XXXXXX. 0E
+.XXXXXX. 0E
+.XXXXXX. 0E
+.XXXXXX. 0E
+..XXXX.. 0E
+..XXXX.. 0E
+..XXXX.. 86
+..XXXX.. 86
+..X..X.. 86
+..X..X.. 86
+..X..X.. 86
+..X..X.. 86
+.XX..XX. 04
+........ 00
+"""
+
+FONT = {
+    "0": "XXX X.X X.X X.X XXX", "1": ".X. XX. .X. .X. XXX", "2": "XXX ..X XXX X.. XXX",
+    "3": "XXX ..X .XX ..X XXX", "4": "X.X X.X XXX ..X ..X", "5": "XXX X.. XXX ..X XXX",
+    "6": "XXX X.. XXX X.X XXX", "7": "XXX ..X ..X .X. .X.", "8": "XXX X.X XXX X.X XXX",
+    "9": "XXX X.X XXX ..X XXX", " ": "... ... ... ... ...", "$": ".XX XX. .X. .XX XX.",
+    "-": "... ... XXX ... ...", "A": ".X. X.X XXX X.X X.X", "B": "XX. X.X XX. X.X XX.",
+    "C": ".XX X.. X.. X.. .XX", "D": "XX. X.X X.X X.X XX.", "E": "XXX X.. XX. X.. XXX",
+    "F": "XXX X.. XX. X.. X..", "G": ".XX X.. X.X X.X .XX", "J": "..X ..X ..X X.X .X.",
+    "L": "X.. X.. X.. X.. XXX", "M": "X.X XXX XXX X.X X.X", "N": "XX. X.X X.X X.X X.X",
+    "O": ".X. X.X X.X X.X .X.", "P": "XX. X.X XX. X.. X..", "R": "XX. X.X XX. X.X X.X",
+    "S": ".XX X.. .X. ..X XX.", "T": "XXX .X. .X. .X. .X.", "U": "X.X X.X X.X X.X XXX",
+    "V": "X.X X.X X.X X.X .X.", "Y": "X.X X.X .X. .X. .X.",
+}
+
+
+def cell(pair):
+    """Two characters as one 8-dot cell: five bytes, bottom row first."""
+    a, b = (FONT[c].split() for c in pair)
+    rows = [int((a[r] + "." + b[r] + ".").replace(".", "0").replace("X", "1"), 2) for r in range(5)]
+    return tuple(reversed(rows))
+
+
+class Cells:
+    """The strip's pictures, each stored once, and tables that point at them."""
+
+    def __init__(self):
+        self.order, self.groups = [], []
+
+    def group(self, label, pairs):
+        for p in pairs:
+            if cell(p) not in self.order:
+                self.order.append(cell(p))
+        self.groups.append((label, [self.order.index(cell(p)) for p in pairs]))
+
+    def emit(self, f):
+        f.write("\n        ALIGN 256\n; The status strip's cells. None crosses a page: the strip's loop\n; counts on five cycles for each read.\nStripGfx\n")
+        for i, c in enumerate(self.order):
+            if i and i % 51 == 0:
+                f.write("        .byte 0\n")
+            f.write(f"Cell{i}  .byte " + ", ".join(f"${v:02X}" for v in c) + "\n")
+        for label, idx in self.groups:
+            for half, op in (("Lo", "<"), ("Hi", ">")):
+                f.write(f"{label}{half}\n")
+                for i in range(0, len(idx), 8):
+                    f.write("        .byte " + ", ".join(f"{op}Cell{j}" for j in idx[i:i + 8]) + "\n")
+
 
 KID = """
 ..XXX... 14
@@ -200,20 +297,28 @@ def main():
         for k, kind in enumerate(KINDS):
             emit(f, f"Machine{k}", machine(kind[0]), ROW_H)
         emit(f, f"Machine{len(KINDS)}", rows(EMPTY), ROW_H)
-        f.write("; by kind; a broken machine read on a blink frame lands at $80 + kind\n")
+        emit(f, "MachineFull", rows(FULL), ROW_H)
+        f.write("; By kind. Add $20 and a machine with a full coin box shows the coin sign;\n")
+        f.write("; add $80 and a broken machine shows nothing. The kernel adds them on\n")
+        f.write("; alternate spells, so one flashes and the other blinks.\n")
+        n = len(KINDS)
+        lo = [f"<Machine{n}"] * 0xA9
+        for k in range(n + 1):
+            lo[k] = f"<Machine{k}"
+        for k in range(n):
+            lo[0x20 + k] = "<MachineFull"
         f.write("MachineLo\n")
-        for k in range(len(KINDS) + 1):
-            f.write(f"        .byte <Machine{k}\n")
-        f.write(f"        ds $80 - {len(KINDS) + 1}, <Machine{len(KINDS)}\n")
-        f.write(f"        ds {len(KINDS) + 1}, <Machine{len(KINDS)}\n")
+        for i in range(0, len(lo), 8):
+            f.write("        .byte " + ", ".join(lo[i:i + 8]) + "\n")
         f.write("\n        ALIGN 256\nAisleGfx\n")
         emit(f, "GfxNone", ["........"] * AISLE_H, AISLE_H)
         emit(f, "GfxAttendant", rows(ATTENDANT), AISLE_H)
         emit(f, "GfxKid", rows(KID), AISLE_H)
+        emit(f, "GfxWorking", rows(WORKING), AISLE_H)
         emit(f, "ColAttendant", cols(ATTENDANT), AISLE_H, True)
         emit(f, "ColKid", cols(KID), AISLE_H, True)
-        f.write("AisleGfxLo\n        .byte <GfxNone, <GfxAttendant, <GfxKid\n")
-        f.write("AisleColLo\n        .byte <ColKid, <ColAttendant, <ColKid\n")
+        f.write("AisleGfxLo\n        .byte <GfxNone, <GfxAttendant, <GfxKid, <GfxWorking\n")
+        f.write("AisleColLo\n        .byte <ColKid, <ColAttendant, <ColKid, <ColAttendant\n")
         f.write("\n        ALIGN 256\n; by the six-bit mask of places taken in an aisle\n")
         f.write("SplitA  ; the part of the mask the first player draws\n")
         for m in range(64):
@@ -226,6 +331,7 @@ def main():
             first = next((c for c in range(6) if m >> c & 1), 0)
             f.write(f"        .byte {MX + PITCH * first}\n")
         table(f, "ColX", [MX - PITCH + PITCH * c for c in range(8)], "the attendant's x by column")
+
 
     with open(os.path.join(out, "tables1.inc"), "w") as f:
         f.write("; Made by tools/make_tables.py. Do not edit. The rules' tables, bank 1.\n")
@@ -256,6 +362,28 @@ def main():
         table(f, "RowBase", [0, 6, 12])
         table(f, "StartKinds", [len(KINDS) if not f_ else f_[0] | (16 if f_[1] == 2 else 0) for f_ in TEST_FLOOR],
               "the test floor, sims/scenario.py")
+    with open(os.path.join(out, "tables2.inc"), "w") as f:
+        f.write("; Made by tools/make_tables.py. Do not edit. Words and numbers, bank 2.\n")
+        # ---- the status strip: "JAN81 $ 3500", twelve characters in six cells
+        months = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()
+        cells = Cells()
+        cells.group("StMonA", [m[:2] for m in months])
+        cells.group("StMonB", [m[2] + "8" for m in months])
+        cells.group("StYear", ["1 ", "2 ", "3 "])
+        # by 11 * (cash below zero) + thousands digit, where 10 means no digit
+        cells.group("StSign", [sign + d for sign in "$-" for d in "0123456789 "])
+        # by a BCD byte; $A0 + d is a lone digit, $AA nothing
+        pair = ["  "] * 0xAB
+        for v in range(100):
+            pair[v // 10 * 16 + v % 10] = f"{v:02d}"
+        for d in range(10):
+            pair[0xA0 + d] = f" {d}"
+        cells.group("StPair", pair)
+        cells.group("StLast", [f"{d}0" for d in range(10)])
+        cells.emit(f)
+        table(f, "MonOf", [m % 12 for m in range(A.MONTHS)])
+        table(f, "YearOf", [m // 12 for m in range(A.MONTHS)])
+
     flick = [m for m in range(64) if bin(m).count("1") <= 3 and one_player(m) is None]
     print(f"tables written. {len(flick)} of 42 ways to seat up to three children need two players.")
 
