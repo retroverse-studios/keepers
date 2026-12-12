@@ -126,6 +126,7 @@ footer p { max-width: 48rem; }
 .intro .shot { border: 1px solid var(--line); background: #000; width: 100%; display: block; }
 .intro figcaption { color: var(--dim); font-size: .85rem; margin-top: .4rem; }
 .intro figure { margin: 0; }
+#reel .shot { transition: opacity .4s; }
 .games p b { color: var(--ink); font-weight: 600; }
 
 /* ---- the manual ---- */

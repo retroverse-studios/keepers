@@ -34,14 +34,13 @@
   <div>
     <p>An arcade, a railway, a park, a town, a colony, an airfield. You are a small figure who walks to whatever needs doing. The months go by, the rent comes due, and the job is to still be open at the end.</p>
     <div class="buttons">
-      <a class="btn primary" href="arcade/">Play The Arcade <small>game 1, early build</small></a>
-      <a class="btn" href="branch-line/">Play Branch Line <small>game 2, early build</small></a>
+      <a class="btn primary" id="lucky" href="#games">Play a game <small>picked at random</small></a>
       <a class="btn" href="#games">See all six</a>
     </div>
   </div>
-  <figure>
-    <a href="arcade/"><img class="shot" src="arcade/pictures/floor.png" width="640" height="424" alt="The arcade floor on the 2600: three machines in a row, a child at one of them, and the attendant in the aisle below"></a>
-    <figcaption>The painting is the arcade as you might picture it. This is the arcade as the cartridge draws it.</figcaption>
+  <figure id="reel">
+    <a href="arcade/"><img class="shot" src="arcade/pictures/floor.png" width="640" height="424" alt="The Arcade on the 2600: three machines in a row, a child at one of them, and the attendant in the aisle below"></a>
+    <figcaption>The Arcade, as the cartridge draws it.</figcaption>
   </figure>
 </section>
 
@@ -136,5 +135,46 @@
   <p><a href="https://retroverse.studio">RetroVerse Studios</a> · <a href="https://2600.retroverse.studio/">More 2600 games</a> · <a href="https://worlds.retroverse.studio/">Cartridge Worlds</a></p>
 </div></footer>
 
+<script>
+// The games that can be played. Add one here when its page goes up:
+// the picture beside the opening text and the "Play a game" button both use this list.
+(function () {
+  var games = [
+    { href: 'arcade/', name: 'The Arcade', src: 'arcade/pictures/floor.png',
+      alt: 'The Arcade on the 2600: three machines in a row, a child at one of them, and the attendant in the aisle below' },
+    { href: 'branch-line/', name: 'Branch Line', src: 'branch-line/pictures/floor.png',
+      alt: 'Branch Line on the 2600: four tracks one above the other, an engine on each, and the stationmaster on a platform' }
+  ];
+  var lucky = document.getElementById('lucky');
+  lucky.addEventListener('click', function (e) {
+    e.preventDefault();
+    location.href = games[Math.floor(Math.random() * games.length)].href;
+  });
+
+  var reel = document.getElementById('reel');
+  var link = reel.querySelector('a'), img = reel.querySelector('img'), cap = reel.querySelector('figcaption');
+  var at = Math.floor(Math.random() * games.length);
+  function show(i, fade) {
+    var g = games[i];
+    function swap() {
+      link.href = g.href; img.src = g.src; img.alt = g.alt;
+      cap.textContent = g.name + ', as the cartridge draws it.';
+      img.style.opacity = 1;
+    }
+    if (fade) { img.style.opacity = 0; setTimeout(swap, 400); } else swap();
+  }
+  games.forEach(function (g) { new Image().src = g.src; });     // so a change does not flash
+  show(at, false);
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // one picture, no changing
+  var paused = false;
+  reel.addEventListener('mouseenter', function () { paused = true; });
+  reel.addEventListener('mouseleave', function () { paused = false; });
+  setInterval(function () {
+    if (paused || document.hidden) return;
+    at = (at + 1) % games.length;
+    show(at, true);
+  }, 5000);
+})();
+</script>
 </body>
 </html>
