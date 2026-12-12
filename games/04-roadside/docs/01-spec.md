@@ -6,9 +6,11 @@ The rules of the fourth Keepers game, as they stand in `sims/road_model.py`. Tha
 make test       ten checks on the rules
 make play       play it in a terminal
 make balance    how sixteen kinds of code player get on
+make run        the cartridge, in Stella
+make compare    the cartridge beside the Python rules, tick by tick
 ```
 
-**Status, 2026-12-13:** rules in Python and nothing else. There is no cartridge yet. The rules were written and tuned with code players only, and nobody has played them. Every number here is a starting point.
+**Status, 2026-12-13:** a whole game on a cartridge, `src/road.asm`, in an early build, held to this file's rules. The rules were written and tuned with code players only. Every number here is a starting point.
 
 ## The idea
 
@@ -67,7 +69,7 @@ What it wants is drawn by the season, in sixteenths:
 | Button, with a car at this lot's door | Serves it (6 ticks). It pays, and the lot's stock falls by one |
 | Button, with no car there | Restocks the lot (12 ticks), paying for each car served since the last time |
 
-A lot with no stock serves nobody. On the cartridge, pushing the stick toward the buildings will open that lot's page; that is not part of these rules, because time stops on a page.
+A lot with no stock serves nobody. On the cartridge, a fresh push of the stick toward the buildings opens that lot's page; that is not part of these rules, because time stops on a page.
 
 **Hands.** A hired hand serves the car at his own lot 10 ticks after it pulls in. He does not restock: that is still your walk. His wages are paid every season, cars or no cars.
 
@@ -154,4 +156,5 @@ What this shows, and what it does not:
 ## What is not here yet
 
 - Night and day, houses and residents, the rival town, the flood and the famous visitor from the brief. The first cartridge has enough to do.
-- Any picture. The plan is three bands (far lots, the road, near lots) with the arcade's way of drawing six different things in a row, the keeper walking the roadside, and cars as sprites that pull in and wait.
+- The keeper walking across the road: on the cartridge he is on one side and then the other.
+- Finished pictures. The buildings are first drafts.

@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadside manual · Keepers</title>
+<meta name="description" content="The instruction booklet for Roadside, an Atari 2600 game in Keepers.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%230c0a10%27/%3E%3Crect x=%274%27 y=%272%27 width=%278%27 height=%2712%27 fill=%27%23e8904c%27/%3E%3Crect x=%275%27 y=%274%27 width=%276%27 height=%274%27 fill=%27%230c0a10%27/%3E%3Crect x=%277%27 y=%2710%27 width=%272%27 height=%272%27 fill=%27%23fcd84c%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="../">Keepers</a>
+  <nav>
+    <a href="./#play">Play</a>
+    <a href="manual.html" aria-current="page">Manual</a>
+    <a href="./#download">Download</a>
+    <a href="../#games">The series</a>
+  </nav>
+</div></header>
+<main class="manual">
+<h1>ROADSIDE</h1>
+<h3>Keepers, game 4 · Game Program Instructions · RetroVerse Studios · For the Atari 2600</h3>
+<p><img alt="The town: buildings on both sides of the highway, cars pulled in on the roadside and the keeper beside one" src="pictures/street.png"></p>
+<p><em>Serve the car at the door before it drives on.</em></p>
+<hr>
+<h2>THE STORY</h2>
+<p>It is the spring of 1950. You own a gas station on a two-lane highway, and you owe the bank $3,000. There are eleven empty lots along the road, six across from you and five beside you.</p>
+<p>People are driving further every year. A car that turns off the road wants something: fuel, a meal, a bed, a repair, something to take home, something to do. If your town has it, the car pulls in and waits. It does not wait long.</p>
+<p>For seven years the road gets busier. In 1955 the state announces a bypass. In 1957 it opens, and most of the traffic goes with it.</p>
+<p>Your job is to still be open on the last day of 1959.</p>
+<h2>GETTING STARTED</h2>
+<ol>
+<li>Put the cartridge in and switch on. On a flash cartridge or in an emulator, the file is <code>road.bin</code>. It is a 32K cartridge with a Superchip (type F4SC) for NTSC consoles.</li>
+<li>Plug a joystick into the left port.</li>
+<li>On the title screen, push the stick <strong>up or down</strong> to choose a line and <strong>left or right</strong> to change it:</li>
+<li><strong>LEVEL</strong>: easy, normal or hard. SELECT also changes it.</li>
+<li><strong>SOUND</strong>: on or off.</li>
+<li>Press the <strong>fire button</strong> to start.</li>
+</ol>
+<p><img alt="The title screen" src="pictures/title.png"></p>
+<h2>THE TOWN</h2>
+<p>The highway runs across the middle of the screen. There are six lots on the far side of it, at the top, and six on the near side, at the bottom. Between the lots and the road, on each side, is the roadside: where you walk, and where cars pull in.</p>
+<p>Along the top are the season, the year and the cash in the till.</p>
+<table>
+<thead>
+<tr>
+<th>Stick</th>
+<th>What you do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Left or right</td>
+<td>Walk along the roadside</td>
+</tr>
+<tr>
+<td>Up, on the near side</td>
+<td>Cross the road to the far side</td>
+</tr>
+<tr>
+<td>Down, on the far side</td>
+<td>Cross back</td>
+</tr>
+<tr>
+<td>Fire, with a car beside you</td>
+<td>Serve it. It pays, and drives on</td>
+</tr>
+<tr>
+<td>Fire, with no car there</td>
+<td>Restock the building you stand at</td>
+</tr>
+<tr>
+<td>Toward the buildings, pushed afresh</td>
+<td>Open the page of the lot you stand at. That is down on the near side and up on the far side. A stick held from crossing the road does not open it: let go and push again</td>
+</tr>
+</tbody>
+</table>
+<p>You do one job at a time and cannot stop one once it has begun.</p>
+<p><strong>That is the heart of the game.</strong> A car waits four seconds. You are one person, on one side of the road at a time, and crossing takes half a second. Every building you add is another door to get to.</p>
+<h2>READING THE TOWN</h2>
+<ul>
+<li><strong>A car on the roadside</strong> is waiting at the building behind it. When it has about a second and a half left it starts to blink.</li>
+<li><strong>The green bar</strong> beside a building is its stock: four dots when it is full, fewer as it sells. Every car served takes one from the stock.</li>
+<li><strong>A building that blinks</strong> has sold out. No car will stop there until you restock it.</li>
+<li><strong>A white dot</strong> beside a building means a hired hand works there.</li>
+<li><strong>The cars on the road</strong> are passing through. They are there for show.</li>
+</ul>
+<p>A short low note sounds when a car pulls in, and a falling one when a car gives up and leaves.</p>
+<h2>THE BUILDINGS</h2>
+<table>
+<thead>
+<tr>
+<th>Building</th>
+<th>On sale from</th>
+<th>Costs</th>
+<th>A car pays</th>
+<th>Holds</th>
+<th>Restocking, for each car served</th>
+<th>A hand, a season</th>
+<th>Upkeep, a season</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gas station</td>
+<td>1950</td>
+<td>$1,500</td>
+<td>$40</td>
+<td>12</td>
+<td>$10</td>
+<td>$150</td>
+<td>$100</td>
+</tr>
+<tr>
+<td>Diner</td>
+<td>1950</td>
+<td>$2,500</td>
+<td>$70</td>
+<td>10</td>
+<td>$30</td>
+<td>$200</td>
+<td>$100</td>
+</tr>
+<tr>
+<td>Motel</td>
+<td>1950</td>
+<td>$4,000</td>
+<td>$120</td>
+<td>8</td>
+<td>$50</td>
+<td>$250</td>
+<td>$150</td>
+</tr>
+<tr>
+<td>Garage</td>
+<td>1951</td>
+<td>$3,500</td>
+<td>$180</td>
+<td>6</td>
+<td>$80</td>
+<td>$300</td>
+<td>$150</td>
+</tr>
+<tr>
+<td>Curios</td>
+<td>1951</td>
+<td>$2,000</td>
+<td>$50</td>
+<td>12</td>
+<td>$20</td>
+<td>$150</td>
+<td>$100</td>
+</tr>
+<tr>
+<td>Drive-in</td>
+<td>1953</td>
+<td>$7,000</td>
+<td>$100</td>
+<td>16</td>
+<td>$50</td>
+<td>$350</td>
+<td>$300</td>
+</tr>
+</tbody>
+</table>
+<p>Most cars want fuel, then a meal, then a bed. Families travel in summer, and more of them want a bed and a film. In winter nobody stops for curios or the drive-in, and more cars need a garage.</p>
+<p>A car that wants something your town does not have drives on, and thinks no worse of you. A car that finds the one building it wanted sold out drives on and tells people.</p>
+<p><strong>The second stop.</strong> About half the cars you serve want one thing more. They look next door, on either side, and straight across the road. If what they want is there, they pull in there and wait again. So a diner beside a motel earns more than the same two at opposite ends of town, and a street of gas stations earns little.</p>
+<h2>A LOT'S PAGE</h2>
+<p>Push the stick toward the buildings, afresh, and the page of the lot you stand at opens. Time stops while a page is open. Up and down choose a line and fire does it.</p>
+<p><strong>At an empty lot</strong> the page shows a building you could put there: what it costs, what a car pays and what a hand's wages are. Left and right, or NEXT KIND, turn to the next building on sale.</p>
+<p><img alt="An empty lot's page" src="pictures/build.png"></p>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BUILD THIS</td>
+<td>Builds it, if the till has the money. It opens fully stocked</td>
+</tr>
+<tr>
+<td>NEXT KIND</td>
+<td>The next building on sale</td>
+</tr>
+<tr>
+<td>SEE BOOKS</td>
+<td>The books</td>
+</tr>
+<tr>
+<td>BACK TO WORK</td>
+<td>Closes the page</td>
+</tr>
+</tbody>
+</table>
+<p><strong>At a building</strong> the page shows its stock, what a car pays there and a hand's wages.</p>
+<p><img alt="A building's page" src="pictures/lot.png"></p>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HIRE A HAND</td>
+<td>A hand serves every car at this building, about two-thirds of a second after it pulls in. He is paid every season, busy or not. He does not restock: that is still your walk. The line becomes LET HAND GO</td>
+</tr>
+<tr>
+<td>SELL</td>
+<td>Pulls the building down for half what it cost. Not while a car is at its door, and not your last building</td>
+</tr>
+<tr>
+<td>SEE BOOKS</td>
+<td>The books</td>
+</tr>
+<tr>
+<td>BACK TO WORK</td>
+<td>Closes the page</td>
+</tr>
+</tbody>
+</table>
+<h2>THE BOOKS</h2>
+<p><img alt="The books" src="pictures/books.png"></p>
+<p>The books show the cash, the debt, what this season will cost, what has been taken so far this season, the town's name and what the town is worth.</p>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BORROW $500</td>
+<td>Up to the credit limit</td>
+</tr>
+<tr>
+<td>REPAY $500</td>
+<td></td>
+</tr>
+<tr>
+<td>SIGN</td>
+<td>A billboard out on the highway: $1,000, and $200 a season. Each brings about a sixteenth more cars. Three at most</td>
+</tr>
+<tr>
+<td>EXIT</td>
+<td>The town's sign on the bypass, $4,000. On sale from 1955. It does nothing until the bypass opens in 1957, and then it keeps about half the traffic that would be lost</td>
+</tr>
+<tr>
+<td>GO BACK</td>
+<td>Back to the lot's page</td>
+</tr>
+<tr>
+<td>SELL TOWN</td>
+<td>Sells up and ends the game. Choose it twice: the first time the line turns orange</td>
+</tr>
+</tbody>
+</table>
+<h2>THE TOWN'S NAME</h2>
+<p>The town has a name, from 0 to 99, shown in the books. It starts at 50. It is the chance that a passing car turns off at all, so it matters as much as the traffic.</p>
+<ul>
+<li>A week in which you served at least one car and lost none raises it a little.</li>
+<li>A car that waits and is not served takes it down.</li>
+<li>A car that finds what it wanted sold out takes it down, by less.</li>
+</ul>
+<h2>THE ROAD</h2>
+<p>Summer is the busy season: half as busy again as spring and autumn, and three times as busy as winter. Now and then there is a holiday week with twice the traffic.</p>
+<p>The road gets busier each year to 1956, when it carries twice what it did in 1950. When the bypass opens in 1957 it drops to a quarter of that, and stays there. With the exit sign it drops to a half.</p>
+<h2>MONEY</h2>
+<p>At the end of each season the costs come out of the till:</p>
+<ul>
+<li>the rates on the town, which rise for the first five years;</li>
+<li>the wages of each hand;</li>
+<li>the upkeep of each building and billboard;</li>
+<li>interest of about 3% on the debt.</li>
+</ul>
+<p>What the till cannot pay goes on the debt. <strong>If the debt is then over the credit limit, the bank closes the town.</strong></p>
+<p>Restocking is paid for as you do it. Buildings and signs must be paid for from the till, so to buy on credit you borrow first.</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Cash at the start</th>
+<th>Credit limit</th>
+<th>The road after the bypass</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Easy</td>
+<td>$2,500</td>
+<td>$12,000</td>
+<td>A third; with the sign, over a half</td>
+</tr>
+<tr>
+<td>Normal</td>
+<td>$1,500</td>
+<td>$12,000</td>
+<td>A quarter; with the sign, a half</td>
+</tr>
+<tr>
+<td>Hard</td>
+<td>$1,500</td>
+<td>$10,000</td>
+<td>A fifth, on a road a tenth quieter all through; with the sign, under a half</td>
+</tr>
+</tbody>
+</table>
+<h2>THE END</h2>
+<p>The game ends when the bank closes the town, when you sell it, or when 1959 is out. The town is worth its cash, less its debt, plus half the cost of every building, billboard and exit sign.</p>
+<p><img alt="The end screen" src="pictures/end.png"></p>
+<table>
+<thead>
+<tr>
+<th>Still open, and worth</th>
+<th>Rank</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>less than nothing</td>
+<td>IN THE RED</td>
+</tr>
+<tr>
+<td>$0 or more</td>
+<td>GETTING BY</td>
+</tr>
+<tr>
+<td>$15,000 or more</td>
+<td>PROPER TOWN</td>
+</tr>
+<tr>
+<td>$40,000 or more</td>
+<td>COUNTY SEAT</td>
+</tr>
+<tr>
+<td>$75,000 or more</td>
+<td>BOOM TOWN</td>
+</tr>
+</tbody>
+</table>
+<p>A town the bank closed gets one rank: BANK TOOK IT.</p>
+<table>
+<thead>
+<tr>
+<th>Badge</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DEBT FREE</td>
+<td>Nothing owed at the end</td>
+</tr>
+<tr>
+<td>NEVER SHORT</td>
+<td>The till paid every season's costs in full</td>
+</tr>
+<tr>
+<td>FULL STREET</td>
+<td>A building on all twelve lots</td>
+</tr>
+<tr>
+<td>EVERY KIND</td>
+<td>At least one of each of the six buildings</td>
+</tr>
+</tbody>
+</table>
+<p>A town you sold is ranked the same way, by what it was worth on the day, but it cannot be BOOM TOWN: that is kept for a town kept the ten years. Selling in 1956, before the bypass, is a fair way to play. So is staying.</p>
+<p>Press fire on the end screen to go back to the title.</p>
+<h2>CONSOLE SWITCHES</h2>
+<ul>
+<li><strong>RESET</strong> goes back to the title screen.</li>
+<li><strong>SELECT</strong>, on the title screen, changes the level.</li>
+<li>The difficulty and TV-type switches are not used.</li>
+</ul>
+<h2>TIPS</h2>
+<ol>
+<li>One gas station gets by and no more. Borrow early and build a diner next door.</li>
+<li>Build unlike things side by side and face to face. The second stop is money for no extra traffic.</li>
+<li>Restock when you are passing and no car is waiting. A sold-out building costs the town's name.</li>
+<li>Three buildings are about as many as one pair of legs can serve. After that, hire.</li>
+<li>A hand pays for himself only where cars stop often. Put the first ones on the gas station and the diner.</li>
+<li>Stay on the side of the road where the cars without a hand are. Crossing is the slowest thing you do.</li>
+<li>Build in spring, with summer's traffic ahead.</li>
+<li>From 1955, think before you build. Whatever you owe in 1957 you will be paying back from a quarter of the trade.</li>
+<li>Buy the exit sign. It is the dearest thing in the books and the best.</li>
+<li>After the bypass, a hand at a quiet building costs more than he takes. Let him go and serve it yourself.</li>
+</ol>
+<h2>THE HIGHWAY AND THE BYPASS</h2>
+<p>The town is invented. The road it stands on is not.</p>
+<p>After the war Americans bought cars in great numbers and took to the road in them. The old two-lane highways ran through the middle of every town on the way, and the towns grew a new kind of main street to meet them: gas stations, diners, motor courts, souvenir stands shaped like whatever would make a driver slow down, and from the late 1940s the drive-in cinema.</p>
+<p>In 1956 the United States began building its Interstate Highways: wide, fast roads with no cross traffic, which went round towns and not through them. A town that was bypassed could lose most of its passing trade in a season. Some had an exit and a sign and kept a part of it. Many did not, and the buildings stood empty by the old road for years.</p>
+<p>The game's bypass opens in 1957. The lesson is the one in Junction and Paddock: the towns that came through owed least when the traffic stopped.</p>
+<h2>A TOWN ON THE 2600</h2>
+<p>The Atari 2600 was built in 1977 to play bat-and-ball and tank games. It has 128 bytes of memory, no picture memory at all, and two sprites. A management game wants many things on screen, pages of numbers and a lot of sums.</p>
+<p><strong>Twelve buildings and two sprites.</strong> The console draws the picture a line at a time as the TV's beam crosses the screen. A row of six buildings is made from the two sprites, each set to be drawn three times across the line, and each given a new shape in the moment after the beam has drawn one copy and before it reaches the next. The same is done again lower down the screen for the other side of the road.</p>
+<p><strong>The roadside.</strong> The keeper is one sprite. The waiting cars share the other: the console can draw a sprite two or three times at set distances, which covers most ways cars can be parked. When it cannot, the cars take turns, a frame each.</p>
+<p><strong>Stock and hands.</strong> The marks beside the buildings are drawn with the background, which is 40 blocks wide. A lot is four blocks, so a stock gauge has four steps. The console repeats the left half of the background on the right, so the program changes it half-way across each line.</p>
+<p><strong>Words and numbers.</strong> The console has no letters. The pages use a well-known method that draws the two sprites three times each, close together, and changes their shapes as the beam passes, to make a line of twelve characters.</p>
+<p><strong>Memory.</strong> The cartridge holds a Superchip, a part Atari used in some of its own later cartridges, which adds 128 bytes. The twelve lots live there.</p>
+<p><strong>Sums.</strong> The rules are done a slice at a time in the gaps before and after each picture: the keeper, then one side of the road, then the other, then the road and the calendar. The picture never has to wait for them.</p>
+<p>None of these methods is new. They were worked out and written up over many years by the people who program the 2600, then and now, and this cartridge leans on what they published.</p>
+<h2>ABOUT THIS CARTRIDGE</h2>
+<p>Roadside is the fourth of the Keepers games, six management games for the Atari 2600. In each you keep something going. The series is at <a href="https://keepers.retroverse.studio/">keepers.retroverse.studio</a>.</p>
+<p>The series idea and the game ideas are Michael Borck's. The rules, the code, the pictures, the sound, the test tools and this manual were developed with the help of generative AI models, working under his direction. The full account is in <a href="https://github.com/retroverse-studios/keepers/blob/main/AI-USE.md">AI-USE.md</a>.</p>
+<p>This is an early build. The numbers were tuned with code players, and will change with play.</p>
+<p>The people who know the 2600 are the ones who have programmed it for decades and written down how. Michael is a long-time watcher of that scene who makes things with AI. More of his 2600 work is at <a href="https://2600.retroverse.studio/">2600.retroverse.studio</a> and <a href="https://worlds.retroverse.studio/">worlds.retroverse.studio</a>, and the method is described in the book <a href="https://michael-borck.github.io/design-the-game-direct-ai/"><em>Design the Game, Direct the AI</em></a>.</p>
+<p>Code under the MIT licence. Text © Michael Borck, CC BY-NC 4.0. Atari and Atari 2600 are trademarks of Atari Interactive, Inc. This is an independent project, not made or endorsed by Atari.</p>
+</main>
+<footer><div class="wrap">
+  <p>The series idea and the game ideas are Michael Borck's. The specs, the code, the sound, the test tools and these pages were developed with the help of generative AI models, working under his direction. He reviewed, edited and approved the work. <a href="https://github.com/retroverse-studios/keepers/blob/main/AI-USE.md">How AI is used</a>.</p>
+  <p>Code under the MIT licence. Text © Michael Borck, CC BY-NC 4.0. The browser player is <a href="https://github.com/6502ts/6502.ts">6502.ts</a> by Christian Speckner, MIT licence. Atari and Atari 2600 are trademarks of Atari Interactive, Inc. This is an independent project, not made or endorsed by Atari.</p>
+  <p><a href="https://retroverse.studio">RetroVerse Studios</a> · <a href="https://2600.retroverse.studio/">More 2600 games</a> · <a href="https://worlds.retroverse.studio/">Cartridge Worlds</a></p>
+</div></footer>
+</body>
+</html>

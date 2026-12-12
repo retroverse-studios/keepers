@@ -278,6 +278,31 @@ class Town:
                                        ("FULL STREET", all(k != NO_KIND for k in self.kind)),
                                        ("EVERY KIND", all(k in self.kind for k in range(KINDS)))) if won]
 
+    # ---- the cartridge's memory, as it should stand after this tick
+    def dump(self):
+        d = {"Rand": self.rand & 0xFF, "Rand+1": self.rand >> 8,
+             "Tick": self.tick, "Week": self.week, "Season": self.season,
+             "Cash": (self.cash // 10) & 0xFF, "Cash+1": (self.cash // 10) >> 8,
+             "Debt": (self.debt // 10) & 0xFF, "Debt+1": (self.debt // 10) >> 8,
+             "Takings": (self.takings // 10) & 0xFF, "Takings+1": (self.takings // 10) >> 8,
+             "Short": int(self.short), "Name": self.name, "Signs": self.signs, "Exit": int(self.exit),
+             "Holiday": int(self.holiday), "Road": self.traffic(),
+             "Over": {None: 0, "closed": 1, "survived": 2, "sold": 3}[self.over],
+             "Side": self.side, "KX": self.x, "Busy": self.busy,
+             "Job": {None: 0, "serve": 1, "restock": 2}[self.job[0] if self.job else None],
+             "WkServed": int(self.week_served > 0), "WkLost": int(self.week_lost > 0)}
+        if self.job:
+            d["JobLot"] = self.job[1]
+        for i in range(LOTS):
+            d[f"LKIND+{i}"] = self.kind[i]
+            d[f"LWAIT+{i}"] = self.wait[i]
+            d[f"LHAND+{i}"] = int(self.hand[i])
+            if self.kind[i] != NO_KIND:
+                d[f"LSTOCK+{i}"] = self.stock[i]
+            if self.wait[i]:
+                d[f"LSEC+{i}"] = int(self.second[i])
+        return d
+
     # ---- one tick
     def step(self, stick=NONE, fire=False):
         if self.over:

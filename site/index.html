@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Keepers</title>
-<meta name="description" content="Six management games for the Atari 2600. In each you keep something going: an arcade, a railway, a park, a town, a colony, an airfield. The first three, Arcade, Junction and Paddock, play in the browser.">
+<meta name="description" content="Six management games for the Atari 2600. In each you keep something going: an arcade, a railway, a park, a town, a colony, an airfield. The first four, Arcade, Junction, Paddock and Roadside, play in the browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%230c0a10%27/%3E%3Crect x=%274%27 y=%272%27 width=%278%27 height=%2712%27 fill=%27%23e8904c%27/%3E%3Crect x=%275%27 y=%274%27 width=%276%27 height=%274%27 fill=%27%230c0a10%27/%3E%3Crect x=%277%27 y=%2710%27 width=%272%27 height=%272%27 fill=%27%23fcd84c%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -46,7 +46,7 @@
 
 <section id="games">
   <h2>Six games</h2>
-  <p>Each game stands on its own. They share a way of playing and no story. Arcade, Junction and Paddock can be played now. Paddock is finished; the other two are early builds. The names of the other three may change.</p>
+  <p>Each game stands on its own. They share a way of playing and no story. Arcade, Junction, Paddock and Roadside can be played now. Paddock is finished; the other three are early builds. The names of the last two may change.</p>
   <ol class="games">
     <li class="live">
       <a class="card-pic" href="arcade/"><img src="arcade/pictures/floor.png" width="640" height="424" alt="The arcade floor"></a>
@@ -84,12 +84,17 @@
         <a class="btn" href="paddock/#download">Download</a>
       </div>
     </li>
-    <li class="later">
-      <div class="soon" aria-hidden="true">Coming soon</div>
-      <span class="no">04 · Coming soon</span>
-      <h3>Roadside</h3>
-      <span class="what">A town along one highway</span>
-      <p>A gas station, a diner, a motel, a drive-in. Passing cars stop if the town gives them a reason.</p>
+    <li class="live">
+      <a class="card-pic" href="roadside/"><img src="roadside/pictures/street.png" width="640" height="424" alt="The town, with buildings on both sides of the highway and cars pulled in"></a>
+      <span class="no">04 · Early build</span>
+      <h3><a href="roadside/">Roadside</a></h3>
+      <span class="what">A highway town · 1950 to 1959</span>
+      <p><b>Serve the car at the door before it drives on.</b> Build along both sides of the road, put a diner beside a motel, hire hands, and still be open when the bypass takes the traffic.</p>
+      <div class="buttons">
+        <a class="btn primary" href="roadside/#play">Play in the browser</a>
+        <a class="btn" href="roadside/manual.html">Manual</a>
+        <a class="btn" href="roadside/#download">Download</a>
+      </div>
     </li>
     <li class="later">
       <div class="soon" aria-hidden="true">Coming soon</div>
@@ -150,7 +155,9 @@
     { href: 'junction/', name: 'Junction', src: 'junction/pictures/floor.png',
       alt: 'Junction on the 2600: four tracks one above the other, an engine on each, and the stationmaster on a platform' },
     { href: 'paddock/', name: 'Paddock', src: 'paddock/pictures/park.png',
-      alt: 'Paddock on the 2600: five pens one above the other, a dinosaur in each, the keeper in one and a queue of visitors at the gate' }
+      alt: 'Paddock on the 2600: five pens one above the other, a dinosaur in each, the keeper in one and a queue of visitors at the gate' },
+    { href: 'roadside/', name: 'Roadside', src: 'roadside/pictures/street.png',
+      alt: 'Roadside on the 2600: buildings on both sides of a highway, cars pulled in on the roadside and the keeper beside one' }
   ];
   var lucky = document.getElementById('lucky');
   lucky.addEventListener('click', function (e) {
