@@ -186,16 +186,22 @@ def playfield(f):
     register has a value for the left half of a line and one for the right.
     The gate post is at dots 12 to 15; the fence at dots 120 to 123."""
     t = {k: [0] * BAND_H for k in ("Pf0L", "Pf1L", "Pf2", "Pf0R", "Pf1R")}
-    for row in range(2, 26):
-        t["Pf1R"][row] = 0x04                            # the fence
-        if row % 6 == 1:
-            t["Pf1R"][row] = 0x0C                        # and its rails
-    for row in range(GROUND - 2, GROUND + 8):
-        pass                                             # the gate post is missile 0: see GATE_X
+    # The gate post is missile 0: see GATE_X. The fence has four rails when
+    # it is sound and loses them from the top as it wears: RailPage holds
+    # the right half's PF1 for each number of rails.
     assert all(v[0] == 0 and v[-1] == 0 for v in t.values()), "a band's first and last lines are bare"
     f.write("\n        ALIGN 256\n")
     for k, v in t.items():
-        table(f, k, v)
+        if k != "Pf1R":
+            table(f, k, v)
+    f.write("\n        ALIGN 256\nRailPage\n")
+    rail_rows = [7, 13, 19, 25]                          # bottom rail first
+    for n in range(5):
+        v = [0] * BAND_H
+        for row in range(2, 26):
+            v[row] = 0x0C if row in rail_rows[:n] else 0x04
+        table(f, f"Rail{n}", v)
+    table(f, "RailLo", [f"<Rail{n}" for n in range(5)])
 
 
 def main():
@@ -208,7 +214,7 @@ def main():
 
     with open(os.path.join(out, "tables0.inc"), "w") as f:
         f.write("; Made by tools/make_tables.py. Do not edit. The park's pictures, bank 0.\n")
-        f.write(f"BAND_H = {BAND_H}\nX0 = {X0}\nPATH_X = {PATH_X}\nGATE_X = 12\n")
+        f.write(f"BAND_H = {BAND_H}\nX0 = {X0}\nPATH_X = {PATH_X}\nGATE_X = 8\n")
         f.write("\n        ALIGN 256\nGfxPage\n")
         f.write("BlankGfx\n        ds %d, 0\n" % BAND_H)
         for name, (_, art) in ANIMALS.items():

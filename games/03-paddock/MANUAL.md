@@ -53,8 +53,8 @@ You do one job at a time and cannot stop one once it has begun.
 
 The two ends of a pen tell you two different things.
 
-- **The gate post, on the left, is about the animal.** It is the animal's own colour. When the animal is hungry, the animal and its post both turn grey: feed it at the gate. Dark grey is starving.
-- **The fence, on the right, is about the fence.** It is the colour of straw when it is sound and orange when it is wearing thin. When it flashes red and white it may give way this week: walk to it and mend it.
+- **The gate post, on the left, is about the animal.** It is a gauge of how full the animal is: a fat post for a full animal, thinner as it gets hungrier, and a thin line when it is starving. It is the animal's own colour, and when the animal is hungry both turn grey: feed it at the gate.
+- **The fence, on the right, is about the fence.** A sound fence has four rails, and it loses them one by one as it wears. It is the colour of straw when it is sound and orange when it is wearing thin. A bare post that flashes red and white may give way this week: walk to it and mend it.
 - **An animal that blinks** is sick. Call the vet from its pen's page.
 
 **The top line helps.** It shows the season, the year and the cash, and, turn about, what the pen you are standing in needs: FEED AT GATE, MEND FENCE, SICK GET VET, IT IS LOOSE or ALL IS WELL. When you press fire it says what happened: FED, MENDED, DARTED, or why nothing did: NOT HUNGRY, FENCE IS OK, GO TO AN END.

@@ -40,6 +40,8 @@ K1G             = 40            ; its picture,
 K1C             = 45            ; its colours,
 K1N             = 50            ; its width;
 KPF             = 55            ; and the colour of the gate and the fence
+KRAIL           = 60            ; the fence's rails: a table in RailPage
+K0N             = 65            ; NUSIZ0: the gate post is wide for a fed animal, thin for a hungry one
 
 COL_STRIP       = $0E
 COL_STRIP_BK    = $90
@@ -233,6 +235,10 @@ RetEnd          = $FFA6         ; which leaves for the title
         sta C1                  ; its colours, line by line
         lda SC_R+K1N+{1}
         sta NUSIZ1
+        lda SC_R+K0N+{1}
+        sta NUSIZ0
+        lda SC_R+KRAIL+{1}
+        sta T48Ptr              ; the fence's rails (the words' pointers are free here)
         lda SC_R+K0C+{1}
         sta COLUP0
         lda SC_R+KPF+{1}
@@ -259,7 +265,7 @@ RetEnd          = $FFA6         ; which leaves for the title
         sta PF2
         lda Pf0R,y
         sta PF0                 ; after dot 15, before dot 144
-        lda Pf1R,y
+        lda (T48Ptr),y
         sta PF1                 ; after dot 47, before dot 112
         dey
         bmi .out
@@ -355,8 +361,8 @@ VBack
         sta CTRLPF              ; a mirrored playfield
         jmp CallS               ; the status strip, in bank 2
 SBack
-        lda #$25
-        sta NUSIZ0              ; the animals are drawn twice as wide; the gate post is four dots
+        lda #>RailPage
+        sta T48Ptr+1
         lda #0
         sta REFP0
         sta REFP1
@@ -440,11 +446,17 @@ Bottom
         OVERSCAN_START
         jmp CallO
 OBack
-        inc Sub                 ; here, not after the wait: the wait ends late in the frame's last line
+        lda Sub                 ; the season's account has just been done: there is no time
+        cmp #2                  ; left to plan the picture, and last frame's plan will do
+        bne .plan
+        lda Tick
+        ora Week
+        beq .noPlan
+.plan   jsr Plan
+.noPlan inc Sub                 ; here, not after the wait: the wait ends late in the frame's last line
         lda Sub
         and #3
         sta Sub
-        jsr Plan
         lda Over                ; the game is over: after a moment, the end screen
         beq .going
         inc OverT
@@ -493,6 +505,8 @@ Plan
         bcc .post
         lda Faint,x
 .post   sta SC_W+K0C,x
+        lda #$25                ; the gate post: four dots, unless an animal says otherwise
+        sta SC_W+K0N,x
         lda #<BlankGfx
         ldy PKind,x
         cpy #NO_KIND
@@ -500,6 +514,20 @@ Plan
         ldy PState,x
         bne .set0               ; it is out
         ldy PKind,x
+        lda PHunger,x           ; the gate post is a gauge: eight dots wide for a full
+        cmp #FEED_AT            ; animal, then four, two and one as it gets hungrier
+        lda #$35
+        bcc .wide
+        lda PHunger,x
+        cmp #HUNGRY
+        lda #$25
+        bcc .wide
+        lda PHunger,x
+        cmp #STARVING
+        lda #$15
+        bcc .wide
+        lda #$05
+.wide   sta SC_W+K0N,x
         lda PHunger,x           ; a hungry animal loses its colour: grey, then dark
         cmp #HUNGRY
         lda AnimCol,y
@@ -578,7 +606,25 @@ Plan
         sta SC_W+K1X,x
         lda #0
         sta SC_W+K1N,x
-.fence  cpx Built               ; ---- the gate and the fence
+.fence  ldy #4                  ; ---- the fence: four rails when sound, fewer as it wears
+        cpx Built
+        bcs .rails
+        lda PFence,x
+        cmp #WEAK+64
+        bcs .rails
+        dey
+        cmp #WEAK+40
+        bcs .rails
+        dey
+        cmp #WEAK+16
+        bcs .rails
+        dey
+        cmp #WEAK
+        bcs .rails
+        dey
+.rails  lda RailLo,y
+        sta SC_W+KRAIL,x
+        cpx Built               ; its colour
         bcc .built
         lda Faint,x
         bne .setPf
