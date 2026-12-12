@@ -13,6 +13,8 @@ The series rules are in [`../../docs/decisions.md`](../../docs/decisions.md).
 | The setting is a video arcade, 1981 to 1983 | Michael's choice, 2026-12-12. It is the 2600's own era, and the trade's fall in 1983 gives the game an ending to survive |
 | 32K cartridge with a Superchip, no ARM chip | The series rule |
 | Built first | Michael's choice |
+| The player is the attendant, a person who walks the floor to empty coin boxes, fix machines and see off troublemakers | Michael's choice, 2026-12-12. It gives the joystick work to do, and a busy floor becomes a pressure the player feels |
+| Released as a free ROM, with no cartridge made. It must run in Stella and on a Harmony cart | Michael's choice, 2026-12-12 |
 
 Everything below is a proposal for Michael to change.
 
@@ -64,14 +66,12 @@ The Superchip gives 128 bytes and the console 128. Eighteen machines at four byt
 
 ## Open questions
 
-1. **Who the player is.** A pointer that moves over the floor, or a person, the attendant, who walks to a machine to empty its coin box, fix it, or see off a troublemaker. The attendant gives the joystick more to do and makes a busy floor a pressure the player feels. The pointer is simpler and purer.
-2. Whether time runs on while the player shops in the catalogue.
-3. Whether there is a difficulty switch, and what it changes.
-4. Whether a game can be saved, or is always one sitting.
+1. Whether time runs on while the player shops in the catalogue.
+2. Whether there is a difficulty switch, and what it changes.
+3. Whether a game can be saved, or is always one sitting.
 
 ## Next
 
-1. Michael answers question 1.
-2. `docs/01-spec.md`: the rules with numbers.
-3. A Python version to tune those numbers.
-4. A test cartridge that draws the floor.
+1. `docs/01-spec.md`: the rules with numbers.
+2. A Python version to tune those numbers.
+3. A test cartridge that draws the floor.

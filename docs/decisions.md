@@ -11,6 +11,8 @@ Each row says what was chosen and what the choice is for. Michael made or agreed
 | Horizontal bands, one colour each, drawn at high detail | The 2600 changes colour and shapes cheaply from one band of the screen to the next, and poorly within a line. Michael prefers fine one-colour pictures with dot shading to coarse colour |
 | A Python version before the cartridge | The rules of a management game need tuning (prices, wages, how fast things wear out). That is quick in Python and slow in assembly. The cartridge is then tested against the Python version frame for frame, as Still Life is |
 | Shared code is pulled out when the second game needs it, not designed ahead | Nobody knows yet which parts the games truly share. Writing the arcade first shows it |
+| Free ROMs, no cartridges made. Each must run in Stella and on a Harmony cart | Michael's choice. It means the cartridge type is chosen for what suits the game, since nobody has to build the hardware |
+| The Supercharger was weighed and turned down | Its 6K of memory has to hold the program as well as the game's data, where the Superchip cartridge has 32K for the program alone. If a later game needs more working memory, the next step is 3E, which Still Life already uses |
 | Proposed, not agreed: NTSC first | Stella and most players default to it. PAL can follow |
 
 ## What the games are likely to share
