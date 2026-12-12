@@ -132,7 +132,7 @@ The code players never tire and always walk the shortest way. A person will do w
 
 ## Not decided
 
-1. The picture. The brief's layout is unproven, and three children at any three of six places in an aisle may need flicker. A test cartridge comes before any more rules.
+1. The picture is proven for machines, attendant and standing children: see the brief. Not yet drawn: the two text strips, the door, a machine's screen changing while it is played.
 2. Whether children are shown walking, or appear at the machine.
 3. Sound.
 4. A difficulty switch.

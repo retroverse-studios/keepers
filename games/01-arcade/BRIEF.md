@@ -2,7 +2,7 @@
 
 A management game for the Atari 2600. You own a video arcade from January 1981 to December 1983. You buy machines, set the price of a play, keep the machines working, and pay the rent. The boom of 1981 and 1982 makes it easy. 1983 does not. "The Arcade" is a working title.
 
-**Status, 2026-12-12:** the rules are written (`docs/01-spec.md`) and play in a terminal (`make play`). The numbers have been tried only by code players; nobody has played it by hand. No cartridge code yet. Where this brief and the spec differ, the spec is newer.
+**Status, 2026-12-12:** the rules are written (`docs/01-spec.md`) and play in a terminal (`make play`). A test cartridge draws the floor (`make run`). The numbers have been tried only by code players; nobody has played either by hand. The cartridge has no rules in it yet. Where this brief and the spec differ, the spec is newer.
 
 The series rules are in [`../../docs/decisions.md`](../../docs/decisions.md).
 
@@ -43,22 +43,19 @@ A game lasts 36 months. A month takes about a minute of play, so a whole game is
 
 ## The picture
 
-```
- score strip:  MAR 1982        $ 1,240
- ------------------------------------
- row 1:   six machines, one colour
- aisle:   children walking and playing
- row 2:   six machines
- aisle:   children
- row 3:   six machines
- aisle:   children, and the door
- ------------------------------------
- message strip:  NEW MACHINE OUT
-```
+![The floor, from the test cartridge](docs/floor-test.png)
 
-A row of machines is drawn with the 48-dot method that most 2600 games use for a six-digit score: six shapes side by side, 8 dots wide each, sharp, in one colour. That method uses both of the console's sprites, so nothing else can move on those lines. The children therefore live in the aisles between the rows, where the sprites are free. A child standing under a machine is playing it, and the machine's screen flickers while it is played.
+This is the test cartridge, `src/floor.asm`, 2026-12-12. Each row is six different machines, 8 dots wide and 24 lines tall, one colour to a row. The attendant and the children stand in the aisle under the row and have a colour to each line.
 
-This layout is not proven. The first job of the spec is to count the cycles and draw it in Stella.
+How it is drawn:
+
+- **Machines.** The 2600 has two sprites. Each is told to appear three times across the line, and is handed a new picture between appearances. That gives six different machines, 16 dots apart, with no flicker. The timing is exact: the code for one line takes the same 76 cycles the television takes to draw it.
+- **Aisles.** The attendant is one sprite. The other draws the children, using the console's own way of repeating a sprite two or three times. In the two aisles the attendant is not in, both sprites draw children.
+- **Flicker.** Repeats come only 16, 32 or 64 dots apart. Of the 42 ways to stand up to three children at six machines, one sprite can draw 24. The other 18 flicker, and only in the aisle the attendant is in. Elsewhere nothing flickers.
+
+It keeps 262 lines a frame. It has been run in one emulator without a window, and not yet in Stella or on a console.
+
+The drawings of the machines are placeholders.
 
 ## Memory
 
@@ -72,5 +69,6 @@ The Superchip gives 128 bytes and the console 128. Eighteen machines at four byt
 
 ## Next
 
-1. Michael plays the terminal version and says what feels wrong.
-2. A test cartridge that draws the floor, to prove the picture.
+1. Michael plays the terminal version and looks at the test cartridge in Stella.
+2. Better drawings of the machines.
+3. The rules in the cartridge, held to the Python version.

@@ -21,8 +21,9 @@ The word "kernel" on the 2600 means only the code that draws the picture, line b
 
 | Part | Shared? |
 | --- | --- |
-| The frame: 262 lines, sync, reading the stick and switches | Yes |
+| The frame: 262 lines, sync, reading the stick and switches | Yes. `shared/frame.inc` and `shared/pos.inc`, copied from Deep Six |
 | Words and numbers in a 48-dot strip | Yes. Deep Six has one (`deep-six/shared/text48.inc`) to start from |
+| Six different sprites in a row (`FLOOR_ROW` in the arcade's `src/floor.asm`) | Likely: Roadside's lots and Island's squares are the same job |
 | Money: decimal sums, a monthly account, loans | Yes |
 | The calendar: days, months, seasons, timed events | Yes |
 | The scheduler, which cuts the sums into small jobs so no frame runs long | Yes |

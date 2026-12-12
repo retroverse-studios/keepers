@@ -16,3 +16,6 @@ __pycache__/
 
 # The ROM exception above must not let macOS metadata back in
 ._*
+
+# Tables made by each game's tools at build time
+gen/
