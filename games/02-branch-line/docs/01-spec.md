@@ -1,14 +1,16 @@
 # Branch Line: the rules
 
-The rules of the second Keepers game, as they stand in `sims/line_model.py`. That file is the authority: where this page and the file differ, the file is right. There is no cartridge yet.
+The rules of the second Keepers game, as they stand in `sims/line_model.py`. That file is the authority: where this page and the file differ, the file is right. The cartridge follows it.
 
 ```
 make test       nine checks on the rules
 make play       play it in a terminal
 make balance    how eight kinds of code player get on
+make            build the cartridge (make run opens it in Stella)
+make compare    play the cartridge beside the Python version
 ```
 
-**Status, 2026-12-12:** first draft, written and tuned with code players only. Every number here is a starting point.
+**Status, 2026-12-12:** first draft, on a cartridge, written and tuned with code players only. Every number here is a starting point.
 
 ## The idea
 
@@ -182,14 +184,17 @@ What this shows, and does not:
 - The balance is sensitive. In tuning, a tenth more on the running costs closed every player. Expect the numbers to move with play.
 - The code players do not show whether it is fun, or whether four trains are too many for one pair of legs.
 
-## For the cartridge, later
+## The cartridge
 
-Nothing is built. Notes for when it is:
+`src/line.asm`, 32K with a Superchip. `make compare` holds it to the Python version: a code player works the junction and the office in Python, the same stick pushes and button presses go to the cartridge in an emulator, and the cartridge's memory is compared with the Python version after every tick.
 
-- The four tracks are four bands of the screen, as the arcade's rows are. A band needs a train, the stationmaster when he is in it, and a mark for a washout.
-- The rules use whole numbers and one 16-bit random number generator, the same as the arcade's. A train's position is a byte and its speed is added to a second byte each tick; the train moves a dot when that byte overflows.
-- State: four trains of about eight bytes, 25 glut counters, ten stock counts, and the accounts. It fits a Superchip.
-- Prices need a multiply. A table of list prices by place, good, season and year (1,000 bytes) removes it, leaving one small multiply for the glut.
+- **The picture.** Each track is a band of 36 lines. A band draws the engine with one sprite and the stationmaster or the washout with the other. The background is written twice a line, so the junction and the far station can differ.
+- **The rules** run in eight slices over the four frames of a tick, one before the picture and one after it in each frame: the stationmaster, the four trains, the clock, the money for the top line, and the stick.
+- **Prices.** The list price for each level, place, good and season is in a table, and so is the price after each step of glut. Nothing is multiplied while a train unloads.
+- **Memory.** The trains' slower-changing state, the yard, the stations' stock and the 25 gluts are in the Superchip.
+- **Banks:** 0 the junction's picture, 1 the rules, 2 the top line, 3 the title and the end screen, 5 the office, 6 the prices. Banks 4 and 7 are empty.
+
+Rough edges: an engine is one small drawing and pulls no wagons you can see; there is no music; the rank and badges on the end screen are worked out by the cartridge alone and are outside the comparison.
 
 ## Not decided
 

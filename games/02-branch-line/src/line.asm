@@ -99,6 +99,9 @@ DispA           ds 1            ; the money as the strip shows it: sign and thou
 DispB           ds 1            ; hundreds and tens,
 DispC           ds 1            ; units (of ten dollars)
 OfficeOpen      ds 1            ; not 0: the game is stopped and the office is on screen
+Snd             ds 1            ; the sound playing
+SndT            ds 1            ; frames it has left; $FF = just asked for
+SfxNew          ds 1
 KeepFrom                        ; a new game clears everything before this
 Rand            ds 2
 Level           ds 1            ; 0 easy, 1 normal, 2 hard
@@ -115,6 +118,13 @@ OPrev           = P1C+3         ; buttons held last frame
 OKind           = G0            ; the engine the catalogue shows
 OVar            = G1            ; the track's screen: 0 no track yet, 1 no engine, 2 an engine
 OClose          = Nxt           ; not 0: back to work
+TSel            = Tick          ; the title screen borrows these
+TPrev           = Week
+TFrames         = TickNo
+ERank           = P1C           ; and the end screen these
+EFrames         = P1C+1
+EPrev           = P1C+2
+OverT           = StickNow      ; frames since the game ended
         IF RamEnd > $F0
             ECHO "too little room left for the stack"
             ERR
@@ -135,6 +145,11 @@ CallOffice      = $FF80         ; from bank 0: the office's screens, in bank 5
 RetOffice       = $FF86
 CallOp          = $FF8C         ; from bank 5: the office's sums, in bank 1
 RetOp           = $FF92
+CallT           = $FF98         ; the title screen, in bank 3
+RetT            = $FF9E
+CallSums        = $FFA4         ; from bank 0: the end's sums, in bank 1,
+CallEnd         = $FFAA         ; which go on to the end screen, in bank 3,
+RetEnd          = $FFB0         ; which leaves for the title
 
         MAC BANK_START
         ORG {1}*$1000
@@ -175,6 +190,16 @@ RetOp           = $FF92
         jmp OfficeOp
         lda $FFF9               ; RetOp
         jmp OpBack
+        lda $FFF7               ; CallT
+        jmp Title
+        lda $FFF4               ; RetT
+        jmp TBack
+        lda $FFF5               ; CallSums
+        jmp EndSums
+        lda $FFF7               ; CallEnd
+        jmp EndScreen
+        lda $FFF4               ; RetEnd
+        jmp ToTitle
         ORG {1}*$1000+$FFC
         RORG $FFFC
         .word Reset
@@ -188,7 +213,9 @@ RetOp           = $FF92
 ; The playfield is mirrored. A line stores PF0 and PF1 twice: once for its
 ; left half and once, after the beam has drawn that, for its right half.
         MAC BAND
-        sta WSYNC               ; ---- a black line: everything off
+        jmp .start
+        ALIGN 128               ; so that the loop below sits inside one page
+.start  sta WSYNC               ; ---- a black line: everything off
         lda #0
         sta COLUBK
         sta PF0
@@ -253,6 +280,31 @@ RetOp           = $FF92
         ENDIF
         ENDM
 
+; SETLINE lo-table, hi-table: point the six cells at line X of the words.
+        MAC SETLINE
+        lda {2},x
+        sta T48Ptr+1
+        sta T48Ptr+3
+        sta T48Ptr+5
+        sta T48Ptr+7
+        sta T48Ptr+9
+        sta T48Ptr+11
+        lda {1},x
+        sta T48Ptr
+        clc
+        adc #5
+        sta T48Ptr+2
+        adc #5
+        sta T48Ptr+4
+        adc #5
+        sta T48Ptr+6
+        adc #5
+        sta T48Ptr+8
+        adc #5
+        sta T48Ptr+10
+        rts
+        ENDM
+
 ; ============================== bank 0: the picture
         SEG rom
         BANK_START 0
@@ -264,7 +316,14 @@ Start
         COLD_START
         lda #1
         sta Level
-NewGame
+ToTitle
+        ldx #$FF
+        txs
+        lda #0
+        sta AUDV0
+        jmp CallT               ; the title screen, in bank 3
+TBack                           ; a new game: clear all but the choices made
+        FRAME_START             ; its first frame's blank lines are spent setting up
         ldx #KeepFrom-$80-1
         lda #0
 .clear  sta $80,x
@@ -276,13 +335,14 @@ NewGame
         jmp CallI               ; set the game up, in bank 1
 IBack
         jsr Plan
+        jmp VBack
 MainLoop
         FRAME_START
         inc Frame
-        lda SWCHB               ; RESET: a new game
+        lda SWCHB               ; RESET: back to the title
         lsr
         bcs .play
-        jmp NewGame
+        jmp ToTitle
 .play   jmp CallV               ; this frame's share of the rules, in bank 1
 VBack
         VBLANK_END
@@ -321,7 +381,14 @@ OBack
         and #3
         sta Sub
         jsr Plan
-        lda OfficeOpen          ; the office has its own frames, in bank 5
+        lda Over                ; the game is over: after a moment, the end screen
+        beq .going
+        inc OverT
+        lda OverT
+        cmp #150
+        bcc .going
+        jmp CallSums
+.going  lda OfficeOpen          ; the office has its own frames, in bank 5
         beq .floor
         jmp CallOffice
 OfficeBack                      ; from the office, part way through its last frame
@@ -399,9 +466,30 @@ Plan
         lda #COL_MASTER
 .setC1  sta P1C,x
 .next   dex
-        bmi .done
+        bmi .sound
         jmp .band
-.done   rts
+.sound  lda SndT                ; ---- the sound
+        beq .quiet
+        ldx Snd
+        cmp #$FF
+        bne .run
+        lda SndLen,x
+        sta SndT
+.run    dec SndT
+        lda SndC,x
+        sta AUDC0
+        lda SndT
+        lsr
+        and SndSlide,x
+        clc
+        adc SndF,x
+        sta AUDF0
+        lda SndT
+        cmp #8
+        bcc .quiet
+        lda #8
+.quiet  sta AUDV0
+        rts
 
 ; MapX: a place along track X as a dot on the screen. Uses Y.
 MapX
@@ -445,6 +533,23 @@ Rand8
 .noTap  lda Rand
         eor Rand+1
         rts
+
+; Sfx: ask for sound A. A louder event wins over one still playing. Keeps X, Y.
+        SUBROUTINE
+Sfx
+        sta SfxNew
+        lda SndOff
+        bne .no
+        lda SndT
+        beq .take
+        lda SfxNew
+        cmp Snd
+        bcc .no
+.take   lda SfxNew
+        sta Snd
+        lda #$FF
+        sta SndT
+.no     rts
 
 ; Pay: a running cost of A tens of dollars. What the till cannot
 ; pay goes on the debt. Keeps X.                              (_pay)
@@ -660,15 +765,19 @@ DoMaster
         SUBROUTINE
 Finish
         ldx JobT
+        cmp #1
+        beq .turn
+        pha
+        lda #SND_FIX
+        jsr Sfx
+        pla
         cmp #4
         bne .not4
         lda #0
         sta SC_W+WASH,x
         lda #WASH_COST
         jmp Pay
-.not4   cmp #1
-        beq .turn
-        pha                     ; a service or a repair: the condition comes back
+.not4   pha                     ; a service or a repair: the condition comes back
         ldy SC_R+TFIX,x
         lda FixedConds,y
         sta TCond,x
@@ -712,6 +821,8 @@ Finish
         jsr Pay
         lda #1
         sta TState,x
+        lda #SND_DEPART
+        jsr Sfx
         jmp StartLeg
 
 ; ---- a train: X = its track                                 (_train)
@@ -754,6 +865,8 @@ DoTrain
         sta TState,x
         lda #1
         sta Broke
+        lda #SND_BREAK
+        jsr Sfx
 .rts    rts
 .runs   lda TState,x
         cmp #1
@@ -774,6 +887,8 @@ DoTrain
         dec Cnt
         bne .wagon
         ldx T2
+        lda #SND_SALE
+        jsr Sfx
 .sold   lda #NO_LOAD
         sta SC_W+TGOOD,x
         lda #0
@@ -917,6 +1032,8 @@ DoWeek
         bcc .dry
 .wash   lda T0
         sta SC_W+WASH,x
+        lda #SND_WASH
+        jsr Sfx
 .dry    rts
 
 ; Costs: a season's costs in T0, T1.                         (costs)
@@ -971,6 +1088,8 @@ Costs
 ; ---- the season's account                                   (_season_end)
         SUBROUTINE
 SeasonEnd
+        lda #SND_SEASON
+        jsr Sfx
         jsr Costs
         jsr PayT
         bcc .paid
@@ -1076,13 +1195,18 @@ OLogic
         SUBROUTINE
 InitGame
         lda TestMode
-        beq .level
+        beq .level              ; the title screen left the level and the seed
         lda TestMode+1
         sta Level
-.level  lda Seed
+        lda Seed
         sta Rand
         lda Seed+1
         sta Rand+1
+.level  lda Rand
+        ora Rand+1
+        bne .seeded
+        inc Rand                ; the random numbers must not start at nought
+.seeded
         ldx #SC_USED-1
         lda #0
 .clear  sta SC_W,x
@@ -1119,6 +1243,29 @@ InitGame
         sta Debt
         lda #>START_DEBT
         sta Debt+1
+        IFCONST DEMO            ; for the site's picture of a busy line: make demo
+        lda #4
+        sta Opened
+        ldx #3
+.demo   lda DemoKind,x
+        sta SC_W+TKIND,x
+        lda DemoState,x
+        sta TState,x
+        lda DemoPos,x
+        sta TPos,x
+        lda #200
+        sta TCond,x
+        dex
+        bpl .demo
+        lda #60
+        sta SC_W+WASH+2
+        lda #1
+        sta Row
+        lda #40
+        sta MX
+        lda #2
+        sta Season
+        ENDIF
         lda Cash
         sta T0
         lda Cash+1
@@ -1126,6 +1273,11 @@ InitGame
         ldx #DispA
         jsr NumDisp
         jmp RetI
+        IFCONST DEMO
+DemoKind        .byte 0, 1, 1, 1
+DemoState       .byte 1, 3, 1, 1
+DemoPos         .byte 40, 70, 59, 96
+        ENDIF
 
         INCLUDE "numdisp.inc"
 NumDisp NUMDISP_BODY
@@ -1403,24 +1555,10 @@ OpDone  lda #30
         sta OAct
         jmp RetOp
 
-; Numbers: the numbers the screen shows.
+; Worth: what the line is worth, in T0, T1.                  (worth)
         SUBROUTINE
-Numbers
-        cmp #31
-        bne .first
-        lda Takings             ; ---- the books' second three
-        sta T0
-        lda Takings+1
-        sta T1
-        ldx #ShNum+9
-        jsr NumDisp
-        lda LastTake
-        sta T0
-        lda LastTake+1
-        sta T1
-        ldx #ShNum+12
-        jsr NumDisp
-        sec                     ; what the line is worth                        (worth)
+Worth
+        sec
         lda Cash
         sbc Debt
         sta T0
@@ -1448,6 +1586,63 @@ Numbers
         lda HalfOpenHi,y
         adc T1
         sta T1
+        rts
+
+; EndSums: the game is over. The seasons it lasted, what the line is worth
+; and its rank, then on to the end screen.                    (rank)
+        SUBROUTINE
+EndSums
+        ldx Season
+        inx
+        txa
+        ldx #ShNum
+        jsr Small
+        jsr Worth
+        lda Season
+        lsr
+        lsr
+        clc
+        adc #5                  ; closed: ranked by the year
+        ldy Over
+        cpy #1
+        beq .ranked
+        lda #0                  ; still running: by what it is worth
+        ldy T1
+        bmi .ranked
+        ldx #0
+.rank   lda T0
+        cmp RankLo,x
+        lda T1
+        sbc RankHi,x
+        bcc .got
+        inx
+        cpx #3
+        bne .rank
+.got    inx
+        txa
+.ranked sta ERank
+        ldx #ShNum+3
+        jsr NumDisp
+        jmp CallEnd
+
+; Numbers: the numbers the screen shows.
+        SUBROUTINE
+Numbers
+        cmp #31
+        bne .first
+        lda Takings             ; ---- the books' second three
+        sta T0
+        lda Takings+1
+        sta T1
+        ldx #ShNum+9
+        jsr NumDisp
+        lda LastTake
+        sta T0
+        lda LastTake+1
+        sta T1
+        ldx #ShNum+12
+        jsr NumDisp
+        jsr Worth
         ldx #ShNum+15
         jsr NumDisp
         jmp .done
@@ -1557,7 +1752,16 @@ Text48  TEXT48_BODY
 
         SUBROUTINE
 Strip
-        ; "SPR 90 $1000": six cells of two characters.
+        lda Over                ; the game is over: say so, turn about with the money
+        beq .status
+        lda Frame
+        and #$40
+        beq .status
+        ldx Over
+        dex
+        jsr SetLine
+        jmp .draw
+.status ; "SPR 90 $1000": six cells of two characters.
         lda Season
         and #3
         tay
@@ -1592,54 +1796,409 @@ Strip
         sta T48Ptr+10
         lda StLastHi,y
         sta T48Ptr+11
-        lda #COL_STRIP_BK
+.draw   lda #COL_STRIP_BK
         sta WSYNC
         sta COLUBK              ; three cycles: Text48 must be reached at cycle 11
         lda #COL_STRIP
         jsr Text48
         jmp RetS
+SetLine SETLINE LineLo, LineHi
 
         INCLUDE "gen/tables2.inc"
 
         BANK_END 2
 
-; ============================== banks 3 and 4, empty for now
-BANKN   SET 3
-        REPEAT 2
-        BANK_START BANKN
-        BANK_END BANKN
-BANKN   SET BANKN+1
-        REPEND
+; ============================== bank 3: the title screen and the end screen
+        BANK_START 3
 
-; ============================== bank 5: the office's screens
-        BANK_START 5
+TestFlag3       .byte 0         ; not 0: no title screen. tools/compare.py sets it in a copy
+TText48 TEXT48_BODY
+TSetLine SETLINE TLineLo, TLineHi
 
-SText48 TEXT48_BODY
+        SUBROUTINE
+TDrawX  jsr TSetLine
+TShow   sta WSYNC
+        nop
+        lda T2                  ; three cycles: the text must be reached at cycle 11
+        jsr TText48
+        rts
+; TBadge: line X of the words, or thirteen empty lines if A is 0.
+TBadge  bne TDrawX
+        ldx #13
+TGap    sta WSYNC
+        dex
+        bne TGap
+        rts
 
-; SETLINE lo-table, hi-table: point the six cells at line X of the words.
-        MAC SETLINE
-        lda {2},x
+        ALIGN 16                ; keeps its loop inside one page
+TPosObj sec
+        sta WSYNC
+.div    sbc #15
+        bcs .div
+        IF ((.div) / 256) != ((.div+4) / 256)
+            ECHO "TPosObj's loop crosses a page"
+            ERR
+        ENDIF
+        eor #7
+        asl
+        asl
+        asl
+        asl
+        sta.wx HMP0,x
+        sta RESP0,x
+        rts
+
+; ---- the title screen. Up and down choose a line, left and right change
+; it, SELECT changes the level, fire starts. It leaves by RetT with Level,
+; SndOff and the random seed set.
+        SUBROUTINE
+Title
+        lda TestFlag3
+        beq .show
+        jmp RetT
+.show   lda #0
+        sta TSel
+        lda #$FF                ; nothing counts as newly pressed on the way in
+        sta TPrev
+        jmp TitleLoop
+        ALIGN 8                 ; keeps the waits inside one page
+TitleLoop
+        FRAME_START
+        inc TFrames
+        bne .noHi
+        inc TFrames+1
+.noHi   lda SWCHA               ; right, left, down, up in bits 7 to 4
+        eor #$FF
+        and #$F0
+        sta T0
+        lda INPT4
+        bmi .noFire
+        inc T0                  ; bit 0 fire
+.noFire lda SWCHB
+        and #2
+        bne .noSel
+        lda T0
+        ora #2                  ; bit 1 SELECT
+        sta T0
+.noSel  lda T0
+        tax
+        eor TPrev
+        and T0                  ; newly pressed
+        stx TPrev
+        sta T1
+        lsr T1
+        bcc .stay
+        lda TFrames             ; fire: the time spent here seeds the random numbers
+        sta Rand
+        lda TFrames+1
+        sta Rand+1
+        lda #$80                ; leave when this frame is done
+        sta TSel
+        jmp .drawn
+.stay   lsr T1
+        bcs .harder
+        lda T1                  ; now up 4, down 8, left 16, right 32
+        and #$0C
+        beq .noUD
+        lda TSel
+        eor #1
+        sta TSel
+.noUD   lda T1
+        and #$30
+        beq .drawn
+        ldx TSel
+        beq .level
+        lda SndOff
+        eor #1
+        sta SndOff
+        jmp .drawn
+.level  and #$20
+        bne .harder
+        dec Level
+        bpl .drawn
+        lda #2
+        sta Level
+        bne .drawn
+.harder inc Level
+        lda Level
+        cmp #3
+        bcc .drawn
+        lda #0
+        sta Level
+.drawn  lda TFrames             ; the engine crosses the screen
+        lsr
+        and #$7F
+        clc
+        adc #12
+        ldx #0
+        jsr TPosObj
+        sta WSYNC
+        sta HMOVE
+        VBLANK_END
+        lda #227
+        sta TIM64T
+        lda #$84
+        sta COLUBK
+        lda #$00
+        sta COLUP0
+        lda #8
+        sta REFP0
+        lda #$F0
+        sta COLUPF
+        ldx #14
+        jsr TGap
+        ldy #7
+.eng    lda TEng,y
+        sta WSYNC
+        sta GRP0
+        dey
+        bpl .eng
+        sta WSYNC
+        lda #0
+        sta GRP0
+        sta REFP0
+        lda #$FF                ; the rail
+        sta PF0
+        sta PF1
+        sta PF2
+        sta WSYNC
+        sta WSYNC
+        lda #0
+        sta PF0
+        sta PF1
+        sta PF2
+        ldx #12
+        jsr TGap
+        lda #$2A
+        sta T2
+        ldx #LINE_KEEPERS
+        jsr TDrawX
+        lda #$0E
+        sta T2
+        ldx #LINE_BRANCH
+        jsr TDrawX
+        ldx #18
+        jsr TGap
+        lda #0
+        jsr .pick
+        lda Level
+        clc
+        adc #LINE_EASY
+        tax
+        jsr TDrawX
+        lda #1
+        jsr .pick
+        lda SndOff
+        clc
+        adc #LINE_SOUNDON
+        tax
+        jsr TDrawX
+        ldx #10
+        jsr TGap
+        lda #$0E
+        sta T2
+        ldx #LINE_FIRE
+        lda TFrames
+        and #$20
+        jsr TBadge
+        jmp TBottom
+.pick   ldx #$08                ; the line chosen is bright
+        cmp TSel
+        bne .dim
+        ldx #$1E
+.dim    stx T2
+        rts
+        ALIGN 32                ; keeps the waits inside one page
+TBottom
+.bottom bit TIMINT
+        bpl .bottom
+        sta WSYNC
+        OVERSCAN_START
+        OVERSCAN_END
+        lda TSel
+        bmi .go
+        jmp TitleLoop
+.go     jmp RetT
+
+; ---- the end screen: still open or closed, how long it lasted, what the
+; line is worth, a rank, and a badge for each thing done well. Fire goes
+; to the title.
+        SUBROUTINE
+EndScreen
+        lda #0
+        sta AUDV0
+        sta EFrames
+        sta OClose
+        lda #$FF
+        sta EPrev
+        jmp EWait
+        ALIGN 16                ; keeps the waits inside one page
+EWait
+        OVERSCAN_END            ; the floor's last frame runs out
+EndLoop
+        FRAME_START
+        inc EFrames
+        ldx #0
+        lda INPT4
+        bmi .noFire
+        inx
+.noFire txa
+        tay
+        eor EPrev
+        and #1
+        sty EPrev
+        beq .stay
+        tya
+        beq .stay
+        sta OClose              ; fire, newly pressed: leave when this frame is done
+.stay
+        VBLANK_END
+        lda #227
+        sta TIM64T
+        ldx #$C0                ; green for a line still running, red for one that closed
+        lda Over
+        cmp #1
+        bne .bk
+        ldx #$40
+.bk     stx COLUBK
+        ldx #8
+        jsr TGap
+        lda #$0E
+        sta T2
+        ldx #LINE_EOPEN
+        lda Over
+        cmp #1
+        bne .head
+        ldx #LINE_ESHUT
+.head   jsr TDrawX
+        ldx #6
+        jsr TGap
+        lda #$0A
+        sta T2
+        ldx #0
+        ldy #ShNum
+        jsr TLabelNum
+        ldx #1
+        ldy #ShNum+3
+        jsr TLabelNum
+        ldx #6
+        jsr TGap
+        lda #$1E
+        sta T2
+        lda ERank
+        cmp #5
+        bcs .gone
+        adc #LINE_RANK0
+        tax
+        jsr TDrawX
+        jmp .badges
+.gone   ldx #LINE_GONE          ; "GONE IN 18" and the year
+        jsr TSetLine
+        ldy ERank
+        lda TYearLo-5,y
+        sta T48Ptr+10
+        lda TYearHi-5,y
+        sta T48Ptr+11
+        jsr TShow
+.badges ldx #6
+        jsr TGap
+        lda #$0C
+        sta T2
+        ldx #LINE_DEBTFREE
+        ldy #1
+        lda Debt
+        ora Debt+1
+        beq .b1
+        dey
+.b1     tya
+        jsr TBadge
+        ldx #LINE_NEVERSHORT
+        ldy #1
+        lda Short
+        beq .b2
+        dey
+.b2     tya
+        jsr TBadge
+        ldx #LINE_FOURTRACKS
+        ldy #1
+        lda Opened
+        cmp #4
+        beq .b3
+        dey
+.b3     tya
+        jsr TBadge
+        ldx #LINE_NOBREAK
+        ldy #1
+        lda Broke
+        beq .b4
+        dey
+.b4     tya
+        jsr TBadge
+        ldx #6
+        jsr TGap
+        ldx #LINE_FIRE
+        lda EFrames
+        and #$20
+        jsr TBadge
+        jmp EBottom
+        ALIGN 32                ; keeps the waits inside one page
+EBottom
+.bottom bit TIMINT
+        bpl .bottom
+        sta WSYNC
+        OVERSCAN_START
+        OVERSCAN_END
+        lda OClose
+        bne .leave
+        jmp EndLoop
+.leave  jmp RetEnd
+
+; TLabelNum: label X and the number at Y, as one line.
+        SUBROUTINE
+TLabelNum
+        lda TLabHi,x
         sta T48Ptr+1
         sta T48Ptr+3
         sta T48Ptr+5
-        sta T48Ptr+7
-        sta T48Ptr+9
-        sta T48Ptr+11
-        lda {1},x
+        lda TLabLo,x
         sta T48Ptr
         clc
         adc #5
         sta T48Ptr+2
         adc #5
         sta T48Ptr+4
-        adc #5
+        ldx $00,y
+        lda EnSignLo,x
         sta T48Ptr+6
-        adc #5
+        lda EnSignHi,x
+        sta T48Ptr+7
+        ldx $01,y
+        lda EnPairLo,x
         sta T48Ptr+8
-        adc #5
+        lda EnPairHi,x
+        sta T48Ptr+9
+        ldx $02,y
+        lda EnLastLo,x
         sta T48Ptr+10
-        rts
-        ENDM
+        lda EnLastHi,x
+        sta T48Ptr+11
+        jmp TShow
+
+        INCLUDE "gen/tables3.inc"
+
+        BANK_END 3
+
+; ============================== bank 4, empty for now
+        BANK_START 4
+        BANK_END 4
+
+; ============================== bank 5: the office's screens
+        BANK_START 5
+
+        INCLUDE "gen/tables5.inc"   ; first, where its pages waste least
+
+SText48 TEXT48_BODY
+
 SSetLine SETLINE SLineLo, SLineHi
 
 ; DrawX: line X of the words, in colour T2. Show: the line the cells point at.
@@ -1687,6 +2246,27 @@ SetLab
         sta T48Ptr+4
         rts
 
+; EngLine: the name of engine A, and "ENGINE".
+        SUBROUTINE
+EngLine
+        clc
+        adc #LAB_TANK
+        tax
+        jsr SetLab
+        ldx #LAB_ENGINE
+        lda SLabHi,x
+        sta T48Ptr+7
+        sta T48Ptr+9
+        sta T48Ptr+11
+        lda SLabLo,x
+        sta T48Ptr+6
+        clc
+        adc #5
+        sta T48Ptr+8
+        adc #5
+        sta T48Ptr+10
+        jmp Show
+
 ; LoadLine: "LOADS" and the name of good X, or NONE for 5.
         SUBROUTINE
 LoadLine
@@ -1732,17 +2312,10 @@ YardLine
         sta T48Ptr+4
         lda YdLabHi+2,y
         sta T48Ptr+5
-        lda SC_R+YARD,x
-        cmp #10
-        bcc .one
-        sbc #10
-        ora #$10
-        bne .two
-.one    ora #$A0
-.two    tay
-        lda NmPairLo,y
+        ldy SC_R+YARD,x
+        lda YdCntLo,y
         sta T48Ptr+6
-        lda NmPairHi,y
+        lda YdCntHi,y
         sta T48Ptr+7
         ldy #4                  ; mail is neither kept nor sold
         cpx #0
@@ -1943,10 +2516,7 @@ Draw1
         ldx #3
         jsr Gap
         lda OKind
-        clc
-        adc #LINE_ENG0
-        tax
-        jsr DrawX
+        jsr EngLine
         NUM LAB_COST, 1
         NUM LAB_WAGONS, 2
         ldx #6
@@ -1960,10 +2530,7 @@ Draw1
 Draw2
         ldx Row
         lda SC_R+TKIND,x
-        clc
-        adc #LINE_ENG0
-        tax
-        jsr DrawX
+        jsr EngLine
         NUM LAB_COND, 0
         NUM LAB_FIXES, 1
         ldx Row
@@ -2022,15 +2589,13 @@ DrawYard
 
 ; ---- the books
 DrawBooks
-        ldx #LINE_BOOKST
-        jsr DrawX
-        ldx #3
+        ldx #8
         jsr Gap
         lda #$0A
         sta T2
         NUM LAB_CASH, 0
         NUM LAB_DEBT, 1
-        NUM LAB_COSTS, 2
+        NUM LAB_COST, 2
         NUM LAB_TAKEN, 3
         NUM LAB_LAST, 4
         NUM LAB_WORTH, 5
@@ -2057,8 +2622,6 @@ OBottom
         sta OfficeOpen
         jmp RetOffice
 
-        INCLUDE "gen/tables5.inc"
-
         BANK_END 5
 
 ; ============================== bank 6: prices
@@ -2067,7 +2630,8 @@ OBottom
 ; PriceOf: what the place and good in Pair pay for the next wagon, in tens
 ; of dollars, in A and in M2. The list price for the season, less a
 ; sixteenth for each wagon of glut; never less than ten dollars, unless the
-; place does not buy the good at all.                         (price)
+; place does not buy the good at all. Both steps are tables: a train's
+; whole load is sold in one spell of spare time.                         (price)
         SUBROUTINE
 PriceOf
         ldy Level
@@ -2084,30 +2648,14 @@ PriceOf
         sta M2
         beq .rts
         ldx Pair
-        lda #16
-        sec
-        sbc SC_R+GLUT,x
-        tay                     ; sixteenths left: 4 to 16
-        lda #0
-        sta M1
-        clc
-.times  adc M2
-        bcc .nc
-        inc M1
-        clc
-.nc     dey
-        bne .times
-        lsr M1
-        ror
-        lsr M1
-        ror
-        lsr M1
-        ror
-        lsr M1
-        ror
-        bne .some
-        lda #1
-.some   sta M2
+        ldy SC_R+GLUT,x         ; the glut's row of a table, read by the list price
+        lda GRowLo,y
+        sta PP
+        lda GRowHi,y
+        sta PP+1
+        ldy M2
+        lda (PP),y
+        sta M2
 .rts    rts
 
         INCLUDE "gen/tables6.inc"

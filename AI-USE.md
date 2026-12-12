@@ -7,11 +7,11 @@ Keepers is made with the help of generative AI models. This page says what they 
 Working under Michael Borck's direction, generative AI models helped with:
 
 - **The briefs and specs.** The six game briefs, the arcade's rules and the railway's rules, drafted from his ideas and revised with him.
-- **The code.** The 6502 assembly of the arcade cartridge, and the Python versions of the arcade's and the railway's rules.
+- **The code.** The 6502 assembly of the arcade and railway cartridges, and the Python versions of their rules.
 - **The tests.** The code players, the balance runs, and the tool that runs the cartridge beside the Python version.
-- **The art.** The machines, the attendant, the children and the lettering on the cartridge, drawn as small grids in the build tools. The painting at the top of the site was made with a generative image model run on his own machine; `art/README.md` has the prompt and the seed. There is no box art yet.
-- **The sound.** The cartridge's sound effects.
-- **The text and the site.** This file, the README, the manual and the web pages.
+- **The art.** The arcade's machines, attendant and children, the railway's engines, stations and stationmaster, and the lettering, drawn as small grids in the build tools. The painting at the top of the site was made with a generative image model run on his own machine; `art/README.md` has the prompt and the seed. There is no box art yet.
+- **The sound.** Both cartridges' sound effects.
+- **The text and the site.** This file, the README, the two manuals and the web pages.
 
 ## What Michael did
 
@@ -29,14 +29,14 @@ He is a long-time watcher of the 2600 scene who makes things with AI. He is not 
 
 Michael plays every game in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. He also has an UnoCart and a Wi-Fi cartridge and will test on those next. He checks the work by playing it. He does not review the code line by line; the automated checks below do that job.
 
-The programs:
+The programs, which each of the two built games has in its own folder:
 
-1. `make test` checks the Python rules: seven checks, among them that the same seed gives the same game and that the numbers make a game that can be won and lost.
-2. `make balance` plays 40 whole games with each of several code players, careful to lazy, and reports how many stay open.
+1. `make test` checks the Python rules: seven checks for the arcade and nine for the railway, among them that the same seed gives the same game and that the numbers make a game that can be won and lost.
+2. `make balance` plays whole games with each of several code players, careful to lazy, and reports how many stay open.
 3. `make check` runs the cartridge in an emulator and counts the lines of every frame. An NTSC frame must be 262 lines.
-4. `make compare` plays the Python version with a code player that walks, fixes, empties and shops. It feeds the same stick pushes and button presses to the cartridge in an emulator, and compares the cartridge's memory with the Python version after every step of the rules. Any difference fails.
+4. `make compare` plays the Python version with a code player that walks, does the jobs and uses the menus. It feeds the same stick pushes and button presses to the cartridge in an emulator, and compares the cartridge's memory with the Python version after every step of the rules. Any difference fails.
 
-The railway has its Python rules only so far. In `games/02-branch-line`, `make test` runs nine checks on them and `make balance` plays whole games with eight code players.
+The railway's cartridge has been compared with its Python version over a whole game of ten years, with about 1,700 choices made in the office, and over the first four years on the easy and hard levels. Its prices, costs and ranks have been tuned with code players only, so expect them to change with play. The rank and badges on the railway's end screen are worked out by the cartridge alone and are not part of the comparison; they were checked by eye on two short test games.
 
 These checks show the cartridge follows its rules and keeps time. They cannot show the game is fun. That judgement is the author's.
 

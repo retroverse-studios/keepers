@@ -17,7 +17,8 @@ import markdown
 SITE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(SITE)
 
-GAMES = {"arcade": ("games/01-arcade", "The Arcade")}    # site folder: (game folder, title)
+GAMES = {"arcade": ("games/01-arcade", "The Arcade"),      # site folder: (game folder, title)
+         "branch-line": ("games/02-branch-line", "Branch Line")}
 
 PAGE = """<!doctype html>
 <html lang="en">
@@ -55,7 +56,7 @@ FOOT
 def manual_page(md_path, title):
     text = open(md_path, encoding="utf-8").read()
     text = re.sub(r"<!--.*?-->\n*", "", text, flags=re.S)        # notes for the author
-    text = re.sub(r"\(\.\./\.\./site/\w+/pictures/", "(pictures/", text)
+    text = re.sub(r"\(\.\./\.\./site/[\w-]+/pictures/", "(pictures/", text)
     body = markdown.markdown(text, extensions=["tables"], output_format="html")
     return PAGE.format(title=html.escape(title), body=body)
 

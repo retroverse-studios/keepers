@@ -55,6 +55,7 @@ def main():
 
     patch("Seed", 1, args.seed & 0xFF, args.seed >> 8)
     patch("TestMode", 1, 1, args.level)        # no title screen, this level
+    patch("TestFlag3", 3, 1)                    # the title screen is in bank 3
     rom_path = os.path.join(BUILD, f"compare-{args.seed}.bin")
     open(rom_path, "wb").write(rom)
 

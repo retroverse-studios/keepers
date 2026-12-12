@@ -2,7 +2,7 @@
 
 A management game for the Atari 2600. You run a small railway: buy engines, choose what each train carries and where, and keep the line paying. "Branch Line" is a working title.
 
-**Status, 2026-12-12:** the rules are drafted in Python and play in a terminal (`make play`). They are in [`docs/01-spec.md`](docs/01-spec.md), and differ from this brief in places: one station a track, all tracks meeting at a junction, and a stationmaster who walks. There is no cartridge yet.
+**Status, 2026-12-12:** a whole game on a cartridge, in an early build (`make run`), with a [manual](MANUAL.md). The rules are in [`docs/01-spec.md`](docs/01-spec.md), and differ from this brief in places: one station a track, all tracks meeting at a junction, and a stationmaster who walks. The numbers have been tuned with code players only.
 
 The series rules are in [`../../docs/decisions.md`](../../docs/decisions.md). What follows is the first proposal, kept as it was written.
 
