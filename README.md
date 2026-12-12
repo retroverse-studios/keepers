@@ -36,6 +36,7 @@ The series idea and the game ideas are Michael Borck's. The specs, the code, the
 ```
 docs/       decisions for the whole series, and later.md, the list of extras
 shared/     code that more than one game uses
+art/        the site's painting, with how it was made
 games/      one folder per game, each with a BRIEF.md
 site/       the web site: the series page and a page per game with a browser player
 ```

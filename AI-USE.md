@@ -9,7 +9,7 @@ Working under Michael Borck's direction, generative AI models helped with:
 - **The briefs and specs.** The five game briefs and the arcade's rules, drafted from his ideas and revised with him.
 - **The code.** The 6502 assembly of the arcade cartridge, and the Python version of its rules.
 - **The tests.** The code players, the balance runs, and the tool that runs the cartridge beside the Python version.
-- **The art.** The machines, the attendant, the children and the lettering on the cartridge, drawn as small grids in the build tools. There are no paintings or box art yet.
+- **The art.** The machines, the attendant, the children and the lettering on the cartridge, drawn as small grids in the build tools. The painting at the top of the site was made with a generative image model run on his own machine; `art/README.md` has the prompt and the seed. There is no box art yet.
 - **The sound.** The cartridge's sound effects.
 - **The text and the site.** This file, the README and the web pages.
 
