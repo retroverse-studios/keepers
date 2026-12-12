@@ -1,0 +1,18 @@
+# macOS metadata (this folder lives on an exFAT external drive)
+._*
+.DS_Store
+
+# Build outputs (dasm)
+build/
+*.bin
+*.sym
+*.lst
+
+# Release ROMs are distributed, not build outputs
+!downloads/*.bin
+
+# Python tool caches
+__pycache__/
+
+# The ROM exception above must not let macOS metadata back in
+._*

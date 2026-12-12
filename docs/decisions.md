@@ -1,0 +1,35 @@
+# Decisions for the series
+
+Each row says what was chosen and what the choice is for. Michael made or agreed these on 2026-12-12 unless a row says otherwise.
+
+| Decision | What it is for |
+| --- | --- |
+| Five games, one folder, one git repository, a subfolder per game | The games share code and rules. One repository keeps the shared code in one place, so a fix reaches all five. Deep Six is laid out the same way |
+| Build the arcade first | Michael's choice. The other four stay as briefs until it plays |
+| Superchip cartridge, 32K (type F4SC). No ARM chip, no 3E | Michael's choice. The Superchip is a part Atari sold in the 1980s. It adds 128 bytes of memory to the console's 128, which is enough for a small world and its accounts. An ARM chip would do the sums for the console, which he counts as cheating |
+| A small world, about 18 to 30 places | 256 bytes cannot hold a big map, and a 2600 screen cannot show one clearly. A world the player can see whole needs no scrolling map and no second screen to find things |
+| Horizontal bands, one colour each, drawn at high detail | The 2600 changes colour and shapes cheaply from one band of the screen to the next, and poorly within a line. Michael prefers fine one-colour pictures with dot shading to coarse colour |
+| A Python version before the cartridge | The rules of a management game need tuning (prices, wages, how fast things wear out). That is quick in Python and slow in assembly. The cartridge is then tested against the Python version frame for frame, as Still Life is |
+| Shared code is pulled out when the second game needs it, not designed ahead | Nobody knows yet which parts the games truly share. Writing the arcade first shows it |
+| Proposed, not agreed: NTSC first | Stella and most players default to it. PAL can follow |
+
+## What the games are likely to share
+
+The word "kernel" on the 2600 means only the code that draws the picture, line by line. The wider shared code is better called the engine.
+
+| Part | Shared? |
+| --- | --- |
+| The frame: 262 lines, sync, reading the stick and switches | Yes |
+| Words and numbers in a 48-dot strip | Yes. Deep Six has one (`deep-six/shared/text48.inc`) to start from |
+| Money: decimal sums, a monthly account, loans | Yes |
+| The calendar: days, months, seasons, timed events | Yes |
+| The scheduler, which cuts the sums into small jobs so no frame runs long | Yes |
+| Menus, random numbers, sound effects | Yes |
+| The picture kernel | Partly. All five draw bands, but what is inside a band differs, so expect a kernel per game built from common pieces |
+| The rules of each world | No |
+
+## Open
+
+- Where the code is written: in this session, or by another model from a spec as Deep Six was.
+- Whether a game can be saved. A SaveKey or a typed code are the two ways without an ARM chip.
+- A GitHub repository and a web page. Nothing is published yet.
