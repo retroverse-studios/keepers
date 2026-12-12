@@ -1,6 +1,6 @@
-# Going Concern
+# Keepers
 
-Five management games for the Atari 2600. In each one you run a small business or settlement, month by month, and try to keep it open. "Going concern" is the accountant's term for a business that is still trading. The series name and every game name are working titles.
+Five management games for the Atari 2600. In each one you keep something going: an arcade, a railway, a park, a town, a colony. You are a small figure who walks to whatever needs doing, month by month, and tries to keep the place open. Michael chose the series name on 2026-12-12. The game names are working titles.
 
 **Status, 2026-12-12:** five briefs. The arcade, first to be built, has its rules written and playable in a terminal. No cartridge code yet.
 

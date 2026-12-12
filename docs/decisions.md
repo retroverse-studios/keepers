@@ -5,6 +5,8 @@ Each row says what was chosen and what the choice is for. Michael made or agreed
 | Decision | What it is for |
 | --- | --- |
 | Five games, one folder, one git repository, a subfolder per game | The games share code and rules. One repository keeps the shared code in one place, so a fix reaches all five. Deep Six is laid out the same way |
+| The series is called Keepers | Michael's choice, over the first working title, Going Concern, which was accountant's jargon and fitted the island poorly. In each game the player keeps something: arcade, station, zoo, inn, island |
+| Proposed, not agreed: in every game the player is a figure who walks to the work, as the arcade's attendant does | It would be what marks the series out from management games played with a pointer |
 | Build the arcade first | Michael's choice. The other four stay as briefs until it plays |
 | Superchip cartridge, 32K (type F4SC). No ARM chip, no 3E | Michael's choice. The Superchip is a part Atari sold in the 1980s. It adds 128 bytes of memory to the console's 128, which is enough for a small world and its accounts. An ARM chip would do the sums for the console, which he counts as cheating |
 | A small world, about 18 to 30 places | 256 bytes cannot hold a big map, and a 2600 screen cannot show one clearly. A world the player can see whole needs no scrolling map and no second screen to find things |
