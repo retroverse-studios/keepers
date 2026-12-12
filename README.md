@@ -12,6 +12,8 @@ Five management games for the Atari 2600. In each one you keep something going: 
 | 4 | `games/04-roadside` | A town along one highway | [brief](games/04-roadside/BRIEF.md) |
 | 5 | `games/05-island` | An island colony | [brief](games/05-island/BRIEF.md) |
 
+The series exists to show that the 2600 can run this kind of game. The five share code and a way of playing, and no story: each is a game on its own.
+
 None of these is a remake. Each takes a kind of game (city builder, park builder, railway builder) and nothing from any one published game: no names, maps, art or rules.
 
 ## The rules for all five
