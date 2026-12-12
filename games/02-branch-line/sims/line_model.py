@@ -233,7 +233,7 @@ class Line:
         return True
 
     def borrow(self, n):
-        n = min(n, self.L["credit"] - self.debt)
+        n = max(0, min(n, self.L["credit"] - self.debt))
         self.debt += n
         self.cash += n
 

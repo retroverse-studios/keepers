@@ -16,7 +16,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "sims"))
 from line_model import Line, NONE, TICKS_PER_WEEK, WEEKS   # noqa: E402
-from bots import Master                        # noqa: E402
+from bots import Clerk                         # noqa: E402
 
 BUILD = os.path.join(HERE, "..", "build")
 
@@ -59,12 +59,19 @@ def main():
     open(rom_path, "wb").write(rom)
 
     g = Line(args.seed, level=args.level)
-    bot = Master(office=False, walks=not args.idle, fires=not args.idle)
+    bot = Clerk(walks=not args.idle, fires=not args.idle, pause=(10, 24))
     shopped = 0
     schedule, expected = [], []
     for t in range(args.ticks):
-        stick, fire = bot.act(g) if t else (NONE, False)
-        schedule.append(stick + (5 if fire else 0))
+        keys = bot.visit(g) if t and not args.idle else None
+        if keys:
+            # the office stops the clock; the tick after it has the stick at rest
+            schedule.append([0, keys])
+            shopped += keys.count("F")
+            stick, fire = NONE, False
+        else:
+            stick, fire = bot.act(g) if t else (NONE, False)
+            schedule.append(stick + (5 if fire else 0))
         g.step(stick, fire)
         if g.over:
             break
@@ -76,7 +83,7 @@ def main():
     t0 = time.time()
     res = subprocess.run(["node", os.path.join(HERE, "trace.mjs"), rom_path, sched_path, out_path,
                           f"{sym['TickNo']:x}", str(len(expected) + (1 if g.over else 0)),
-                          f"{sym['Over']:x}"],
+                          f"{sym['OfficeOpen']:x}"],
                          capture_output=True, text=True)  # one more tick if the game ends: the last one
     if res.returncode:
         sys.exit("the emulator failed:\n" + res.stdout + res.stderr)
@@ -107,7 +114,7 @@ def main():
         print(f"TIMING: {info['oddCount']} frames were not 262 lines. First: {info['odd']} (frame, lines, tick)")
         sys.exit(2)
     seasons = len(ticks) / (TICKS_PER_WEEK * WEEKS)
-    print(f"seed {args.seed}: {len(ticks)} ticks match ({seasons:.1f} seasons{end}), {shopped} things done in the office, "
+    print(f"seed {args.seed}: {len(ticks)} ticks match ({seasons:.1f} seasons{end}), {shopped} things chosen in the office, "
           f"{info['frames']} frames all 262 lines, {time.time() - t0:.0f}s")
 
 

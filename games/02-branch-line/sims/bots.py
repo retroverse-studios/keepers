@@ -118,3 +118,200 @@ def play(bot, seed, level=1):
     while not g.over:
         g.step(*bot.act(g))
     return g
+
+
+class Office:
+    """The cartridge's office screens, worked key by key on the Python game.
+    U and D move the bar, F chooses. `keys` is everything pressed."""
+    MENU = {"track": 5, "yard": 6, "books": 3}
+
+    def __init__(self, g):
+        self.g, self.page, self.sel, self.kind, self.open, self.keys = g, "track", 0, 0, True, ""
+
+    def var(self):
+        """The track screen has three forms: 0 no track yet, 1 no engine, 2 an engine."""
+        t = self.g.row
+        return 0 if not self.g.open[t] else 2 if self.g.trains[t] else 1
+
+    def press(self, k):
+        self.keys += k
+        n = self.MENU[self.page]
+        if k == "U":
+            self.sel = (self.sel - 1) % n
+        elif k == "D":
+            self.sel = (self.sel + 1) % n
+        else:
+            self.fire()
+
+    def choose(self, line):
+        n = self.MENU[self.page]
+        down = (line - self.sel) % n
+        for _ in range(min(down, n - down)):
+            self.press("D" if down <= n - down else "U")
+        self.press("F")
+
+    def goto(self, page):
+        if self.page == page:
+            return
+        if self.page != "track":
+            self.choose(self.MENU[self.page] - 1)        # GO BACK
+        if page != "track":
+            self.choose(3)                               # THE YARD
+            if page == "books":
+                self.choose(4)
+
+    def borrow(self):
+        if self.page == "track" and self.var() < 2:
+            self.choose(1 if self.var() == 0 else 2)
+        else:
+            self.goto("books")
+            self.choose(0)
+
+    def fire(self):
+        g, t, s = self.g, self.g.row, self.sel
+        if self.page == "yard":
+            if s < 4:
+                g.set_keep(s + 1, not g.keep[s + 1])
+            else:
+                self.page, self.sel = ("books" if s == 4 else "track"), 0
+        elif self.page == "books":
+            if s == 0:
+                g.borrow(500)
+            elif s == 1:
+                g.repay(500)
+            else:
+                self.page, self.sel = "track", 0
+        elif s == 3:
+            self.page, self.sel = "yard", 0
+        elif s == 4:
+            self.open = False
+        elif self.var() == 0:
+            if s == 0 and t == g.next_track():
+                g.open_track()
+            elif s == 1:
+                g.borrow(500)
+            elif s == 2:
+                self.page, self.sel = "books", 0
+        elif self.var() == 1:
+            if s == 0:
+                g.buy_engine(t, self.kind)
+            elif s == 1:
+                while True:
+                    self.kind = (self.kind + 1) % len(ENGINES)
+                    if ENGINES[self.kind][1] <= g.season // 4:
+                        break
+            else:
+                g.borrow(500)
+        elif s == 0:
+            good = g.order[t]
+            while True:
+                good = (good + 1) % 6
+                if good != t + 1:
+                    break
+            g.set_order(t, good)
+        elif s == 1:
+            if g.service(t):
+                self.open = False
+        else:
+            g.sell_engine(t)
+
+
+class Clerk(Master):
+    """A stationmaster who does his office work through the cartridge's
+    screens, for tools/compare.py. visit() returns the keys pressed, or
+    None if there was nothing to do there."""
+
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.uses_office = False
+
+    def fund(self, o, amount):
+        g = o.g
+        need = amount + self.reserve - g.cash
+        if need > 0:
+            if need > min(self.max_debt, g.L["credit"]) - g.debt:
+                return False
+            for _ in range((need + 499) // 500):
+                o.borrow()
+        return g.cash >= amount
+
+    def wants_row(self, g):
+        """A platform worth walking to for its office: a track to open or an engine to buy."""
+        if not self.expand or self.pause[0] <= g.season < self.pause[1]:
+            return None
+        room = min(self.max_debt, g.L["credit"]) - g.debt + g.cash - self.reserve
+        for t in range(TRACKS):
+            if g.open[t] and not g.trains[t] and room >= ENGINES[TANK][2]:
+                return t
+        nxt = g.next_track()
+        if nxt is not None and room >= OPEN_COST[nxt] + ENGINES[GOODS_ENGINE][2]:
+            return nxt
+        return None
+
+    def jobs(self, g):
+        out = super().jobs(g)
+        t = self.wants_row(g)
+        if t is not None:
+            out.append((g.x + abs(t - g.row) * ROW_TICKS, t, -1))
+        return out
+
+    def act(self, g):
+        if g.busy:
+            return NONE, False
+        jobs = self.jobs(g)
+        if jobs and min(jobs)[2] == -1:              # an errand to an office
+            _, t, _ = min(jobs)
+            if t != g.row:
+                return (LEFT if g.x else (DOWN if t > g.row else UP)), False
+            return (LEFT if g.x else NONE), False
+        return super().act(g)
+
+    def visit(self, g):
+        if g.busy or g.x:
+            return None
+        o, t = Office(g), g.row
+        buying = self.expand and not self.pause[0] <= g.season < self.pause[1]
+        if self.routes:
+            for good in range(1, 5):
+                far = max((g.price(u + 1, good) for u in range(TRACKS)
+                           if g.trains[u] and u + 1 != good), default=0)
+                if (far >= g.price(TOWN, good) + 30) != g.keep[good]:
+                    o.goto("yard")
+                    o.choose(good - 1)
+        tr = g.trains[t]
+        if tr and tr.state == IN:
+            loads = [(g.price(t + 1, good) * min(tr.wagons, g.yard[good]), good)
+                     for good in range(5) if good != t + 1 and g.yard[good]]
+            want = max(loads)[1] if loads else NO_LOAD
+            while g.order[t] != want:
+                o.goto("track")
+                o.choose(0)
+            if buying and tr.kind == TANK and g.season >= 2 and \
+                    self.fund(o, ENGINES[GOODS_ENGINE][2] - engine_resale(TANK)):
+                o.goto("track")
+                o.choose(2)                          # sell it; the next lines buy the new one
+        if buying and g.open[t] and not g.trains[t]:
+            for kind in self.best_engine(g, t):
+                if self.fund(o, ENGINES[kind][2]):
+                    o.goto("track")
+                    while o.kind != kind:
+                        o.choose(1)
+                    o.choose(0)
+                    break
+        if buying and g.next_track() == t and self.fund(o, OPEN_COST[t] + ENGINES[GOODS_ENGINE][2]):
+            o.goto("track")
+            o.choose(0)
+        while g.debt and g.cash > self.reserve * 3:
+            o.goto("books")
+            o.choose(1)
+        tr = g.trains[t]
+        if tr and tr.state == IN and self.service_at and tr.cond < self.service_at:
+            o.goto("track")
+            o.choose(1)
+        if not o.keys:
+            return None
+        if o.open:
+            o.goto("track")
+            o.choose(4)
+        return o.keys
+

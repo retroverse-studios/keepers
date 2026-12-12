@@ -98,12 +98,23 @@ Cnt             ds 1
 DispA           ds 1            ; the money as the strip shows it: sign and thousands,
 DispB           ds 1            ; hundreds and tens,
 DispC           ds 1            ; units (of ten dollars)
+OfficeOpen      ds 1            ; not 0: the game is stopped and the office is on screen
 KeepFrom                        ; a new game clears everything before this
 Rand            ds 2
 Level           ds 1            ; 0 easy, 1 normal, 2 hard
 SndOff          ds 1
 RamEnd
 T48_NO_PREP     = 1
+; The office borrows the memory the floor's picture is planned in. Plan
+; works it all out again on the way back.
+ShNum           = P0X           ; 18: six numbers as a text line shows them, three bytes each
+OPage           = P1C           ; 0 the track, 1 the yard, 2 the books
+OSel            = P1C+1         ; the menu line chosen
+OAct            = P1C+2         ; what to do this frame: see OfficeOp
+OPrev           = P1C+3         ; buttons held last frame
+OKind           = G0            ; the engine the catalogue shows
+OVar            = G1            ; the track's screen: 0 no track yet, 1 no engine, 2 an engine
+OClose          = Nxt           ; not 0: back to work
         IF RamEnd > $F0
             ECHO "too little room left for the stack"
             ERR
@@ -120,6 +131,10 @@ CallS           = $FF64         ; the strip, in bank 2
 RetS            = $FF6A
 Reset           = $FF70
 FarPrice        = $FF76         ; from bank 1, as a subroutine: PriceOf, in bank 6
+CallOffice      = $FF80         ; from bank 0: the office's screens, in bank 5
+RetOffice       = $FF86
+CallOp          = $FF8C         ; from bank 5: the office's sums, in bank 1
+RetOp           = $FF92
 
         MAC BANK_START
         ORG {1}*$1000
@@ -152,6 +167,14 @@ FarPrice        = $FF76         ; from bank 1, as a subroutine: PriceOf, in bank
         jsr PriceOf
         bit $FFF5
         rts
+        lda $FFF9               ; CallOffice
+        jmp Office
+        lda $FFF4               ; RetOffice
+        jmp OfficeBack
+        lda $FFF5               ; CallOp
+        jmp OfficeOp
+        lda $FFF9               ; RetOp
+        jmp OpBack
         ORG {1}*$1000+$FFC
         RORG $FFFC
         .word Reset
@@ -298,7 +321,12 @@ OBack
         and #3
         sta Sub
         jsr Plan
-        jmp OWait
+        lda OfficeOpen          ; the office has its own frames, in bank 5
+        beq .floor
+        jmp CallOffice
+OfficeBack                      ; from the office, part way through its last frame
+        jsr Plan
+.floor  jmp OWait
         ALIGN 16                ; keeps the wait inside one page
 OWait
         OVERSCAN_END
@@ -350,6 +378,8 @@ Plan
         beq .master
         lda #<BlankGfx
         sta P1G,x
+        lda #X0
+        sta P1X,x
         jmp .next
 .master lda MX
         jsr MapX
@@ -889,9 +919,9 @@ DoWeek
         sta SC_W+WASH,x
 .dry    rts
 
-; ---- the season's account                                   (_season_end)
+; Costs: a season's costs in T0, T1.                         (costs)
         SUBROUTINE
-SeasonEnd
+Costs
         lda Season
         lsr
         lsr
@@ -936,6 +966,12 @@ SeasonEnd
         lda M1
         adc T1
         sta T1
+        rts
+
+; ---- the season's account                                   (_season_end)
+        SUBROUTINE
+SeasonEnd
+        jsr Costs
         jsr PayT
         bcc .paid
         lda #1
@@ -1025,6 +1061,15 @@ OLogic
         eor #$80
         and #$80
         sta FireNow
+        cpx #1                  ; the stick left at the platform end, nothing in hand: the office
+        bne .done
+        lda MX
+        ora Busy
+        bne .done
+        sta StickNow
+        sta FireNow
+        lda #1
+        sta OfficeOpen
 .done   jmp RetO
 
 ; ---- a new game                                             (__init__)
@@ -1085,6 +1130,421 @@ InitGame
         INCLUDE "numdisp.inc"
 NumDisp NUMDISP_BODY
 
+; Mul8: A times Y. The answer's high byte in A, low in ProdLo. Uses X.
+        SUBROUTINE
+Mul8
+        sta M1
+        sty M2
+        lda #0
+        ldx #8
+.mul    lsr M2
+        bcc .noAdd
+        clc
+        adc M1
+.noAdd  ror
+        ror ProdLo
+        dex
+        bne .mul
+        rts
+
+; NumA: the sum A, in tens of dollars, as a number at X. NumCash: the till.
+        SUBROUTINE
+NumCash
+        lda Cash
+        sta T0
+        lda Cash+1
+        sta T1
+        jmp NumDisp
+NumA    sta T0
+        lda #0
+        sta T1
+        jmp NumDisp
+
+; Small: A, 0 to 99, as a plain number at X.
+        SUBROUTINE
+Small
+        cmp #10
+        bcs .two
+        ora #$A0                ; one digit
+        bne .put
+.two    ldy #0
+.ten    sec
+        sbc #10
+        iny
+        cmp #10
+        bcs .ten
+        sta T0
+        tya
+        asl
+        asl
+        asl
+        asl
+        ora T0
+.put    sta $01,x
+        lda #22                 ; no dollar sign
+        sta $00,x
+        lda #10
+        sta $02,x
+        rts
+
+; ---- the office's work, one piece a frame. OAct says which:
+;   1 change the load      2 service the engine     3 sell the engine
+;   4 buy an engine        5 the catalogue's next   6 open the track
+;   7 keep or sell a good  8 borrow                 9 repay
+;  10 a good is being sold off, four wagons a frame
+;  30 work out the screen's numbers; 31 the rest of the books'
+        SUBROUTINE
+OfficeOp
+        lda OAct
+        bne .some
+        jmp RetOp
+.some   cmp #30
+        bcc .act
+        jmp Numbers
+.act    ldx Row
+        cmp #1
+        bne .n1
+        ; ---- the next load, leaving out what the far station makes  (set_order)
+        stx T1
+        inc T1
+        lda SC_R+ORDER,x
+.next   clc
+        adc #1
+        cmp #6
+        bcc .ok
+        lda #0
+.ok     cmp T1
+        beq .next
+        sta SC_W+ORDER,x
+        jmp OpDone
+.n1     cmp #2
+        bne .n2
+        lda TState,x            ; ---- a service: only with the engine in       (service)
+        bne .jDone
+        lda #SERVICE_TICKS
+        sta Busy
+        lda #2
+        sta Job
+        stx JobT
+        lda #1
+        sta OClose
+        lda #0
+        sta OAct
+        jmp RetOp
+.jDone  jmp OpDone
+.n2     cmp #3
+        bne .n3
+        lda TState,x            ; ---- sell the engine: only when it is in      (sell_engine)
+        bne .jDone
+        jsr Unload
+        ldy SC_R+TKIND,x
+        lda Resale,y
+        clc
+        adc Cash
+        sta Cash
+        bcc .s1
+        inc Cash+1
+.s1     lda #$FF
+        sta TState,x
+        sta SC_W+TKIND,x
+        jmp OpDone
+.n3     cmp #4
+        bne .n4
+        cpx Opened              ; ---- buy the engine shown                     (buy_engine)
+        bcs .jDone
+        lda TState,x
+        cmp #$FF
+        bne .jDone
+        ldy OKind
+        lda Season
+        lsr
+        lsr
+        cmp EngOut,y
+        bcc .jDone
+        lda Cash
+        cmp EngPriceLo,y
+        lda Cash+1
+        sbc EngPriceHi,y
+        bcc .jDone
+        sec
+        lda Cash
+        sbc EngPriceLo,y
+        sta Cash
+        lda Cash+1
+        sbc EngPriceHi,y
+        sta Cash+1
+        tya
+        sta SC_W+TKIND,x
+        lda #0
+        sta TState,x
+        sta TPos,x
+        sta SC_W+TFIX,x
+        sta SC_W+TDWELL,x
+        sta SC_W+TFAIL,x
+        sta SC_W+TACC,x
+        sta SC_W+TN,x
+        lda #255
+        sta TCond,x
+        lda #NO_LOAD
+        sta SC_W+TGOOD,x
+        jmp OpDone
+.n4     cmp #5
+        bne .n5
+        ldy OKind               ; ---- the next engine that is out
+.nextK  iny
+        cpy #3
+        bcc .k
+        ldy #0
+.k      lda Season
+        lsr
+        lsr
+        cmp EngOut,y
+        bcc .nextK
+        sty OKind
+        jmp OpDone
+.n5     cmp #6
+        bne .n6
+        cpx Opened              ; ---- open this track, if it is the next       (open_track)
+        bne .jDone2
+        lda Cash
+        cmp OpenCostLo,x
+        lda Cash+1
+        sbc OpenCostHi,x
+        bcc .jDone2
+        sec
+        lda Cash
+        sbc OpenCostLo,x
+        sta Cash
+        lda Cash+1
+        sbc OpenCostHi,x
+        sta Cash+1
+        inc Opened
+.jDone2 jmp OpDone
+.n6     cmp #7
+        bne .n7
+        ldy OSel                ; ---- keep a good, or sell it                  (set_keep)
+        iny
+        lda SC_R+KEEP,y
+        eor #1
+        sta SC_W+KEEP,y
+        bne .jDone2
+        lda #10                 ; no longer kept: the yard's stock goes to the town
+        sta OAct
+        jmp RetOp
+.n7     cmp #10
+        bne .n10
+        lda #4
+        sta T1
+.off    ldy OSel
+        iny
+        lda SC_R+YARD,y
+        beq .jDone2
+        sec
+        sbc #1
+        sta SC_W+YARD,y
+        sty Pair
+        jsr SellOne
+        dec T1
+        bne .off
+        jmp RetOp
+.n10    cmp #8
+        bne .n8
+        ldy Level               ; ---- borrow $500, or what the bank will still lend  (borrow)
+        sec
+        lda CreditLo,y
+        sbc Debt
+        sta T0
+        lda CreditHi,y
+        sbc Debt+1
+        bcc .jDone2
+        bne .fifty
+        lda T0
+        cmp #50
+        bcc .lend
+.fifty  lda #50
+.lend   sta T0
+        clc
+        adc Debt
+        sta Debt
+        bcc .b1
+        inc Debt+1
+.b1     lda T0
+        clc
+        adc Cash
+        sta Cash
+        bcc .jDone2
+        inc Cash+1
+        jmp OpDone
+.n8     lda #50                 ; ---- repay $500, or what there is             (repay)
+        ldy Debt+1
+        bne .r1
+        cmp Debt
+        bcc .r1
+        lda Debt
+.r1     ldy Cash+1
+        bne .r2
+        cmp Cash
+        bcc .r2
+        lda Cash
+.r2     sta T0
+        sec
+        lda Debt
+        sbc T0
+        sta Debt
+        bcs .r3
+        dec Debt+1
+.r3     sec
+        lda Cash
+        sbc T0
+        sta Cash
+        bcs OpDone
+        dec Cash+1
+OpDone  lda #30
+        sta OAct
+        jmp RetOp
+
+; Numbers: the numbers the screen shows.
+        SUBROUTINE
+Numbers
+        cmp #31
+        bne .first
+        lda Takings             ; ---- the books' second three
+        sta T0
+        lda Takings+1
+        sta T1
+        ldx #ShNum+9
+        jsr NumDisp
+        lda LastTake
+        sta T0
+        lda LastTake+1
+        sta T1
+        ldx #ShNum+12
+        jsr NumDisp
+        sec                     ; what the line is worth                        (worth)
+        lda Cash
+        sbc Debt
+        sta T0
+        lda Cash+1
+        sbc Debt+1
+        sta T1
+        ldx #3
+.eng    lda SC_R+TKIND,x
+        cmp #$FF
+        beq .noEng
+        tay
+        lda Resale,y
+        clc
+        adc T0
+        sta T0
+        bcc .noEng
+        inc T1
+.noEng  dex
+        bpl .eng
+        ldy Opened
+        lda HalfOpenLo,y
+        clc
+        adc T0
+        sta T0
+        lda HalfOpenHi,y
+        adc T1
+        sta T1
+        ldx #ShNum+15
+        jsr NumDisp
+        jmp .done
+.first  lda OPage
+        beq .track
+        cmp #1
+        beq .yard
+        ldx #ShNum              ; ---- the books' first three
+        jsr NumCash
+        lda Debt
+        sta T0
+        lda Debt+1
+        sta T1
+        ldx #ShNum+3
+        jsr NumDisp
+        jsr Costs
+        ldx #ShNum+6
+        jsr NumDisp
+        lda #31
+        sta OAct
+        jmp RetOp
+.yard   lda OSel                ; ---- what the town pays for the good the bar is on
+        cmp #4
+        bcc .good
+        lda #3
+.good   clc
+        adc #1
+        sta Pair
+        jsr FarPrice
+        ldx #ShNum
+        jsr NumA
+        jmp .done
+.track  ldx Row
+        cpx Opened
+        bcc .isOpen
+        lda #0                  ; ---- no track yet: the till, and what opening it costs
+        sta OVar
+        lda OpenCostLo,x
+        sta T0
+        lda OpenCostHi,x
+        sta T1
+        ldx #ShNum+3
+        jsr NumDisp
+        ldx #ShNum
+        jsr NumCash
+        jmp .done
+.isOpen lda TState,x
+        cmp #$FF
+        bne .engine
+        lda #1                  ; ---- no engine: the till, and the catalogue
+        sta OVar
+        ldy OKind
+        lda EngPriceLo,y
+        sta T0
+        lda EngPriceHi,y
+        sta T1
+        ldx #ShNum+3
+        jsr NumDisp
+        ldy OKind
+        lda Wagons,y
+        ldx #ShNum+6
+        jsr Small
+        ldx #ShNum
+        jsr NumCash
+        jmp .done
+.engine lda #2                  ; ---- an engine: its state, and what its load pays
+        sta OVar
+        lda TCond,x
+        ldy #100
+        jsr Mul8                ; condition, as 0 to 99
+        ldx #ShNum
+        jsr Small
+        ldx Row
+        lda SC_R+TFIX,x
+        ldx #ShNum+3
+        jsr Small
+        ldx Row
+        lda #0
+        ldy SC_R+ORDER,x
+        cpy #NO_LOAD
+        beq .pays
+        tya
+        clc
+        adc PlaceBy5,x
+        sta Pair
+        jsr FarPrice
+.pays   ldx #ShNum+6
+        jsr NumA
+        ldx Row
+        ldy SC_R+TKIND,x
+        lda Resale,y
+        ldx #ShNum+9
+        jsr NumA
+.done   lda #0
+        sta OAct
+        jmp RetOp
+
         INCLUDE "gen/tables1.inc"
 
         BANK_END 1
@@ -1143,13 +1603,463 @@ Strip
 
         BANK_END 2
 
-; ============================== banks 3, 4 and 5, empty for now
+; ============================== banks 3 and 4, empty for now
 BANKN   SET 3
-        REPEAT 3
+        REPEAT 2
         BANK_START BANKN
         BANK_END BANKN
 BANKN   SET BANKN+1
         REPEND
+
+; ============================== bank 5: the office's screens
+        BANK_START 5
+
+SText48 TEXT48_BODY
+
+; SETLINE lo-table, hi-table: point the six cells at line X of the words.
+        MAC SETLINE
+        lda {2},x
+        sta T48Ptr+1
+        sta T48Ptr+3
+        sta T48Ptr+5
+        sta T48Ptr+7
+        sta T48Ptr+9
+        sta T48Ptr+11
+        lda {1},x
+        sta T48Ptr
+        clc
+        adc #5
+        sta T48Ptr+2
+        adc #5
+        sta T48Ptr+4
+        adc #5
+        sta T48Ptr+6
+        adc #5
+        sta T48Ptr+8
+        adc #5
+        sta T48Ptr+10
+        rts
+        ENDM
+SSetLine SETLINE SLineLo, SLineHi
+
+; DrawX: line X of the words, in colour T2. Show: the line the cells point at.
+        SUBROUTINE
+DrawX   jsr SSetLine
+Show    sta WSYNC
+        nop
+        lda T2                  ; three cycles: the text must be reached at cycle 11
+        jsr SText48
+        rts
+
+; DrawLN: label X and the number at Y, as one line.
+        SUBROUTINE
+DrawLN
+        jsr SetLab
+        ldx $00,y
+        lda NmSignLo,x
+        sta T48Ptr+6
+        lda NmSignHi,x
+        sta T48Ptr+7
+        ldx $01,y
+        lda NmPairLo,x
+        sta T48Ptr+8
+        lda NmPairHi,x
+        sta T48Ptr+9
+        ldx $02,y
+        lda NmLastLo,x
+        sta T48Ptr+10
+        lda NmLastHi,x
+        sta T48Ptr+11
+        jmp Show
+
+; SetLab: label X in the line's first three cells. Keeps Y.
+SetLab
+        lda SLabHi,x
+        sta T48Ptr+1
+        sta T48Ptr+3
+        sta T48Ptr+5
+        lda SLabLo,x
+        sta T48Ptr
+        clc
+        adc #5
+        sta T48Ptr+2
+        adc #5
+        sta T48Ptr+4
+        rts
+
+; LoadLine: "LOADS" and the name of good X, or NONE for 5.
+        SUBROUTINE
+LoadLine
+        stx T0
+        txa
+        asl
+        adc T0
+        tay
+        lda YdLabLo,y
+        sta T48Ptr+6
+        lda YdLabHi,y
+        sta T48Ptr+7
+        lda YdLabLo+1,y
+        sta T48Ptr+8
+        lda YdLabHi+1,y
+        sta T48Ptr+9
+        lda YdLabLo+2,y
+        sta T48Ptr+10
+        lda YdLabHi+2,y
+        sta T48Ptr+11
+        ldx #LAB_LOADS
+        jsr SetLab
+        jmp Show
+
+; YardLine: good X as the yard shows it: its name, how many wagons, and
+; whether it is kept or sold.
+        SUBROUTINE
+YardLine
+        stx T0
+        txa
+        asl
+        adc T0
+        tay
+        lda YdLabLo,y
+        sta T48Ptr
+        lda YdLabHi,y
+        sta T48Ptr+1
+        lda YdLabLo+1,y
+        sta T48Ptr+2
+        lda YdLabHi+1,y
+        sta T48Ptr+3
+        lda YdLabLo+2,y
+        sta T48Ptr+4
+        lda YdLabHi+2,y
+        sta T48Ptr+5
+        lda SC_R+YARD,x
+        cmp #10
+        bcc .one
+        sbc #10
+        ora #$10
+        bne .two
+.one    ora #$A0
+.two    tay
+        lda NmPairLo,y
+        sta T48Ptr+6
+        lda NmPairHi,y
+        sta T48Ptr+7
+        ldy #4                  ; mail is neither kept nor sold
+        cpx #0
+        beq .word
+        ldy #2
+        lda SC_R+KEEP,x
+        beq .word
+        ldy #0
+.word   lda YdWordLo,y
+        sta T48Ptr+8
+        lda YdWordHi,y
+        sta T48Ptr+9
+        lda YdWordLo+1,y
+        sta T48Ptr+10
+        lda YdWordHi+1,y
+        sta T48Ptr+11
+        jmp Show
+
+; Gap: X empty lines. MenuCol: bright if menu line A is the one chosen.
+        SUBROUTINE
+Gap     sta WSYNC
+        dex
+        bne Gap
+        rts
+MenuCol ldx #$06
+        cmp OSel
+        bne .dim
+        ldx #$1E
+.dim    stx T2
+        rts
+
+; MENU n, line: menu line n, the words' line `line`
+        MAC MENU
+        lda #{1}
+        jsr MenuCol
+        ldx #{2}
+        jsr DrawX
+        ENDM
+; NUM label, slot: a label and the number in slot `slot`
+        MAC NUM
+        ldx #{1}
+        ldy #ShNum+{2}*3
+        jsr DrawLN
+        ENDM
+
+; ---- the office. Entered from the floor, late in a frame.
+        SUBROUTINE
+Office
+        lda #0
+        sta OPage
+        sta OSel
+        sta OKind
+        sta OClose
+        sta AUDV0
+        lda #$FF
+        sta OPrev               ; a button held on the way in does not count
+        lda #30
+        sta OAct
+        jmp OEnd
+        ALIGN 16                ; keeps the wait inside one page
+OEnd
+        OVERSCAN_END
+OLoop
+        FRAME_START
+        lda OAct
+        beq .read
+        jmp CallOp              ; a sum is in hand: no buttons until it is done
+.read   lda SWCHA               ; bit 4 up, bit 5 down
+        eor #$FF
+        and #$30
+        sta T0
+        lda INPT4
+        bmi .noFire
+        inc T0                  ; bit 0 fire
+.noFire lda T0
+        tax
+        eor OPrev
+        and T0                  ; newly pressed
+        stx OPrev
+        ldx OPage
+        ldy MenuLen,x
+        lsr
+        bcs .fire
+        and #$18                ; now bit 3 up, bit 4 down
+        beq .op
+        and #$08
+        bne .up
+        inc OSel
+        cpy OSel
+        bne .moved
+        lda #0
+        sta OSel
+        beq .moved
+.up     dec OSel
+        bpl .moved
+        dey
+        sty OSel
+.moved  cpx #1                  ; in the yard the price shown follows the bar
+        bne .op
+        lda #30
+        sta OAct
+.op     jmp CallOp
+.fire   lda PageBase,x          ; which action: by screen and line
+        cpx #0
+        bne .base
+        lda OVar
+        asl
+        asl
+        adc OVar
+.base   clc
+        adc OSel
+        tax
+        lda Acts,x
+        cmp #20
+        bcs .screen
+        sta OAct
+        jmp CallOp
+.screen cmp #23
+        bne .page
+        lda #1
+        sta OClose
+        jmp CallOp
+.page   sec
+        sbc #19                 ; 20 the yard, 21 the books, 22 back to the track
+        cmp #3
+        bne .set
+        lda #0
+.set    sta OPage
+        lda #0
+        sta OSel
+        lda #30
+        sta OAct
+        jmp CallOp
+MenuLen .byte 5, 6, 3
+PageBase .byte 0, 15, 21
+Acts    .byte 6, 8, 21, 20, 23          ; no track yet
+        .byte 4, 5, 8, 20, 23           ; no engine
+        .byte 1, 2, 3, 20, 23           ; an engine
+        .byte 7, 7, 7, 7, 21, 22        ; the yard
+        .byte 8, 9, 22                  ; the books
+PageCol .byte $F2, $B2, $62
+
+        ALIGN 8                 ; keeps the wait inside one page
+OpBack
+        VBLANK_END
+        lda #227
+        sta TIM64T
+        ldx OPage
+        lda PageCol,x
+        sta COLUBK
+        ldx #5
+        jsr Gap
+        lda #$0E
+        sta T2
+        lda OPage
+        beq .track
+        cmp #1
+        bne .books
+        jmp DrawYard
+.books  jmp DrawBooks
+.track  lda Row                 ; the track's name
+        clc
+        adc #LINE_NAME0
+        tax
+        jsr DrawX
+        ldx #3
+        jsr Gap
+        lda #$0A
+        sta T2
+        lda OVar
+        beq Draw0
+        cmp #1
+        beq .d1
+        jmp Draw2
+.d1     jmp Draw1
+
+; ---- no track yet
+Draw0
+        NUM LAB_CASH, 0
+        NUM LAB_COST, 1
+        ldx #6
+        jsr Gap
+        lda #0
+        jsr MenuCol
+        ldx #LINE_OPEN
+        lda Row
+        cmp Opened
+        beq .next
+        ldx #LINE_NOTYET        ; tracks open in order
+.next   jsr DrawX
+        MENU 1, LINE_BORROW
+        MENU 2, LINE_BOOKS
+        jmp TrackEnd
+
+; ---- no engine: the catalogue
+Draw1
+        NUM LAB_CASH, 0
+        ldx #3
+        jsr Gap
+        lda OKind
+        clc
+        adc #LINE_ENG0
+        tax
+        jsr DrawX
+        NUM LAB_COST, 1
+        NUM LAB_WAGONS, 2
+        ldx #6
+        jsr Gap
+        MENU 0, LINE_BUY
+        MENU 1, LINE_NEXT
+        MENU 2, LINE_BORROW
+        jmp TrackEnd
+
+; ---- an engine
+Draw2
+        ldx Row
+        lda SC_R+TKIND,x
+        clc
+        adc #LINE_ENG0
+        tax
+        jsr DrawX
+        NUM LAB_COND, 0
+        NUM LAB_FIXES, 1
+        ldx Row
+        lda SC_R+ORDER,x
+        tax
+        jsr LoadLine
+        NUM LAB_PAYS, 2
+        ldx #6
+        jsr Gap
+        MENU 0, LINE_CHANGE
+        MENU 1, LINE_SERVICE
+        lda #2
+        jsr MenuCol
+        NUM LAB_SELL, 3
+TrackEnd
+        MENU 3, LINE_YARD
+        MENU 4, LINE_BACK
+        jmp OBottom
+
+; ---- the yard
+DrawYard
+        ldx #LINE_YARD
+        jsr DrawX
+        ldx #3
+        jsr Gap
+        lda #$0A
+        sta T2
+        ldx #0
+        jsr YardLine
+        lda #0
+        jsr MenuCol
+        ldx #1
+        jsr YardLine
+        lda #1
+        jsr MenuCol
+        ldx #2
+        jsr YardLine
+        lda #2
+        jsr MenuCol
+        ldx #3
+        jsr YardLine
+        lda #3
+        jsr MenuCol
+        ldx #4
+        jsr YardLine
+        ldx #3
+        jsr Gap
+        lda #$0A
+        sta T2
+        NUM LAB_TOWN, 0
+        ldx #6
+        jsr Gap
+        MENU 4, LINE_BOOKS
+        MENU 5, LINE_GOBACK
+        jmp OBottom
+
+; ---- the books
+DrawBooks
+        ldx #LINE_BOOKST
+        jsr DrawX
+        ldx #3
+        jsr Gap
+        lda #$0A
+        sta T2
+        NUM LAB_CASH, 0
+        NUM LAB_DEBT, 1
+        NUM LAB_COSTS, 2
+        NUM LAB_TAKEN, 3
+        NUM LAB_LAST, 4
+        NUM LAB_WORTH, 5
+        ldx #6
+        jsr Gap
+        MENU 0, LINE_BORROW
+        MENU 1, LINE_REPAY
+        MENU 2, LINE_GOBACK
+        jmp OBottom
+
+        ALIGN 32                ; keeps the waits below inside one page
+OBottom
+.bottom bit TIMINT
+        bpl .bottom
+        sta WSYNC
+        OVERSCAN_START
+        lda #0
+        sta COLUBK
+        lda OClose
+        bne .close
+        OVERSCAN_END
+        jmp OLoop
+.close  lda #0
+        sta OfficeOpen
+        jmp RetOffice
+
+        INCLUDE "gen/tables5.inc"
+
+        BANK_END 5
 
 ; ============================== bank 6: prices
         BANK_START 6

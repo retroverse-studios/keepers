@@ -86,7 +86,7 @@ while (lastTick < maxTicks && quiet < 60 && !stuck) {
       const i = Math.floor(shopFrames / 8) - 1;
       const k = i >= 0 && shopFrames % 8 < 4 ? keys[i] : undefined;
       if (k) code = k === 'F' ? 5 : KEY[k];
-      if (i > keys.length + 8) stuck = `the shop did not close at tick ${lastTick}`;
+      if (i > keys.length + 8) stuck = `the office did not close at tick ${lastTick}`;
       shopFrames++;
     } else {
       // The cartridge counts a tick on its third frame and reads the stick on its
@@ -94,7 +94,7 @@ while (lastTick < maxTicks && quiet < 60 && !stuck) {
       // A tick that begins with shopping is asked for with the stick down.
       const entry = schedule[lastTick] ?? 0;
       if (Array.isArray(entry)) {
-        code = 4;
+        code = 1;       // the stick left at the platform end opens the office
         keys = entry[1];
         shopFrames = 0;
       } else code = entry;

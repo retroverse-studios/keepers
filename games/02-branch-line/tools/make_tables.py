@@ -170,6 +170,15 @@ def main():
         table(f, "CreditLo", [tens(lv["credit"]) & 255 for lv in M.LEVELS])
         table(f, "CreditHi", [tens(lv["credit"]) >> 8 for lv in M.LEVELS])
         g = M.Line(1)
+        table(f, "EngOut", [e[1] for e in M.ENGINES], "the year an engine comes out")
+        table(f, "EngPriceLo", [tens(e[2]) & 255 for e in M.ENGINES])
+        table(f, "EngPriceHi", [tens(e[2]) >> 8 for e in M.ENGINES])
+        table(f, "Resale", [tens(M.engine_resale(k)) for k in range(3)])
+        table(f, "OpenCostLo", [tens(c) & 255 for c in M.OPEN_COST])
+        table(f, "OpenCostHi", [tens(c) >> 8 for c in M.OPEN_COST])
+        half = [0] + [tens(sum(c // 2 for c in M.OPEN_COST[:n])) for n in range(1, 5)]
+        table(f, "HalfOpenLo", [v & 255 for v in half], "by tracks open: half what they cost")
+        table(f, "HalfOpenHi", [v >> 8 for v in half])
         table(f, "YardStart", g.yard)
         table(f, "StockStart", g.stock)
         assert g.trains[0].kind == M.TANK and g.order == [M.MAIL] * 4
@@ -182,6 +191,32 @@ def main():
         cells.group("StYear", [f"{(M.FIRST_YEAR + y) % 100:02}" for y in range(10)])
         number_cells(cells, "St")
         cells.emit(f)
+
+    with open(os.path.join(out, "tables5.inc"), "w") as f:
+        f.write("; Made by tools/make_tables.py. Do not edit. The office's words, bank 5.\n")
+        cells = Cells()
+        number_cells(cells, "Nm")
+        cells.group("YdLab", [f"{g:6}"[2 * c:2 * c + 2] for g in M.GOODS + ["NONE"] for c in range(3)])
+        cells.group("YdWord", ["KE", "EP", "SE", "LL", "  ", "  "])
+        cells.emit(f, "NCell")
+        names = ["MINE TRACK", "FARM TRACK", "FOREST TRACK", "PORT TRACK"]
+        lines = [(f"NAME{i}", n.ljust(12)) for i, n in enumerate(names)]
+        lines += [(f"ENG{i}", f"{e[0]} ENGINE".ljust(12)) for i, e in enumerate(M.ENGINES)]
+        lines += [("CHANGE", "CHANGE LOAD "), ("SERVICE", f"SERVICE ${M.SERVICE_COST} ".ljust(12)),
+                  ("YARD", "THE YARD    "), ("BACK", "BACK TO WORK"), ("BUY", "BUY THIS ONE"),
+                  ("NEXT", "NEXT ENGINE "), ("BORROW", "BORROW $500 "), ("REPAY", "REPAY $500  "),
+                  ("OPEN", "OPEN TRACK  "), ("NOTYET", "NOT YET     "), ("BOOKS", "SEE BOOKS   "),
+                  ("GOBACK", "GO BACK     "), ("BOOKST", " THE BOOKS  ")]
+        emit_lines(f, lines, "SLine")
+        labels = ["CASH", "DEBT", "COSTS", "TAKEN", "LAST", "WORTH", "COST", "WAGONS", "COND", "FIXES",
+                  "PAYS", "SELL", "TOWN", "LOADS"]
+        f.write("\n        ALIGN 256\n")
+        for i, name in enumerate(labels):
+            f.write(f"LAB_{name} = {i}\nSLab{i}    ; \"{name}\"\n")
+            for c in range(3):
+                f.write("        .byte " + ", ".join(f"${v:02X}" for v in cell(f"{name:6}"[2 * c:2 * c + 2])) + "\n")
+        table(f, "SLabLo", [f"<SLab{i}" for i in range(len(labels))])
+        table(f, "SLabHi", [f">SLab{i}" for i in range(len(labels))])
 
     with open(os.path.join(out, "tables6.inc"), "w") as f:
         f.write("; Made by tools/make_tables.py. Do not edit. Bank 6: what each place pays for\n"
