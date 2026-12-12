@@ -38,4 +38,7 @@ The word "kernel" on the 2600 means only the code that draws the picture, line b
 
 - Where the code is written: in this session, or by another model from a spec as Deep Six was.
 - Whether a game can be saved. A SaveKey or a typed code are the two ways without an ARM chip.
-- A GitHub repository and a web page. Nothing is published yet.
+
+## Published, 2026-12-12
+
+The repository is `retroverse-studios/keepers` on GitHub. The site is `site/`, served by GitHub Pages at keepers.retroverse.studio: a series page and a page for each game that can be played, with the cartridge running in the browser. Games not yet built are cards marked coming soon. Extras for later are listed in `later.md`.

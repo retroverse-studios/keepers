@@ -1,0 +1,49 @@
+# How generative AI is used in Keepers
+
+Keepers is made with the help of generative AI models. This page says what they did, what the author did, and how the work is checked.
+
+## What the AI models did
+
+Working under Michael Borck's direction, generative AI models helped with:
+
+- **The briefs and specs.** The five game briefs and the arcade's rules, drafted from his ideas and revised with him.
+- **The code.** The 6502 assembly of the arcade cartridge, and the Python version of its rules.
+- **The tests.** The code players, the balance runs, and the tool that runs the cartridge beside the Python version.
+- **The art.** The machines, the attendant, the children and the lettering on the cartridge, drawn as small grids in the build tools. There are no paintings or box art yet.
+- **The sound.** The cartridge's sound effects.
+- **The text and the site.** This file, the README and the web pages.
+
+## What Michael did
+
+The series idea and the five game ideas are his. He chose the hardware (a 32K Superchip cartridge and no ARM chip), chose that the player is a figure who walks the floor, named the series, and decides what goes in and what is cut. He reviewed, edited and approved the briefs, the decisions and the pages.
+
+He is a long-time watcher of the 2600 scene who makes things with AI. He is not an expert programmer of the console.
+
+## What AI did not make
+
+- The tools: the dasm assembler, the Stella emulator, and 6502.ts by Christian Speckner, which runs the cartridge in the browser and in the tests.
+- The methods. Drawing six sprites in a row, the 48-pixel text line, bank switching and the Superchip were worked out and published by the 2600 scene's programmers over many years. Those people are the experts, and this project leans on what they wrote.
+- `shared/frame.inc`, `shared/pos.inc` and `shared/text48.inc` come from The Deep Six, an earlier RetroVerse series made the same way.
+
+## How the work is checked
+
+Michael plays every game in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. He also has an UnoCart and a Wi-Fi cartridge and will test on those next. He checks the work by playing it. He does not review the code line by line; the automated checks below do that job.
+
+The programs:
+
+1. `make test` checks the Python rules: seven checks, among them that the same seed gives the same game and that the numbers make a game that can be won and lost.
+2. `make balance` plays 40 whole games with each of several code players, careful to lazy, and reports how many stay open.
+3. `make check` runs the cartridge in an emulator and counts the lines of every frame. An NTSC frame must be 262 lines.
+4. `make compare` plays the Python version with a code player that walks, fixes, empties and shops. It feeds the same stick pushes and button presses to the cartridge in an emulator, and compares the cartridge's memory with the Python version after every step of the rules. Any difference fails.
+
+These checks show the cartridge follows its rules and keeps time. They cannot show the game is fun. That judgement is the author's.
+
+Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/keepers/issues) or send a pull request.
+
+## The project history
+
+Every commit so far was made with AI help and carries a `Co-Authored-By` line. A later commit without one may still have had AI help.
+
+## More
+
+Other RetroVerse 2600 games are at <https://2600.retroverse.studio/> and <https://worlds.retroverse.studio/>. The book *Design the Game, Direct the AI*, at <https://michael-borck.github.io/design-the-game-direct-ai/>, describes this way of working.

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Arcade · Keepers</title>
+<meta name="description" content="The Arcade, game 1 of Keepers: run a video arcade from 1981 to 1983 on an Atari 2600. Buy machines, empty the coin boxes, pay the rent. Play it in the browser or download the cartridge.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%230c0a10%27/%3E%3Crect x=%274%27 y=%272%27 width=%278%27 height=%2712%27 fill=%27%23e8904c%27/%3E%3Crect x=%275%27 y=%274%27 width=%276%27 height=%274%27 fill=%27%230c0a10%27/%3E%3Crect x=%277%27 y=%2710%27 width=%272%27 height=%272%27 fill=%27%23fcd84c%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="../">Keepers</a>
+  <nav>
+    <a href="#play" aria-current="page">Play</a>
+    <a href="#rules">How to play</a>
+    <a href="#download">Download</a>
+    <a href="../#games">The series</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+
+<section class="hero">
+  <div>
+    <p class="over">Keepers · Game 1 of 5 · Early build</p>
+    <h1>The Arcade</h1>
+    <p class="lede">January 1981. You have an empty room, a few thousand dollars and a loan. The rent is due at the end of every month.</p>
+    <p>Buy machines and the children come. Empty the coin boxes before they fill. Fix what breaks. Every machine's pull fades as newer ones come out, so yesterday's hit is next year's dust-gatherer. Stay open until the end of 1983.</p>
+    <div class="buttons">
+      <a class="btn primary" href="#play">Play in the browser</a>
+      <a class="btn" href="#rules">How to play</a>
+      <a class="btn" href="#download">Download</a>
+    </div>
+  </div>
+  <img class="shot" src="pictures/floor.png" width="640" height="424" alt="The floor: three machines in the bottom row, a child at one of them, and the attendant in the aisle">
+</section>
+
+<section id="play">
+  <h2>Play in the browser</h2>
+  <p>This is an early build. The whole game is there, and it has rough edges: the machines are simple drawings and there is no score at the end yet.</p>
+  <div class="player">
+    <div class="screen" id="screen" tabindex="0" aria-label="The game screen. Click it, then use the arrow keys and Space.">
+      <canvas id="tv"></canvas>
+      <div class="cover" id="cover">
+        <img src="pictures/title.png" width="640" height="424" alt="">
+        <button class="btn primary" id="power" type="button">Switch on</button>
+        <span class="keys" id="status">The cartridge runs in a 2600 emulator in your browser.</span>
+      </div>
+    </div>
+    <div class="side">
+      <h3>Controls</h3>
+      <table class="controls">
+        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Walk along the aisle</td></tr>
+        <tr><td><kbd>↑</kbd> <kbd>↓</kbd> at an aisle's end</td><td>Go to the next aisle</td></tr>
+        <tr><td><kbd>Space</kbd> under a machine</td><td>Empty its coin box, or fix it if it is broken</td></tr>
+        <tr><td><kbd>↓</kbd> under a place</td><td>Open the shop for that place</td></tr>
+        <tr><td>In the shop</td><td><kbd>↑</kbd> <kbd>↓</kbd> choose a line, <kbd>Space</kbd> does it, <kbd>←</kbd> <kbd>→</kbd> turn the catalogue's pages</td></tr>
+        <tr><td>On the title</td><td><kbd>↑</kbd> <kbd>↓</kbd> choose, <kbd>←</kbd> <kbd>→</kbd> change, <kbd>Space</kbd> starts</td></tr>
+      </table>
+      <p class="keys">Click the screen first, so the keys go to the game. A gamepad works too.</p>
+      <h3>Console</h3>
+      <div class="switches" role="group" aria-label="Console switches">
+        <button class="btn" id="select" type="button" disabled>SELECT</button>
+        <button class="btn" id="reset" type="button" disabled>RESET</button>
+      </div>
+      <p class="keys">RESET goes back to the title. On the title, SELECT changes the level.</p>
+    </div>
+  </div>
+</section>
+
+<section id="rules">
+  <h2>How to play</h2>
+  <p>The room has three rows of six places and starts empty. Walk under a place and pull the stick down to open the shop. Time stops while you shop.</p>
+  <div class="shots">
+    <figure><img src="pictures/title.png" width="640" height="424" alt="The title screen, with the level set to normal and the sound on"><figcaption>Three levels. Easy starts you with more cash and lower rent.</figcaption></figure>
+    <figure><img src="pictures/shop.png" width="640" height="424" alt="The shop: cash and debt at the top, a machine with its cost and pull, and a menu to buy, turn the page, borrow, repay or go back"><figcaption>The shop. Pull is how strongly a machine draws the crowd.</figcaption></figure>
+    <figure><img src="pictures/floor.png" width="640" height="424" alt="The floor with three machines, a child playing and the attendant"><figcaption>The floor. The date and the cash are along the top.</figcaption></figure>
+  </div>
+  <ul class="facts">
+    <li><b>Coin boxes fill</b>A full box takes no more coins and the machine stands idle. Walk under it and press fire to empty it into the till.</li>
+    <li><b>Machines break</b>Wear will stop one, and now and then a troublemaker comes in to kick one. Stand under it to see him off. Fixing a machine costs $30 and a little time.</li>
+    <li><b>Pull fades</b>A new machine draws a crowd and an old one does not. New kinds come out through the three years. Sell the old ones while they are worth something.</li>
+    <li><b>25c or 50c</b>A strong machine will stand the higher price. A weak one will stand empty at it.</li>
+    <li><b>The loan</b>Borrow $500 at a time, up to a limit. Interest is charged monthly.</li>
+    <li><b>The rent</b>Due at each month's end, and it goes up each year. What the till cannot pay is added to the loan. If the loan passes its limit, the doors close.</li>
+  </ul>
+</section>
+
+<section id="download">
+  <h2>Download</h2>
+  <p>The cartridge file runs in a 2600 emulator such as Stella, or on a real console through a flash cartridge such as a Harmony. It is a 32K cartridge with a Superchip (type F4SC), for NTSC consoles.</p>
+  <div class="buttons">
+    <a class="btn primary" href="arcade.bin" download>Cartridge file <small>arcade.bin · 32 KB</small></a>
+    <a class="btn" href="https://github.com/retroverse-studios/keepers/tree/main/games/01-arcade">Source <small>MIT</small></a>
+    <a class="btn" href="https://github.com/retroverse-studios/keepers/blob/main/games/01-arcade/docs/01-spec.md">The rules in full</a>
+  </div>
+  <p class="keys">In Stella: the arrow keys walk, <kbd>Space</kbd> is fire, <kbd>F1</kbd> is SELECT and <kbd>F2</kbd> is RESET. If Stella does not pick the cartridge type itself, set it to F4SC in the game's properties.</p>
+  <div class="buttons">
+    <a class="btn" href="../">See the whole series</a>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  <p>The series idea and the game ideas are Michael Borck's. The specs, the code, the sound, the test tools and these pages were developed with the help of generative AI models, working under his direction. He reviewed, edited and approved the work. <a href="https://github.com/retroverse-studios/keepers/blob/main/AI-USE.md">How AI is used</a>.</p>
+  <p>Code under the MIT licence. Text © Michael Borck, CC BY-NC 4.0. The browser player is <a href="https://github.com/6502ts/6502.ts">6502.ts</a> by Christian Speckner, MIT licence. Atari and Atari 2600 are trademarks of Atari Interactive, Inc. This is an independent project, not made or endorsed by Atari.</p>
+  <p><a href="https://retroverse.studio">RetroVerse Studios</a> · <a href="https://2600.retroverse.studio/">More 2600 games</a> · <a href="https://worlds.retroverse.studio/">Cartridge Worlds</a></p>
+</div></footer>
+
+<script src="../player/player.js"></script>
+<script>
+(function () {
+  var screen = document.getElementById('screen');
+  var cover = document.getElementById('cover');
+  var power = document.getElementById('power');
+  var status = document.getElementById('status');
+  var reset = document.getElementById('reset');
+  var select = document.getElementById('select');
+  if (!window.KeepersPlayer) {            // the player's script did not arrive
+    power.disabled = true;
+    status.textContent = 'The player did not load. Reload the page to try again.';
+    return;
+  }
+  var player = window.KeepersPlayer.mount({
+    canvas: document.getElementById('tv'),
+    rom: 'arcade.bin',
+    worker: '../player/worker.js',
+    keys: screen
+  });
+
+  power.addEventListener('click', function () {
+    power.disabled = true;
+    status.textContent = 'Loading...';
+    player.start().then(function () {
+      cover.hidden = true;
+      [reset, select].forEach(function (b) { b.disabled = false; });
+      screen.focus();
+    }).catch(function (e) {
+      power.disabled = false;
+      status.textContent = 'The emulator could not start: ' + e.message;
+    });
+  });
+
+  // RESET and SELECT are held while the button is down, as on the console,
+  // and for a tenth of a second at least: the game reads them once a frame.
+  function hold(button, set) {
+    var since = 0, isDown = false;
+    function down(e) { e.preventDefault(); if (!isDown) { isDown = true; since = Date.now(); set(true); } }
+    function up() {
+      if (!isDown) return;
+      isDown = false;
+      setTimeout(function () { set(false); }, Math.max(0, 100 - (Date.now() - since)));
+      screen.focus();
+    }
+    button.addEventListener('pointerdown', down);
+    button.addEventListener('pointerup', up);
+    button.addEventListener('pointerleave', up);
+    button.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') down(e); });
+    button.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') up(); });
+  }
+  hold(reset, player.reset);
+  hold(select, player.select);
+
+  // Keep the arrow keys and Space for the game while the screen has focus.
+  screen.addEventListener('keydown', function (e) {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].indexOf(e.key) >= 0) e.preventDefault();
+  });
+  screen.addEventListener('click', function () { screen.focus(); });
+  window.addEventListener('resize', function () { player.resize(); });
+})();
+</script>
+</body>
+</html>

@@ -2,7 +2,9 @@
 
 Five management games for the Atari 2600. In each one you keep something going: an arcade, a railway, a park, a town, a colony. You are a small figure who walks to whatever needs doing, month by month, and tries to keep the place open. Michael chose the series name on 2026-12-12. The game names are working titles.
 
-**Status, 2026-12-12:** five briefs. The arcade, first to be built, has its rules written and playable in a terminal. No cartridge code yet.
+**[The site](https://keepers.retroverse.studio/)** has a page for each game, and **[The Arcade](https://keepers.retroverse.studio/arcade/)** can be played there in the browser.
+
+**Status, 2026-12-12:** five briefs. The arcade, first to be built, is a whole game on a cartridge, in an early build: title, shop, rules and sound. The other four are briefs only.
 
 | # | Folder | You run | Brief |
 | --- | --- | --- | --- |
@@ -25,10 +27,19 @@ The reasons are in [`docs/decisions.md`](docs/decisions.md).
 - A Python version of each game first. The cartridge is then checked against it.
 - Shared code lives in [`shared/`](shared/README.md), and is moved there only once a second game needs it.
 
+## Who made this, and how
+
+The series idea and the game ideas are Michael Borck's. The specs, the code, the sound, the tests and the site are made with the help of generative AI models, working under his direction. He reviewed, edited and approved the work. [`AI-USE.md`](AI-USE.md) has the full account, with how the work is checked.
+
 ## Layout
 
 ```
-docs/       decisions for the whole series
+docs/       decisions for the whole series, and later.md, the list of extras
 shared/     code that more than one game uses
 games/      one folder per game, each with a BRIEF.md
+site/       the web site: the series page and a page per game with a browser player
 ```
+
+`site/player` is the 6502.ts emulator, built from `site/player-src` with `npm install && npm run build`. In `games/01-arcade`, `make site` copies the cartridge file to its page. The site is static: `site/` is served as it is, at keepers.retroverse.studio.
+
+Code is under the MIT licence (`LICENSE`). The written text is CC BY-NC 4.0 (`LICENSE-DOCS`).

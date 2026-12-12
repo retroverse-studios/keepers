@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keepers</title>
+<meta name="description" content="Five management games for the Atari 2600. In each you keep something going: an arcade, a railway, a park, a town, a colony. The first, The Arcade, plays in the browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%230c0a10%27/%3E%3Crect x=%274%27 y=%272%27 width=%278%27 height=%2712%27 fill=%27%23e8904c%27/%3E%3Crect x=%275%27 y=%274%27 width=%276%27 height=%274%27 fill=%27%230c0a10%27/%3E%3Crect x=%277%27 y=%2710%27 width=%272%27 height=%272%27 fill=%27%23fcd84c%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./">Keepers</a>
+  <nav>
+    <a href="#games">The five games</a>
+    <a href="#why">Why</a>
+    <a href="#how">How it is made</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+
+<section class="hero">
+  <div>
+    <p class="over">RetroVerse Studios · Five cartridges · Atari 2600</p>
+    <h1>Keepers</h1>
+    <p class="lede">Five management games for the Atari 2600. In each one you keep something going: an arcade, a railway, a park, a town, a colony.</p>
+    <p>You are a small figure who walks to whatever needs doing. The months go by, the rent comes due, and the job is to still be open at the end.</p>
+    <div class="buttons">
+      <a class="btn primary" href="arcade/">Play The Arcade <small>game 1, early build</small></a>
+      <a class="btn" href="#games">See all five</a>
+    </div>
+  </div>
+  <a href="arcade/"><img class="shot" src="arcade/pictures/floor.png" width="640" height="424" alt="The arcade floor on the 2600: three machines in a row, a child at one of them, and the attendant in the aisle below"></a>
+</section>
+
+<section id="games">
+  <h2>Five games</h2>
+  <p>Each game stands on its own. They share a way of playing and no story. The Arcade is the first and can be played now, in an early build. The names of the other four may change.</p>
+  <ol class="games">
+    <li class="live">
+      <a class="card-pic" href="arcade/"><img src="arcade/pictures/floor.png" width="640" height="424" alt="The arcade floor"></a>
+      <span class="no">01 · Early build</span>
+      <h3><a href="arcade/">The Arcade</a></h3>
+      <span class="what">A video arcade · 1981 to 1983</span>
+      <p>Buy machines, empty the coin boxes, fix what breaks, and pay the rent for three years while the crowd's taste moves on.</p>
+      <div class="buttons">
+        <a class="btn primary" href="arcade/#play">Play in the browser</a>
+        <a class="btn" href="arcade/#download">Download</a>
+      </div>
+    </li>
+    <li class="later">
+      <div class="soon" aria-hidden="true">Coming soon</div>
+      <span class="no">02 · Coming soon</span>
+      <h3>Branch Line</h3>
+      <span class="what">A small railway</span>
+      <p>Buy engines, choose what each train carries and where, and keep the line paying.</p>
+    </li>
+    <li class="later">
+      <div class="soon" aria-hidden="true">Coming soon</div>
+      <span class="no">03 · Coming soon</span>
+      <h3>Paddock</h3>
+      <span class="what">A dinosaur park</span>
+      <p>Visitors pay to see the animals. The animals must be fed, and kept in.</p>
+    </li>
+    <li class="later">
+      <div class="soon" aria-hidden="true">Coming soon</div>
+      <span class="no">04 · Coming soon</span>
+      <h3>Roadside</h3>
+      <span class="what">A town along one highway</span>
+      <p>A gas station, a diner, a motel, a drive-in. Passing cars stop if the town gives them a reason.</p>
+    </li>
+    <li class="later">
+      <div class="soon" aria-hidden="true">Coming soon</div>
+      <span class="no">05 · Coming soon</span>
+      <h3>Island</h3>
+      <span class="what">An island colony</span>
+      <p>A season at a time: plant, build, feed the people and get through the storms.</p>
+    </li>
+  </ol>
+</section>
+
+<section id="why">
+  <h2>Why</h2>
+  <p>Management games, the kind where you build a city or run a park, came to home computers after the 2600's best years. The console has 128 bytes of memory and draws its picture one line at a time, so it is not the obvious place for them.</p>
+  <p>Keepers is five tries at showing it can be done. Each cartridge is 32K with a Superchip, which adds 128 more bytes of memory. That is a cartridge type from the 2600's own time. There is no ARM chip in the cartridge doing the work: the console's 6507 runs every rule.</p>
+  <p>None of these is a remake. Each takes a kind of game and nothing from any one published game.</p>
+  <ul class="facts">
+    <li><b>You walk the floor</b>There is no pointer. To fix a machine you walk to it. Where you stand is the choice you are making.</li>
+    <li><b>Months, not seconds</b>Rent, loans and fashions move by the month. A game is a few years long.</li>
+    <li><b>Written twice</b>Each game's rules are written in Python first. The cartridge is then checked against that version, step by step.</li>
+    <li><b>Free</b>The cartridge files are free to download and the source is open.</li>
+  </ul>
+</section>
+
+<section id="how">
+  <h2>How it is made</h2>
+  <p>The series idea and the game ideas are Michael Borck's. He is a long-time watcher of the 2600 scene who makes things with AI, and not an expert programmer of the console. The methods these games draw their pictures with were worked out and published by the scene's programmers over many years.</p>
+  <p>The specs, the code, the sound, the test tools and these pages are developed with the help of generative AI models, working under his direction. He reviews, edits and approves the work, and decides what goes into the games.</p>
+  <div class="buttons">
+    <a class="btn" href="https://github.com/retroverse-studios/keepers">Source on GitHub</a>
+    <a class="btn" href="https://github.com/retroverse-studios/keepers/blob/main/AI-USE.md">How AI is used</a>
+    <a class="btn" href="https://michael-borck.github.io/design-the-game-direct-ai/">The book: Design the Game, Direct the AI</a>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  <p>The series idea and the game ideas are Michael Borck's. The specs, the code, the sound, the test tools and these pages were developed with the help of generative AI models, working under his direction. He reviewed, edited and approved the work. <a href="https://github.com/retroverse-studios/keepers/blob/main/AI-USE.md">How AI is used</a>.</p>
+  <p>Code under the MIT licence. Text © Michael Borck, CC BY-NC 4.0. The browser player is <a href="https://github.com/6502ts/6502.ts">6502.ts</a> by Christian Speckner, MIT licence. Atari and Atari 2600 are trademarks of Atari Interactive, Inc. This is an independent project, not made or endorsed by Atari.</p>
+  <p><a href="https://retroverse.studio">RetroVerse Studios</a> · <a href="https://2600.retroverse.studio/">More 2600 games</a> · <a href="https://worlds.retroverse.studio/">Cartridge Worlds</a></p>
+</div></footer>
+
+</body>
+</html>

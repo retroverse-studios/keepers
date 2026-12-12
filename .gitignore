@@ -10,6 +10,10 @@ build/
 
 # Release ROMs are distributed, not build outputs
 !downloads/*.bin
+!site/*/*.bin
+
+# The browser player's build tools (site/player is the built, committed output)
+node_modules/
 
 # Python tool caches
 __pycache__/
