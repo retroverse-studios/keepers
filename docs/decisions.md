@@ -89,3 +89,15 @@ Michael chose these before its rules were written.
 The picture, as described to him: five pens one above the other, one large animal in each, a fence that shows its wear, visitors on a path down one side and the keeper's lane down the other. No map and no pointer: he walks to a gate and pushes the stick in to open that pen's page.
 
 Two smaller choices were made in the rules and are open to change: the park holds one of each kind of animal, and neighbouring pens do not affect each other.
+
+## Roadside's first rules, 2026-12-13
+
+Written before Michael had seen them, so each is a proposal until he agrees.
+
+| Choice | Why |
+| --- | --- |
+| One screen of twelve lots, six on each side of the road. No scrolling | The series' rule of a small world seen whole. Six buildings in a row is what the arcade's kernel already draws, and scrolling a 48-dot strip was the brief's hard part |
+| 1950 to 1959. The bypass is announced in 1955 and opens in 1957 | Good years, lean years and debt, as in the first three games. The two years' warning gives the player something to decide: stop building, and pay for an exit sign |
+| The keeper serves the car at the door, and restocks. A hired hand serves but does not restock | A car that waits four seconds is the clock. It makes the walk matter, as the breakdowns, the trains and the fences do in the other games |
+| A served car may make one second stop, next door or across the road | The brief's "a diner beside a motel does better". It makes where a thing is built a choice |
+| Left out for now: night and day, houses, the rival town, the flood | A first cartridge with enough to do |

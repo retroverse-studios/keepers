@@ -11,7 +11,7 @@ Six management games for the Atari 2600. In each one you keep something going: a
 | 1 | `games/01-arcade` | A video arcade, 1981 to 1983 | [brief](games/01-arcade/BRIEF.md) |
 | 2 | `games/02-junction` | A country railway, 1890 to 1899 | [brief](games/02-junction/BRIEF.md), [rules](games/02-junction/docs/01-spec.md), [manual](games/02-junction/MANUAL.md) |
 | 3 | `games/03-paddock` | A dinosaur park, 1925 to 1934 | [brief](games/03-paddock/BRIEF.md), [rules](games/03-paddock/docs/01-spec.md), [manual](games/03-paddock/MANUAL.md) |
-| 4 | `games/04-roadside` | A town along one highway | [brief](games/04-roadside/BRIEF.md) |
+| 4 | `games/04-roadside` | A town along one highway | [brief](games/04-roadside/BRIEF.md), [rules](games/04-roadside/docs/01-spec.md) |
 | 5 | `games/05-island` | An island colony | [brief](games/05-island/BRIEF.md) |
 | 6 | `games/06-airfield` | A country airstrip | [brief](games/06-airfield/BRIEF.md) |
 

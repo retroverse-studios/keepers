@@ -2,7 +2,7 @@
 
 A management game for the Atari 2600. You build a town along one highway: a gas station, a diner, a motel, a drive-in. Passing cars stop if the town gives them a reason. "Roadside" is a working title.
 
-**Status, 2026-12-12:** this brief and nothing else. Fourth in the series; not started until the arcade plays.
+**Status, 2026-12-13:** the rules are written in Python and tuned with code players ([`docs/01-spec.md`](docs/01-spec.md)). There is no cartridge yet. Where this brief and the rules differ, the rules are the later word: the town is one screen of twelve lots and does not scroll, it is 1950 to 1959, and the bypass opens in 1957 and is the lean years, not the ending.
 
 The series rules are in [`../../docs/decisions.md`](../../docs/decisions.md). Everything here is a proposal.
 
