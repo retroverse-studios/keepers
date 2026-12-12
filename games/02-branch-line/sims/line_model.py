@@ -424,3 +424,36 @@ class Line:
             tr.state, tr.dwell = AT, DWELL
         elif tr.state == BACK and tr.pos == 0:
             tr.state = IN
+
+    # ---- for tools/compare.py: this game as the cartridge's memory holds it
+    def dump(self):
+        d = {"Rand": self.rand & 0xFF, "Rand+1": self.rand >> 8,
+             "Tick": self.tick, "Week": self.week, "Season": self.season,
+             "Cash": (self.cash // 10) & 0xFF, "Cash+1": (self.cash // 10) >> 8,
+             "Debt": (self.debt // 10) & 0xFF, "Debt+1": (self.debt // 10) >> 8,
+             "Takings": (self.takings // 10) & 0xFF, "Takings+1": (self.takings // 10) >> 8,
+             "LastTake": (self.last_takings // 10) & 0xFF, "LastTake+1": (self.last_takings // 10) >> 8,
+             "Short": int(self.short), "Broke": int(self.broke),
+             "Over": {None: 0, "closed": 1, "survived": 2}[self.over],
+             "Opened": sum(self.open), "Row": self.row, "MX": self.x, "Busy": self.busy,
+             "Job": {None: 0, "turn": 1, "service": 2, "mend": 3, "track": 4}[self.job[0] if self.job else None]}
+        if self.job:
+            d["JobT"] = self.job[1]
+        for t, tr in enumerate(self.trains):
+            d[f"TKIND+{t}"] = tr.kind if tr else 0xFF
+            d[f"TState+{t}"] = (tr.state | (0x80 if tr.broken else 0)) if tr else 0xFF
+            d[f"ORDER+{t}"] = self.order[t]
+            d[f"WASH+{t}"] = self.wash[t]
+            if tr:
+                d.update({f"TPos+{t}": tr.pos, f"TCond+{t}": tr.cond, f"TFIX+{t}": tr.fixes,
+                          f"TACC+{t}": tr.acc, f"TGOOD+{t}": tr.good, f"TN+{t}": tr.n,
+                          f"TDWELL+{t}": tr.dwell, f"TFAIL+{t}": tr.fail})
+        for i in range(5):
+            d[f"YARD+{i}"] = self.yard[i]
+            d[f"MADE+{i}"] = self.made[i]
+            d[f"KEEP+{i}"] = int(self.keep[i])
+            if i:
+                d[f"STOCK+{i}"] = self.stock[i]
+            for good in range(5):
+                d[f"GLUT+{i * 5 + good}"] = self.glut[i][good]
+        return d

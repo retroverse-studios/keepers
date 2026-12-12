@@ -15,9 +15,10 @@ class Master:
     """
 
     def __init__(self, walks=True, fires=True, service_at=150, routes=True, expand=True,
-                 pause=(99, 99), max_debt=7000, reserve=600):
+                 pause=(99, 99), max_debt=7000, reserve=600, office=True):
         self.walks, self.fires, self.service_at, self.routes = walks, fires, service_at, routes
         self.expand, self.pause, self.max_debt, self.reserve = expand, pause, max_debt, reserve
+        self.uses_office = office      # False: never opens the office, for a test
 
     # ---- the office
     def can_spend(self, g, amount):
@@ -79,7 +80,7 @@ class Master:
                 spots.append(g.wash[t])
             if tr and tr.state == IN:
                 spots.append(0)
-            if g.open[t] and not tr and self.expand:
+            if g.open[t] and not tr and self.expand and self.uses_office:
                 spots.append(0)              # go and see about an engine
             for spot in spots:
                 walk = abs(g.x - spot) if t == g.row else g.x + abs(t - g.row) * ROW_TICKS + spot
@@ -89,7 +90,7 @@ class Master:
     def act(self, g):
         if g.busy or not self.fires:
             return NONE, False
-        if g.x == 0:
+        if g.x == 0 and self.uses_office:
             self.office(g)
         if not self.walks:
             tr = g.trains[g.row]
@@ -107,7 +108,7 @@ class Master:
         if spot == 0:
             if not (tr and tr.state == IN):
                 return NONE, False
-            if self.service_at and tr.cond < self.service_at and g.service(t):
+            if self.uses_office and self.service_at and tr.cond < self.service_at and g.service(t):
                 return NONE, False
         return NONE, True
 
