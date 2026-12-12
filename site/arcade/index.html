@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Arcade · Keepers</title>
-<meta name="description" content="The Arcade, game 1 of Keepers: run a video arcade from 1981 to 1983 on an Atari 2600. Buy machines, empty the coin boxes, pay the rent. Play it in the browser or download the cartridge.">
+<meta name="description" content="The Arcade, game 1 of Keepers: can you survive the crash of '83? Run a video arcade from 1981 to 1983 on an Atari 2600. Buy machines, empty the coin boxes, pay the rent. Play it in the browser or download the cartridge.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%230c0a10%27/%3E%3Crect x=%274%27 y=%272%27 width=%278%27 height=%2712%27 fill=%27%23e8904c%27/%3E%3Crect x=%275%27 y=%274%27 width=%276%27 height=%274%27 fill=%27%230c0a10%27/%3E%3Crect x=%277%27 y=%2710%27 width=%272%27 height=%272%27 fill=%27%23fcd84c%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/site.css">
 </head>
@@ -26,8 +26,9 @@
   <div>
     <p class="over">Keepers · Game 1 of 5 · Early build</p>
     <h1>The Arcade</h1>
-    <p class="lede">January 1981. You have an empty room, a few thousand dollars and a loan. The rent is due at the end of every month.</p>
-    <p>Buy machines and the children come. Empty the coin boxes before they fill. Fix what breaks. Every machine's pull fades as newer ones come out, so yesterday's hit is next year's dust-gatherer. Stay open until the end of 1983.</p>
+    <p class="lede">Can you survive the crash of '83?</p>
+    <p>January 1981. You have an empty room, a few thousand dollars and a loan. The rent is due at the end of every month.</p>
+    <p>Buy machines and the children come. Empty the coin boxes before they fill. Fix what breaks. Every machine's pull fades as newer ones come out, so yesterday's hit is next year's dust-gatherer. The crowds peak in 1982. Then they thin, month by month, to a tenth of what they were. Stay open until the end of 1983.</p>
     <div class="buttons">
       <a class="btn primary" href="#play">Play in the browser</a>
       <a class="btn" href="#rules">How to play</a>
@@ -39,7 +40,7 @@
 
 <section id="play">
   <h2>Play in the browser</h2>
-  <p>This is an early build. The whole game is there, and it has rough edges: the machines are simple drawings and there is no score at the end yet. It was last changed on 12 December 2026.</p>
+  <p>This is an early build. The whole game is there, and it has rough edges: the machines are simple drawings. It was last changed on 12 December 2026.</p>
   <div class="player">
     <div class="screen" id="screen" tabindex="0" aria-label="The game screen. Click it, then use the arrow keys and Space.">
       <canvas id="tv"></canvas>
@@ -88,6 +89,7 @@
     <li><b>Where it stands</b>A machine draws the same wherever you put it. But an aisle holds three children, so spread your machines over the rows.</li>
     <li><b>25c or 50c</b>A strong machine will stand the higher price. A weak one will stand empty at it.</li>
     <li><b>The loan</b>Borrow $500 at a time from the books, up to a limit. Interest is charged monthly.</li>
+    <li><b>The end</b>Close, or reach the end of 1983, and you get a rank from what the place is worth, from IN THE RED up to ARCADE KING, and badges: DEBT FREE, NEVER SHORT, GOOD NAME, EVERY KIND.</li>
     <li><b>The rent</b>Due at each month's end, and it goes up each year. What the till cannot pay is added to the loan. If the loan passes its limit, the doors close.</li>
   </ul>
 </section>

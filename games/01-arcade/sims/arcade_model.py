@@ -48,6 +48,10 @@ COIN = 10                    # dollars a quarter on screen stands for
 BOX_MAX = 32                 # quarters a coin box holds
 PLAY_TICKS = 14
 FIX_TICKS, FIX_COST = 24, 30
+RANK_WORTH = [0, 2500, 5000, 8000]  # the least an arcade is worth for each rank above the lowest
+RANKS = ["IN THE RED", "GETTING BY", "SOLID TRADE", "LOCAL LEGEND", "ARCADE KING",
+         "GONE IN 1981", "GONE IN 1982", "GONE IN 1983"]
+GOOD_NAME = 250              # the name a GOOD NAME badge wants; it starts at 128
 FIXED_CONDS = [224, 212, 200, 188]   # the condition a repair restores: less each time
 EMPTY_TICKS = 4
 STEP_TICKS, AISLE_TICKS = 2, 4
@@ -113,6 +117,8 @@ class Arcade:
         self.over = None                 # None, "closed" or "survived"
         self.log = []                    # one line of accounts a month
         self.last_takings = 0
+        self.short = False           # a month's costs once went on the debt
+        self.kinds = 0               # one bit for each kind of machine ever bought
         self.takings = 0
         self._day_start()
 
@@ -134,6 +140,7 @@ class Arcade:
             return False
         self.cash -= price
         self.slots[slot] = Machine(kind)
+        self.kinds |= 1 << kind
         return True
 
     def sell(self, slot):
@@ -165,6 +172,19 @@ class Arcade:
     def worth(self):
         return (self.cash - self.debt + sum(resale(m.kind, self.month) + m.box * COIN
                                             for m in self.slots if m))
+
+    # ---- the end of the game: a rank and some badges
+    def rank(self):
+        """0-4 for an arcade still open, by what it is worth; 5-7 for one
+        that closed, by the year."""
+        if self.over == "closed":
+            return 5 + self.month // 12
+        return sum(self.worth() >= w for w in RANK_WORTH)
+
+    def badges(self):
+        return [name for name, won in (("DEBT FREE", self.debt == 0), ("NEVER SHORT", not self.short),
+                                       ("GOOD NAME", self.rep >= GOOD_NAME),
+                                       ("EVERY KIND", self.kinds == (1 << len(KINDS)) - 1)) if won]
 
     # ---- one tick
     def step(self, stick=NONE, fire=False):
@@ -204,6 +224,7 @@ class Arcade:
         if self.cash < 0:
             self.debt -= self.cash
             self.cash = 0
+            self.short = True
         self.log.append((self.month, self.takings, rent + power + interest,
                          self.cash, self.debt, self.rep, n))
         self.last_takings = self.takings
@@ -357,6 +378,7 @@ class Arcade:
              "Cash": (self.cash // 10) & 0xFF, "Cash+1": (self.cash // 10) >> 8 & 0xFF,
              "Debt": (self.debt // 10) & 0xFF, "Debt+1": (self.debt // 10) >> 8,
              "Takings": (self.takings // 10) & 0xFF, "Takings+1": (self.takings // 10) >> 8,
+             "Short": int(self.short), "Kinds": self.kinds,
              "LastTake": (self.last_takings // 10) & 0xFF, "LastTake+1": (self.last_takings // 10) >> 8,
              "Rep": self.rep, "Rate": self.rate,
              "Over": {None: 0, "closed": 1, "survived": 2}[self.over],

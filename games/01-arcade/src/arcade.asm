@@ -63,6 +63,8 @@ Cash            ds 2            ; tens of dollars, signed
 Debt            ds 2
 Takings         ds 2            ; this month
 LastTake        ds 2            ; and last month
+Short           ds 1            ; not 0: a month's costs once went on the debt
+Kinds           ds 1            ; a bit for each kind of machine ever bought
 Rep             ds 1            ; the arcade's name
 Rate            ds 1            ; chance in 256 a tick that a child arrives
 Over            ds 1            ; 0 open, 1 closed, 2 survived
@@ -137,6 +139,10 @@ ShShow          = MaskA         ; the kind named on screen
 ShPrice         = MaskB         ; 0 the machine costs 25c a play, 1 50c
 ShPage          = Temp          ; 1: the books are on screen
 ShBroken        = AisleCnt+2    ; not 0: the machine is broken
+; The end screen borrows these.
+ERank           = KindT         ; the rank, as tools/make_tables.py lists them
+EFrames         = StickNow      ; frames since the game ended
+EPrev           = Total         ; fire held last frame
 T48Ptr          = MPtr          ; the strip borrows the machines' pointers
 T48Line         = TmpC0
 T48Tmp          = TmpC1
@@ -281,6 +287,9 @@ RetV            = $FFE2         ; and the ways back
 RetO            = $FFE8
 RetI            = $FFEE         ; ends at $FFF3, the last byte before the switches
 Reset           = $FFCA
+CallSums        = $FF88         ; from bank 0: the end screen's sums, in bank 4,
+CallEnd         = $FF8E         ; which go on to the end screen, in bank 6,
+RetEnd          = $FF94         ; which leaves for the title
 CallShop        = $FF9A         ; from bank 0: the shop's screens, in bank 5
 RetShop         = $FFA0
 CallOp          = $FFA6         ; from bank 5: the shop's sums, in bank 4
@@ -396,8 +405,14 @@ RetS            = $FFC4
         ENDM
 
         MAC BANK_END
-        ORG {1}*$1000+$F9A
-        RORG $FF9A
+        ORG {1}*$1000+$F88
+        RORG $FF88
+        lda $FFF8               ; CallSums
+        jmp EndSums
+        lda $FFFA               ; CallEnd
+        jmp EndScreen
+        lda $FFF4               ; RetEnd
+        jmp ToTitle
         lda $FFF9               ; CallShop
         jmp Shop
         lda $FFF4               ; RetShop
@@ -515,7 +530,14 @@ Bottom
         jmp CallO
 OBack
         jsr Plan
-        lda ShopOpen            ; the shop has its own frames, in bank 2
+        lda Over                ; the game is over: after a moment, the end screen
+        beq .going
+        inc EFrames
+        lda EFrames
+        cmp #150
+        bcc .going
+        jmp CallSums
+.going  lda ShopOpen            ; the shop has its own frames, in bank 5
         beq .floor
         jmp CallShop
 .floor
@@ -1252,6 +1274,8 @@ MonthEnd
         lda #0
         sta Cash
         sta Cash+1
+        lda #1
+        sta Short
 .paid   lda #SND_MONTH
         jsr Sfx
         lda Takings
@@ -2043,7 +2067,11 @@ ShopOp
         bmi .toInfo             ; cannot pay
         sta Cash+1
         sty Cash
-        lda ShKind
+        ldy ShKind
+        lda Kinds
+        ora Bit4,y
+        sta Kinds
+        tya
         sta SC_W+MKIND,x
         lda #255
         sta SC_W+MCOND,x
@@ -2333,7 +2361,18 @@ ShopOp
 
         ; ---- step four, the books: what the place is worth. The cash, less
         ; the debt, and every machine at its second-hand price with its coins.
-.infoD  sec
+.infoD  jsr .sum
+        lda M1
+        sta T0
+        lda M2
+        sta T1
+        ldx #ShNum+12
+        jsr NumDisp4
+        lda #0
+        jmp .setAct
+
+; M1, M2 = what the arcade is worth, in tens of dollars.
+.sum    sec
         lda Cash
         sbc Debt
         sta M1
@@ -2362,14 +2401,45 @@ ShopOp
         inc M2
 .bare   dex
         bpl .worth
+        rts
+
+; EndSums: the game is over. Work out the months it lasted, what the place
+; is worth and its rank, then go to the end screen.
+EndSums
+        ldx Month
+        inx
+        txa
+        ldx #ShNum
+        jsr .small
+        jsr .sum
+        ldx Month
+        lda YearOf4,x
+        clc
+        adc #5                  ; closed: ranked by the year
+        ldy Over
+        cpy #1
+        beq .ranked
+        lda #0                  ; still open: by what it is worth
+        ldy M2
+        bmi .ranked
+        ldx #1                  ; not in the red: one rank up for each mark passed
+.rank   lda M1
+        cmp Rank4Lo-1,x
+        lda M2
+        sbc Rank4Hi-1,x
+        bcc .got
+        inx
+        cpx #4
+        bne .rank
+.got    txa
+.ranked sta ERank
         lda M1
         sta T0
         lda M2
         sta T1
         ldx #ShNum+12
         jsr NumDisp4
-        lda #0
-        jmp .setAct
+        jmp CallEnd
 
 ; A = what a machine of kind Y sells for this month, in tens of dollars.
 .raw    clc
@@ -2825,9 +2895,177 @@ MenuActs    .byte 1, 6, 4, 20, 21       ; the shop: buy, next page, borrow, the 
 
         BANK_END 5
 
-; ============================== banks 6 and 7, empty for now
-BANKN   SET 6
-        REPEAT 2
+; ============================== bank 6: the end screen
+        BANK_START 6
+
+EText48 TEXT48_BODY
+ESetLine SETLINE ELineLo, ELineHi
+
+; ELabelNum: a label and a number, as LabelNum in bank 5.
+        SUBROUTINE
+ELabelNum
+        lda ELabHi,x
+        sta T48Ptr+1
+        sta T48Ptr+3
+        sta T48Ptr+5
+        lda ELabLo,x
+        sta T48Ptr
+        clc
+        adc #5
+        sta T48Ptr+2
+        adc #5
+        sta T48Ptr+4
+        ldx $00,y
+        lda EnSignLo,x
+        sta T48Ptr+6
+        lda EnSignHi,x
+        sta T48Ptr+7
+        ldx $01,y
+        lda EnPairLo,x
+        sta T48Ptr+8
+        lda EnPairHi,x
+        sta T48Ptr+9
+        ldx $02,y
+        lda EnLastLo,x
+        sta T48Ptr+10
+        lda EnLastHi,x
+        sta T48Ptr+11
+        rts
+
+; EDraw: line X of the words, in colour T2, or thirteen empty lines if A is 0.
+        SUBROUTINE
+EBadge  bne EDraw
+        ldx #13
+.gap    sta WSYNC
+        dex
+        bne .gap
+        rts
+EDraw   jsr ESetLine
+EShow   sta WSYNC
+        nop
+        lda T2                  ; three cycles: the text must be reached at cycle 11
+        jsr EText48
+        rts
+
+; ---- the end screen: still open or closed, how long it lasted, what the
+; place is worth, a rank, and a badge for each thing done well. Fire goes
+; to the title.
+        SUBROUTINE
+EndScreen
+        lda #0
+        sta AUDV0
+        sta EFrames
+        lda #$FF
+        sta EPrev
+        jmp EndLoop
+        ALIGN 8                 ; keeps the waits inside one page
+EndLoop
+        FRAME_START
+        inc EFrames
+        ldx #0
+        lda INPT4
+        bmi .noFire
+        inx
+.noFire txa
+        tay
+        eor EPrev
+        and #1
+        sty EPrev
+        beq .stay
+        tya
+        beq .stay
+        jmp RetEnd              ; fire, newly pressed
+.stay
+        VBLANK_END
+        lda #227
+        sta TIM64T
+        ldx #$C0                ; green for an arcade still open, red for one that closed
+        lda Over
+        cmp #1
+        bne .bk
+        ldx #$40
+.bk     stx COLUBK
+        TGAP 8
+        lda #$0E
+        sta T2
+        ldx #LINE_OPEN
+        lda Over
+        cmp #1
+        bne .head
+        ldx #LINE_SHUT
+.head   jsr EDraw
+        TGAP 6
+        lda #$0A
+        sta T2
+        ldx #0
+        ldy #ShNum
+        jsr ELabelNum
+        jsr EShow
+        ldx #1
+        ldy #ShNum+12
+        jsr ELabelNum
+        jsr EShow
+        TGAP 6
+        lda #$1E
+        sta T2
+        ldx ERank
+        jsr EDraw
+        TGAP 6
+        lda #$0C
+        sta T2
+        ldx #LINE_DEBTFREE
+        ldy #1
+        lda Debt
+        ora Debt+1
+        beq .b1
+        dey
+.b1     tya
+        jsr EBadge
+        ldx #LINE_NEVERSHORT
+        ldy #1
+        lda Short
+        beq .b2
+        dey
+.b2     tya
+        jsr EBadge
+        ldx #LINE_GOODNAME
+        ldy #1
+        lda Rep
+        cmp #GOOD_NAME
+        bcs .b3
+        dey
+.b3     tya
+        jsr EBadge
+        ldx #LINE_EVERYKIND
+        ldy #1
+        lda Kinds
+        cmp #ALL_KINDS
+        beq .b4
+        dey
+.b4     tya
+        jsr EBadge
+        TGAP 8
+        ldx #LINE_AGAIN
+        lda EFrames
+        and #$20
+        jsr EBadge
+        jmp EWait
+        ALIGN 16                ; keeps the waits inside one page
+EWait
+.bottom bit TIMINT
+        bpl .bottom
+        sta WSYNC
+        OVERSCAN_START
+        OVERSCAN_END
+        jmp EndLoop
+
+        INCLUDE "gen/tables6.inc"
+
+        BANK_END 6
+
+; ============================== bank 7, empty for now
+BANKN   SET 7
+        REPEAT 1
         BANK_START BANKN
         BANK_END BANKN
 BANKN   SET BANKN+1

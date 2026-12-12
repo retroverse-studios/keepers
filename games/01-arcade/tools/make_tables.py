@@ -432,6 +432,10 @@ def main():
         table(f, "LevelBase4", [0, A.MONTHS, 2 * A.MONTHS])
         table(f, "Credit4Lo", [lv["credit"] // 10 & 255 for lv in A.LEVELS])
         table(f, "Credit4Hi", [lv["credit"] // 10 >> 8 for lv in A.LEVELS])
+        table(f, "Bit4", [1 << k for k in range(8)])
+        table(f, "Rank4Lo", [w // 10 & 255 for w in A.RANK_WORTH[1:]], "tens of dollars")
+        table(f, "Rank4Hi", [w // 10 >> 8 for w in A.RANK_WORTH[1:]])
+        table(f, "YearOf4", [m // 12 for m in range(A.MONTHS)])
 
     with open(os.path.join(out, "tables5.inc"), "w") as f:
         f.write("; Made by tools/make_tables.py. Do not edit. The shop's words and pictures, bank 5.\n")
@@ -464,6 +468,27 @@ def main():
         f.write("ShopPicLo\n        .byte " + ", ".join(f"<ShopPic{k}" for k in range(len(KINDS))) + "\n")
         f.write("ShopPicHi\n        .byte " + ", ".join(f">ShopPic{k}" for k in range(len(KINDS))) + "\n")
         assert A.FIX_COST == 30, "the shop's FIX IT line says $30"
+
+    with open(os.path.join(out, "tables6.inc"), "w") as f:
+        f.write("; Made by tools/make_tables.py. Do not edit. The end screen's words, bank 6.\n")
+        f.write(f"GOOD_NAME = {A.GOOD_NAME}\nALL_KINDS = {(1 << len(KINDS)) - 1}\n")
+        cells = Cells()
+        number_cells(cells, "En")
+        cells.emit(f, "ECell")
+        assert len(A.RANKS) == 8
+        lines = [(f"RANK{i}", r.center(12)) for i, r in enumerate(A.RANKS)]
+        lines += [("OPEN", " STILL OPEN "), ("SHUT", "   CLOSED   "),
+                  ("DEBTFREE", " DEBT FREE  "), ("NEVERSHORT", "NEVER SHORT "),
+                  ("GOODNAME", " GOOD NAME  "), ("EVERYKIND", " EVERY KIND "),
+                  ("AGAIN", " PRESS FIRE ")]
+        emit_lines(f, lines, "ELine")
+        f.write("\n        ALIGN 256\n")
+        for i, name in enumerate(["MONTHS", "WORTH "]):
+            f.write(f"ELab{i}    ; \"{name}\"\n")
+            for c in range(3):
+                f.write("        .byte " + ", ".join(f"${v:02X}" for v in cell(name[2 * c:2 * c + 2])) + "\n")
+        f.write("ELabLo\n        .byte <ELab0, <ELab1\nELabHi\n        .byte >ELab0, >ELab1\n")
+        assert A.RANK_WORTH[0] == 0
 
     with open(os.path.join(out, "tables3.inc"), "w") as f:
         f.write("; Made by tools/make_tables.py. Do not edit. The title screen's words, bank 3.\n")

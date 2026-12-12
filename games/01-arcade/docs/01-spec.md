@@ -189,7 +189,7 @@ The code players never tire and always walk the shortest way. A person will do w
 - Random numbers come from one 16-bit shift register, drawn in the same order by both.
 - A tick's work is cut into eight parts over four frames, so no frame runs long. The list is at the top of `src/arcade.asm`.
 - Memory: 126 of the Superchip's 128 bytes (machines 72, children 36, scratch 18) and about 100 of the console's 128.
-- Of the cartridge's eight banks, six are in use: the floor's picture in bank 0, the rules in bank 1, the status strip in bank 2, the title screen in bank 3, the shop's sums in bank 4 and its three screens in bank 5.
+- Of the cartridge's eight banks, seven are in use: the floor's picture in bank 0, the rules in bank 1, the status strip in bank 2, the title screen in bank 3, the shop's and the end's sums in bank 4, the shop's three screens in bank 5 and the end screen in bank 6.
 
 ## Not decided
 
@@ -197,6 +197,29 @@ The code players never tire and always walk the shortest way. A person will do w
 2. Saving a game.
 3. What the bottom of the screen shows: the arcade's name as a bar, messages, or both.
 
+## The end
+
+The game ends when the debt passes the credit limit, or at the end of December 1983. The floor stays on screen for two and a half seconds with CLOSED or STILL OPEN in the strip. Then the end screen, red for closed and green for still open, shows how many months the arcade lasted, what it is worth, a rank, and a badge for each thing done well. Fire goes to the title.
+
+| Still open, and worth | Rank |
+| --- | --- |
+| less than nothing | IN THE RED |
+| $0 or more | GETTING BY |
+| $2,500 or more | SOLID TRADE |
+| $5,000 or more | LOCAL LEGEND |
+| $8,000 or more | ARCADE KING |
+
+An arcade that closed is ranked by the year: GONE IN 1981, 1982 or 1983.
+
+| Badge | For |
+| --- | --- |
+| DEBT FREE | Nothing owed at the end |
+| NEVER SHORT | The till paid every month's costs in full |
+| GOOD NAME | The arcade's name at 250 or more of 255 |
+| EVERY KIND | Having bought each of the eight kinds of machine at least once |
+
+On normal the careful code player mostly ends at GETTING BY or SOLID TRADE, with GOOD NAME. It never earns NEVER SHORT.
+
 ## Not built
 
-The score at the end, a ledger for each machine (what it cost and has earned: the Superchip has no memory left for it), the door, a child seen walking, and a machine's screen changing while it is played. The picture rolls for two frames as a game starts from the title.
+A ledger for each machine (what it cost and has earned: the Superchip has no memory left for it), the door, a child seen walking, and a machine's screen changing while it is played. The picture rolls for a frame or two as a game starts from the title and as the end screen comes and goes. The end screen's rank is worked out on the cartridge only, and is checked by looking, not by `tools/compare.py`.
