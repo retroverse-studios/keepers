@@ -34,7 +34,7 @@ Your job is to still be open on the last day of 1934.
 
 The screen shows five pens, one above the other. Each pen has its **gate** at the left, where you feed the animal, and its **fence** at the right, beside the path the visitors walk. A pen you have not built yet is drawn faintly.
 
-Along the top are the season, the year and the cash in the till. Along the bottom is the queue at the gate: the more people in it, the more the park took last week.
+Along the top are the season, the year and the cash in the till. Along the bottom are the visitors: one to six figures, each standing for about 80 people who came last week. There are none while the path is cleared.
 
 | Stick | What you do |
 | --- | --- |
@@ -66,11 +66,11 @@ Feeding and mending are never refused for want of money. If the till is empty th
 | Animal | For sale from | Price | Draws | A feed | Hard on fences | Eats | Hands' wages a season |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Iguanodon | 1925 | $1,500 | 28 | $30 | A little | Plants | $200 |
-| Stegosaur | 1925 | $2,500 | 20 | $50 | A little | Plants | $400 |
-| Triceratops | 1925 | $4,000 | 22 | $80 | Some | Plants | $800 |
-| Brachiosaur | 1926 | $6,000 | 26 | $200 | Some | Plants | $1,400 |
-| Allosaur | 1926 | $8,000 | 32 | $150 | Very | Meat | $1,800 |
-| Tyrannosaur | 1928 | $12,000 | 38 | $250 | Very | Meat | $2,600 |
+| Stegosaur | 1925 | $2,500 | 18 | $50 | A little | Plants | $400 |
+| Triceratops | 1925 | $4,000 | 20 | $80 | Some | Plants | $800 |
+| Brachiosaur | 1926 | $6,000 | 22 | $200 | Some | Plants | $1,400 |
+| Allosaur | 1926 | $8,000 | 26 | $150 | Very | Meat | $1,800 |
+| Tyrannosaur | 1928 | $12,000 | 30 | $250 | Very | Meat | $2,600 |
 
 A pen holds one animal, and the park has one of each kind at most. **Draw** is how many people the animal brings in.
 
@@ -100,7 +100,7 @@ If the till cannot pay for an animal, a fence or a pen, the top of the page says
 
 ![The books](../../site/paddock/pictures/books.png)
 
-Cash, debt, the costs due at the season's end, takings this season, what the park is worth, and the park's good name as a number up to 99.
+Cash, debt, the costs due at the season's end, all the money taken this season, how much of that came from the stalls, what the park is worth, and the park's good name as a number up to 99.
 
 - **TICKET** changes the price of a ticket, $1 to $4. **FAIR** is the price the visitors think fair for what there is to see.
 - **BORROW** and **REPAY** move $500 at a time.
@@ -146,6 +146,8 @@ Each week the gate takes money. How much depends on:
 - **the animals**: the sum of their draws, with a hungry or sick animal at a quarter less and a loose one at nothing;
 - **the park's good name**;
 - **the ticket**: a dearer ticket brings fewer people, but more money that week.
+
+**The stalls.** The park has its stalls, shows and rides, and you do not run them. The more animals there are worth seeing, the longer a visitor stays and the more he spends: a sixteenth of a dollar for each animal that is in its pen, fed and well. A hungry, sick or loose animal earns nothing at the stalls. In a full park the stalls bring in about a third as much again as a $1 ticket.
 
 The park's name rises a little in every week when all is well. It stands still while an animal is hungry. It falls when an animal is starving, sick or loose, and it falls faster when the ticket is above the fair price. An escape, a frightened crowd, a visitor hurt and an animal's death all take it down at once.
 
@@ -209,7 +211,7 @@ Press fire on the end screen to go back to the title.
 6. Keep the ticket at the fair price. A dearer ticket pays this week and costs the park's name every week.
 7. Buy in spring, with summer's crowds ahead, never in autumn. And buy nothing big from the middle of 1929: a park that goes into 1930 with a new loan seldom comes out.
 8. In the slump, sell an animal before the till runs short. Half its price is in the till, its wages stop, and the pen can be filled again when the crowds come back.
-9. The tyrannosaur draws a third more than the iguanodon and costs thirteen times the wages. It pays in a good summer and nowhere else.
+9. The tyrannosaur draws little more than the iguanodon and costs thirteen times the wages. It earns its keep at the stalls, as one more animal to see, and only in a good summer.
 10. If a meat-eater is out and you are far away, clear the path. A lost week of gate money is cheaper than a visitor hurt.
 11. The wardens cost $400. They are worth it when two animals are out, or when the one that is out is faster than you.
 

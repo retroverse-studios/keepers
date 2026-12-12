@@ -363,7 +363,7 @@ def main():
                   ("WARDENS", f"WARDENS ${M.WARDEN_FEE}".ljust(12))]
         emit_lines(f, lines, "SLine")
         labels = ["CASH", "DEBT", "COST", "TAKEN", "WORTH", "NAME", "DRAW", "WAGES", "HUNGER", "FENCE", "SELL",
-                  "TIMBER", "STEEL", "TICKET", "FAIR", " SHORT"]
+                  "TIMBER", "STEEL", "TICKET", "FAIR", " SHORT", "STALLS"]
         assert len(labels) <= 17, "a page of labels"
         f.write("\n        ALIGN 256\n")
         for i, name in enumerate(labels):

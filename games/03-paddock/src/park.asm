@@ -57,7 +57,7 @@ Season          ds 1            ; 0-39
 Cash            ds 2            ; tens of dollars
 Debt            ds 2
 Takings         ds 2            ; this season
-LastTake        ds 2            ; and last season
+Stalls          ds 2            ; and the stalls' part of them
 Short           ds 1            ; not 0: a season's costs once went on the debt
 Escapes         ds 1            ; animals that have got out, ever
 Over            ds 1            ; 0 running, 1 closed, 2 survived, 3 shut down
@@ -1130,11 +1130,49 @@ WeekA
         rol
         asl ProdLo
         rol
+        sta T2                  ; the visitors who came, in tens
         ldy Price
         jsr Mul8
         sta T1
         lda ProdLo
         sta T0
+        ldy #0                  ; the stalls: a sixteenth of a dollar from each visitor
+        ldx #PENS-1             ; for each animal worth seeing
+.seen   lda PKind,x
+        cmp #NO_KIND
+        beq .not
+        lda PState,x
+        bne .not
+        lda PHunger,x
+        cmp #HUNGRY
+        bcs .not
+        lda SC_R+PSICK,x
+        bne .not
+        iny
+.not    dex
+        bpl .seen
+        lda T2
+        jsr Mul8
+        lsr
+        ror ProdLo
+        lsr
+        ror ProdLo
+        lsr
+        ror ProdLo
+        lsr ProdLo              ; (the high byte is used up: at most five times 255)
+        lda ProdLo
+        clc
+        adc Stalls
+        sta Stalls
+        bcc .s1
+        inc Stalls+1
+.s1     lda ProdLo
+        clc
+        adc T0
+        sta T0
+        bcc .s2
+        inc T1
+.s2     lda T0
         clc
         adc Cash
         sta Cash
@@ -1402,11 +1440,9 @@ SeasonEnd
         bcc .paid
         lda #1
         sta Short
-.paid   lda Takings
-        sta LastTake
-        lda Takings+1
-        sta LastTake+1
-        lda #0
+.paid   lda #0
+        sta Stalls
+        sta Stalls+1
         sta Takings
         sta Takings+1
         ldy Level               ; over the limit: the bank closes the park
@@ -1681,7 +1717,11 @@ Small
 OfficeOp
         lda OAct
         bne .some
-        jmp RetOp
+        lda OClose              ; leaving: the books borrowed the top line's money for the stalls
+        beq .idle
+        ldx #DispA
+        jsr NumCash
+.idle   jmp RetOp
 .some   cmp #30
         bcc .act
         jmp Numbers
@@ -2016,6 +2056,12 @@ Numbers
         lda Name
         ldx #ShNum+15
         jsr Pct
+        lda Stalls
+        sta T0
+        lda Stalls+1
+        sta T1
+        ldx #DispA
+        jsr NumDisp
         jmp .done
 .first  lda OPage
         beq .pen
@@ -2959,6 +3005,9 @@ DrawBooks
         NUM LAB_DEBT, 1
         NUM LAB_COST, 2
         NUM LAB_TAKEN, 3
+        ldx #LAB_STALLS
+        ldy #DispA
+        jsr DrawLN
         NUM LAB_WORTH, 4
         NUM LAB_NAME, 5
         lda DrawNow             ; the price the visitors think fair

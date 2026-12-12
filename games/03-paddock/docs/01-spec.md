@@ -49,11 +49,11 @@ He does one job at a time and cannot stop one once begun. A fence is a walk of 4
 | Animal | For sale from | Price | Draw | A feed | Weeks to hungry | Fence wear a week | Danger, each scare | Eats | Hands' wages a season |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Iguanodon | 1925 | $1,500 | 28 | $30 | 8 | 2 | 6 in 256 | Plants | $200 |
-| Stegosaur | 1925 | $2,500 | 20 | $50 | 10 | 2 | 10 in 256 | Plants | $400 |
-| Triceratops | 1925 | $4,000 | 22 | $80 | 8 | 3 | 20 in 256 | Plants | $800 |
-| Brachiosaur | 1926 | $6,000 | 26 | $200 | 6 | 3 | 8 in 256 | Plants | $1,400 |
-| Allosaur | 1926 | $8,000 | 32 | $150 | 8 | 5 | 48 in 256 | Meat | $1,800 |
-| Tyrannosaur | 1928 | $12,000 | 38 | $250 | 7 | 6 | 72 in 256 | Meat | $2,600 |
+| Stegosaur | 1925 | $2,500 | 18 | $50 | 10 | 2 | 10 in 256 | Plants | $400 |
+| Triceratops | 1925 | $4,000 | 20 | $80 | 8 | 3 | 20 in 256 | Plants | $800 |
+| Brachiosaur | 1926 | $6,000 | 22 | $200 | 6 | 3 | 8 in 256 | Plants | $1,400 |
+| Allosaur | 1926 | $8,000 | 26 | $150 | 8 | 5 | 48 in 256 | Meat | $1,800 |
+| Tyrannosaur | 1928 | $12,000 | 30 | $250 | 7 | 6 | 72 in 256 | Meat | $2,600 |
 
 The iguanodon draws more than its price suggests: it is the park's first animal, and one pen must earn a little by itself.
 
@@ -103,6 +103,8 @@ Each week the gate takes money for the week's visitors:
 
 and only for the part of the week the path was open.
 
+**The stalls.** The shows, rides and stalls are assumed, and are not run by the player. Each visitor who came spends a sixteenth of a dollar there for each animal worth seeing: in its pen, not hungry and not sick. The books show the stalls' part of the season's takings.
+
 | | 1925 | 1926 | 1927 | 1928 | 1929 | 1930 | 1931 | 1932 | 1933 | 1934 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Easy | 12 | 14 | 16 | 17 | 18 | 14 | 11 | 9 | 10 | 12 |
@@ -148,33 +150,34 @@ A park that closed or was shut is ranked by the year: GONE IN 1925 to GONE IN 19
 
 ## How the code players get on
 
-`make balance`, 16 games each, normal level, after the retune of 2026-12-12 (below):
+`make balance`, 12 games each, normal level, after the retune of 2026-12-12 (below):
 
 | Player | Still open | Worth, middle game | Escapes a game |
 | --- | --- | --- | --- |
-| Does nothing | 0 of 16 | | 0.1 |
+| Does nothing | 0 of 12 | | 0.2 |
 | Stays at the first gate | 0 | | 1.0 |
-| One pen, walks | 16 | $7,210 | 0.0 |
-| Careful: buys nothing from 1929 to autumn 1932 | 16 | $32,560 | 0.6 |
-| Careful, but slow to feed and mend | 12 of 12 | $21,600 | 2.0 |
-| Careful, but very slow | 3 of 12 | $4,650 | 2.6 |
-| Greedy: buys whenever the bank allows | 1 | | 0.0 |
-| Timid: borrows nothing more | 0 | | 0.1 |
-| Timid, and sells animals when the till runs short in the slump | 16 | $6,200 | 0.1 |
-| Never mends a fence | 0 | | 30.1 |
-| Mends very late, stays open in an escape | 0 (9 shut down) | | 13.7 |
-| Mends very late, always calls the wardens | 2 | -$8,010 | 25.0 |
-| Feeds very late | 11 | -$3,910 | 0.6 |
+| One pen, walks | 12 | $8,680 | 0.0 |
+| Careful: buys nothing from 1929 to autumn 1932 | 12 | $27,820 | 0.8 |
+| Careful, but slow to feed and mend | 12 | $18,700 | 2.2 |
+| Careful, but very slow | 3 | $2,140 | 4.0 |
+| Greedy: buys whenever the bank allows | 2 | | 0.3 |
+| Timid: borrows nothing more | 0 | | 0.4 |
+| Timid, and sells animals when the till runs short in the slump | 12 | $6,770 | 0.2 |
+| Never mends a fence | 0 | | 28.8 |
+| Mends very late, stays open in an escape | 0 (8 shut down) | | 14.8 |
+| Mends very late, always calls the wardens | 1 | | 25.5 |
+| Feeds very late | 4 | -$5,750 | 0.1 |
 | Charges the top price always | 0 | | 0.1 |
 
-On easy the careful player always lasts, at about $66,000, the slow one at about $56,000, and the very slow one lasts every time too, at about $11,000. On hard the careful player lasts 15 times in 16, at about $12,700; the slow one 2 in 12.
+On easy the careful player always lasts, at about $66,000, the slow one at about $54,000, and the very slow one 11 times in 12, at about $10,600. On hard the careful player lasts 8 times in 12, at about $10,600; the slow ones do not last.
 
 **The retune.** Michael played the first cartridge and found it too tight: one pen never paid off its loan, and the park seemed always in debt. The code players agreed once a slower one was added: a player who fed and mended a little late closed every time. What changed:
 
 - A hungry animal no longer costs the park's name; it only stops it rising. Starving, sickness and escapes still do.
 - A hungry or sick animal hides a quarter of its draw, not half.
 - Fences start stronger (wire 192, timber 224) and a weak one is half as likely to give way in a week.
-- The iguanodon draws 28, so one pen earns about $7,000 over the ten years. The bigger animals draw less and their hands are paid less, so a full park earns about $32,000, not $54,000.
+- The iguanodon draws 28, so one pen earns about $8,700 over the ten years. The bigger animals draw less and their hands are paid less, so a full park earns about $28,000, not $54,000.
+- The stalls were added the same day, at Michael's suggestion, to give the feel of a park: income that grows with the number of animals worth seeing. The animals' draws came down again to make room for it.
 
 What this shows, and does not:
 

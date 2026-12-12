@@ -71,7 +71,7 @@ def page(scr, g):
         rates, wages, upkeep, interest = g.costs()
         scr.addstr(0, 0, f"PEN {p + 1}, {when(g)}   cash ${g.cash}   debt ${g.debt} of ${g.L['credit']}")
         scr.addstr(1, 0, f"A season costs: rates ${rates}, wages ${wages}, pens ${upkeep}, interest ${interest}."
-                         f"  Taken so far ${g.takings}, last season ${g.last_takings}.")
+                         f"  Taken so far ${g.takings}, of it ${g.stalls} at the stalls.")
         scr.addstr(2, 0, f"Ticket ${g.price} (the visitors think ${g.fair_price()} fair).  Worth ${g.worth()}.")
         y = 4
         if not g.built[p]:

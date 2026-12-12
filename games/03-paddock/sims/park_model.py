@@ -20,11 +20,11 @@ PENS = 5
 #   meat-eater, hands' wages a season
 ANIMALS = [
     ("IGUANODON",   0, 1500, 28, 30, 16, 2,  6, 24, False, 200),
-    ("STEGOSAUR",   0, 2500, 20, 50, 14, 2, 10, 28, False, 400),
-    ("TRICERATOPS", 0, 4000, 22, 80, 18, 3, 20, 20, False, 800),
-    ("BRACHIOSAUR", 1, 6000, 26, 200, 22, 3,  8, 32, False, 1400),
-    ("ALLOSAUR",    1, 8000, 32, 150, 18, 5, 48, 12, True,  1800),
-    ("TYRANNOSAUR", 3, 12000, 38, 250, 20, 6, 72, 10, True, 2600),
+    ("STEGOSAUR",   0, 2500, 18, 50, 14, 2, 10, 28, False, 400),
+    ("TRICERATOPS", 0, 4000, 20, 80, 18, 3, 20, 20, False, 800),
+    ("BRACHIOSAUR", 1, 6000, 22, 200, 22, 3,  8, 32, False, 1400),
+    ("ALLOSAUR",    1, 8000, 26, 150, 18, 5, 48, 12, True,  1800),
+    ("TYRANNOSAUR", 3, 12000, 30, 250, 20, 6, 72, 10, True, 2600),
 ]
 KINDS = len(ANIMALS)
 NO_KIND = KINDS
@@ -66,6 +66,7 @@ PRICE_MAX = 4                            # a ticket is $1 to $4
 PRICE_CROWD = [0, 16, 10, 7, 6]          # sixteenths of the crowd that pay each price
 START_NAME = 128
 HIDES_SHIFT = 2                          # a hungry or sick animal hides: its draw less draw >> this (a quarter)
+STALL_SHIFT = 4                          # the stalls: each animal worth seeing adds a visitor's dollar >> this
 FAIR_SHIFT = 6                           # a dollar more is fair for each 2**this of draw
 
 START_DEBT = 3000
@@ -124,7 +125,7 @@ class Park:
         self.busy, self.job = 0, None    # job: ("feed" | "mend" | "dart", pen)
         self.over = None                 # None, "closed", "shut" or "survived"
         self.short = False
-        self.takings = self.last_takings = 0
+        self.takings = self.stalls = 0   # this season: all the money in, and the stalls' part of it
         self.log = []
 
     # ---- random numbers: a 16-bit shift register the cartridge can copy
@@ -388,9 +389,16 @@ class Park:
     def _week(self):
         # the gate: last week's visitors, for the ticks the path was open
         self.crowd = self.crowd_now()
-        take = (self.crowd * self.open_ticks >> 6) * self.price * 10
+        came = self.crowd * self.open_ticks >> 6
+        # the stalls, shows and rides: the more animals worth seeing, the
+        # longer a visitor stays and the more he spends
+        seen = sum(1 for p in range(PENS)
+                   if self.on_show(p) and self.hunger[p] < HUNGRY and not self.sick[p])
+        stalls = (came * seen >> STALL_SHIFT) * 10
+        take = came * self.price * 10 + stalls
         self.cash = min(MONEY_MAX, self.cash + take)
         self.takings += take
+        self.stalls += stalls
         self.open_ticks = 0
         # the park's name
         trouble = bool(self.loose())
@@ -452,8 +460,7 @@ class Park:
             self.short = True
         self.log.append((self.season, self.takings, costs, self.cash, self.debt,
                          sum(k != NO_KIND for k in self.kind), sum(self.built), self.name))
-        self.last_takings = self.takings
-        self.takings = 0
+        self.takings = self.stalls = 0
         if self.debt > self.L["credit"]:
             self.over = "closed"
             return
@@ -469,7 +476,7 @@ class Park:
              "Cash": (self.cash // 10) & 0xFF, "Cash+1": (self.cash // 10) >> 8,
              "Debt": (self.debt // 10) & 0xFF, "Debt+1": (self.debt // 10) >> 8,
              "Takings": (self.takings // 10) & 0xFF, "Takings+1": (self.takings // 10) >> 8,
-             "LastTake": (self.last_takings // 10) & 0xFF, "LastTake+1": (self.last_takings // 10) >> 8,
+             "Stalls": (self.stalls // 10) & 0xFF, "Stalls+1": (self.stalls // 10) >> 8,
              "Short": int(self.short), "Escapes": min(255, self.escapes),
              "Over": {None: 0, "closed": 1, "survived": 2, "shut": 3}[self.over],
              "Built": sum(self.built), "Row": self.row, "MX": self.x, "Busy": self.busy,
