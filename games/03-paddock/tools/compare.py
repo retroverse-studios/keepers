@@ -7,6 +7,7 @@ fed to the cartridge in an emulator, and after every tick the cartridge's
 memory must match the Python version's. Every frame must be 262 lines.
 """
 import argparse
+import copy
 import json
 import os
 import subprocess
@@ -75,7 +76,19 @@ def main():
             schedule.append([stick + (5 if fire else 0), o.keys])
             shopped += 1
         else:
-            keys = bot.visit(g) if t and not args.idle else None
+            keys = None
+            if t and not args.idle:
+                # a page opens on a new push left, not on a stick held left from the walk to the
+                # gate: if the player would open one now, he lets go for a tick first
+                last = schedule[-1] if not isinstance(schedule[-1], list) else 1   # a page was opened with a push left
+                if last % 5 == 1 and copy.deepcopy(bot).visit(copy.deepcopy(g)):
+                    schedule.append(0)
+                    g.step(NONE, False)
+                    if g.over:
+                        break
+                    expected.append(g.dump())
+                    continue
+                keys = bot.visit(g)
             if keys:
                 # a page stops the clock; the tick after it has the stick at rest
                 schedule.append([1, keys])

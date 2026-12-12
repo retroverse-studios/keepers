@@ -40,7 +40,7 @@ Pens are built in order: the first is there at the start, then $1,000, $1,500, $
 | Up, down, at either end of a pen | Walks to the next pen (8 ticks), along the lane or along the path |
 | Fire, at a gate | Feeds the animal (12 ticks, and the price of a feed) |
 | Fire, within 4 dots of the fence | Darts a loose animal on the path beside him; if there is none, mends the fence (24 ticks) |
-| Left, at a gate | Opens the pen's page (on the cartridge; the terminal version uses the O key) |
+| Left, pushed afresh at a gate | Opens the pen's page (on the cartridge; the terminal version uses the O key). A stick held left from the walk does not open it |
 
 He does one job at a time and cannot stop one once begun. A fence is a walk of 48 dots from the gate and 48 back: about a week and a half in which nothing is fed.
 
@@ -194,7 +194,7 @@ What this shows, and does not:
 - **Where an animal stands.** A fed animal walks up and down its pen, a hungry one waits at the gate, one whose fence may give way pushes at the fence, and a sick one stands still. This is for show: the rules do not know where an animal stands, and an escape is still a roll of the dice each week the fence is weak.
 - **The queue.** Below the pens, one to six visitors stand at the gate, by last week's crowd. There are none when the path is cleared. This is for show: the rules do not use it.
 - **The rules** run in slices over the four frames of a tick, one before the picture and one after it in each frame: the keeper; the path, scares and the week's gate money; the week's other sums; the loose animals and the wardens; the clock and the season's account; the money for the top line; and the stick.
-- **The pages.** Left at a gate opens that pen's page; the books are reached from it. An escape opens the alarm page by itself. Time stops while a page is open.
+- **The pages.** A new push left at a gate opens that pen's page (Michael found that a held stick opened it by accident, 2026-12-12); the books are reached from it. An escape opens the alarm page by itself. Time stops while a page is open.
 - **Memory.** The pens' state and the accounts are in the console's own memory. The Superchip holds each band's plan for the picture, the fences' grades, sickness, and where a loose animal is.
 - **Banks:** 0 the park's picture, 1 the rules, 2 the top line, 3 the title and the end screen, 5 the pages. Banks 4, 6 and 7 are empty.
 

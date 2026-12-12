@@ -237,7 +237,7 @@ def main():
         playfield(f)
         # the sounds, quietest first: frames, AUDC, AUDF, and how far the pitch slides as it plays
         sounds = [("NO", 4, 6, 28, 0), ("FEED", 8, 12, 14, 0), ("MEND", 10, 8, 6, 0), ("DART", 14, 4, 4, 3), ("SEASON", 30, 12, 6, 7),
-                  ("STORM", 40, 8, 24, 3), ("ESCAPE", 60, 4, 10, 7), ("HURT", 40, 6, 20, 7)]
+                  ("STORM", 40, 8, 24, 3), ("SICK", 50, 12, 20, 7), ("ESCAPE", 60, 4, 10, 7), ("HURT", 40, 6, 20, 7)]
         for i, snd in enumerate(sounds):
             f.write(f"SND_{snd[0]} = {i + 1}\n")
         table(f, "SndLen", [0] + [x[1] for x in sounds])

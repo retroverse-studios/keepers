@@ -106,6 +106,7 @@ Snd             ds 1            ; the sound playing
 SndT            ds 1            ; frames it has left; $FF = just asked for
 SfxNew          ds 1
 Msg             ds 1            ; a word for the top line: which in bits 0-2, how long yet in bits 3-7
+LeftWas         ds 1            ; the stick as last read: a page opens on a new push left, not a held one
 KeepFrom                        ; a new game clears everything before this
 Rand            ds 2
 Level           ds 1            ; 0 easy, 1 normal, 2 hard
@@ -1373,6 +1374,8 @@ WeekB
         bcc .fence
         lda #1
         sta SC_W+PSICK,x
+        lda #SND_SICK
+        jsr Sfx
 .fence  ldy PKind,x
         lda KWear,y
         ldy PHunger,x
@@ -1633,13 +1636,17 @@ OLogic
         eor #$80
         and #$80
         sta FireNow
+        ldy LeftWas
+        stx LeftWas
         lda Pending             ; an animal is out: the alarm page, before anything else
         beq .calm
         lda #2
         sta OfficeOpen
         bne .done
-.calm   cpx #1                  ; the stick left at a gate, nothing in hand: the pen's page
-        bne .done
+.calm   cpx #1                  ; the stick pushed left at a gate, nothing in hand: the pen's
+        bne .done               ; page. Not if it was held there from the walk to the gate
+        cpy #1
+        beq .done
         lda MX
         ora Busy
         bne .done
