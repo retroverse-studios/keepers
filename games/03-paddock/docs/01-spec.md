@@ -123,7 +123,7 @@ Feed, mending, the vet, the wardens and compensation are paid as they fall, and 
 
 ## The end
 
-The park is worth its cash, less its debt, plus each animal at its resale price and each built pen at half what it cost.
+The park is worth its cash, less its debt, plus each animal at its resale price and each built pen at half what it cost. The till holds no more than $99,990, and the park is counted as worth no more than that.
 
 | Still open, and worth | Rank |
 | --- | --- |

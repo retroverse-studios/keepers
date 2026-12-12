@@ -83,7 +83,7 @@ STORM_SEASON = [2, 1, 2, 1]              # storms come in spring and autumn
 
 RANK_WORTH = [0, 10000, 30000, 60000]
 RANKS = ["IN THE RED", "GETTING BY", "FINE PARK", "COUNTY PRIDE", "DINOSAUR KING"]
-MONEY_MAX = 600000           # the till holds no more: 16 bits of tens of dollars
+MONEY_MAX = 99990            # the till holds no more, and no page shows more: four digits of tens
 
 NONE, LEFT, RIGHT, UP, DOWN = range(5)
 
@@ -250,8 +250,8 @@ class Park:
                 (self.debt // 10 >> 5) * 10)
 
     def worth(self):
-        return (self.cash - self.debt + sum(resale(k) for k in self.kind if k != NO_KIND)
-                + sum(PEN_COST[p] // 2 for p in range(PENS) if self.built[p]))
+        return min(MONEY_MAX, self.cash - self.debt + sum(resale(k) for k in self.kind if k != NO_KIND)
+                   + sum(PEN_COST[p] // 2 for p in range(PENS) if self.built[p]))
 
     # ---- the end of the game: a rank and some badges
     def rank(self):
