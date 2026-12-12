@@ -2,7 +2,7 @@
 
 A management game for the Atari 2600. You own a video arcade from January 1981 to December 1983. You buy machines, set the price of a play, keep the machines working, and pay the rent. The boom of 1981 and 1982 makes it easy. 1983 does not. "The Arcade" is a working title.
 
-**Status, 2026-12-12:** the rules are written (`docs/01-spec.md`) and play in a terminal (`make play`). The cartridge runs the same rules and draws the floor (`make run`), and is checked against the Python version tick by tick (`make compare`). It has no shop yet, so it starts with a furnished floor, and shows no date or money. Nobody has played either version by hand. Where this brief and the spec differ, the spec is newer.
+**Status, 2026-12-12:** the rules are written (`docs/01-spec.md`) and play in a terminal (`make play`). The cartridge has a title screen with three levels and sound on or off, runs the same rules, draws the floor with the date and money, and makes sounds (`make run`). It is checked against the Python version tick by tick (`make compare`). It has no shop yet, so it starts with a furnished floor. Nobody has played either version by hand. Where this brief and the spec differ, the spec is newer.
 
 The series rules are in [`../../docs/decisions.md`](../../docs/decisions.md).
 
@@ -43,9 +43,9 @@ A game lasts 36 months. A month takes about a minute of play, so a whole game is
 
 ## The picture
 
-![The floor, from the test cartridge](docs/floor-test.png)
+![The title](docs/title.png) ![The floor](docs/floor-test.png)
 
-This is the test cartridge, `src/floor.asm`, 2026-12-12. Each row is six different machines, 8 dots wide and 24 lines tall, one colour to a row. The attendant and the children stand in the aisle under the row and have a colour to each line.
+This is the cartridge, `src/arcade.asm`, 2026-12-12. Each row is six different machines, 8 dots wide and 24 lines tall, one colour to a row. The attendant and the children stand in the aisle under the row and have a colour to each line.
 
 How it is drawn:
 
@@ -69,7 +69,7 @@ The Superchip gives 128 bytes and the console 128. Eighteen machines at four byt
 
 ## Next
 
-1. Michael plays the terminal version and looks at the cartridge in Stella.
-2. The text strips: date, money, messages.
-3. The shop, which needs a screen of its own.
-4. Better drawings of the machines; a child seen walking; sound.
+1. Michael plays both versions.
+2. The shop, which needs a screen of its own, and then an empty floor at the start.
+3. The score at the end.
+4. Better drawings of the machines; a child seen walking.

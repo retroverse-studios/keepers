@@ -22,6 +22,8 @@ compare: $(ROM)
 	python3 tools/compare.py --ticks 9000 --seed 1
 	python3 tools/compare.py --ticks 9000 --seed 77
 	python3 tools/compare.py --ticks 9000 --seed 4242 --idle
+	python3 tools/compare.py --ticks 5000 --seed 5 --level 0
+	python3 tools/compare.py --ticks 5000 --seed 6 --level 2
 
 test:
 	cd sims && python3 test_model.py

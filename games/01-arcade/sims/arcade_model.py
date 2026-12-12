@@ -38,8 +38,10 @@ LEVEL_NAMES = ["EASY", "NORMAL", "HARD"]
 LEVELS = [
     dict(start_cash=5000, credit=8000, rent=[300, 500, 750], pest_chance=12),
     dict(start_cash=3500, credit=8000, rent=[350, 600, 900], pest_chance=24),
-    dict(start_cash=3000, credit=8000, rent=[375, 625, 925], pest_chance=48),
+    dict(start_cash=3000, credit=8000, rent=[380, 630, 930], pest_chance=48),
 ]
+assert all(v % 10 == 0 for lv in LEVELS for v in [lv["start_cash"], lv["credit"], *lv["rent"]]), \
+    "the cartridge counts money in tens of dollars"
 # The normal level's numbers, under their old names.
 RENT, START_CASH, CREDIT = LEVELS[1]["rent"], LEVELS[1]["start_cash"], LEVELS[1]["credit"]
 COIN = 10                    # dollars a quarter on screen stands for

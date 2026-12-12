@@ -165,7 +165,9 @@ FONT = {
     "L": "X.. X.. X.. X.. XXX", "M": "X.X XXX XXX X.X X.X", "N": "XX. X.X X.X X.X X.X",
     "O": ".X. X.X X.X X.X .X.", "P": "XX. X.X XX. X.. X..", "R": "XX. X.X XX. X.X X.X",
     "S": ".XX X.. .X. ..X XX.", "T": "XXX .X. .X. .X. .X.", "U": "X.X X.X X.X X.X XXX",
-    "V": "X.X X.X X.X X.X .X.", "Y": "X.X X.X .X. .X. .X.",
+    "V": "X.X X.X X.X X.X .X.", "Y": "X.X X.X .X. .X. .X.", "H": "X.X X.X XXX X.X X.X",
+    "I": "XXX .X. .X. .X. XXX", "K": "X.X X.X XX. X.X X.X", "Q": ".X. X.X X.X XXX .XX",
+    "W": "X.X X.X XXX XXX X.X", "X": "X.X X.X .X. X.X X.X", "Z": "XXX ..X .X. X.. XXX",
 }
 
 
@@ -339,9 +341,8 @@ def main():
         c = {"PATIENCE": A.PATIENCE, "PLAY_TICKS": A.PLAY_TICKS, "FIX_TICKS": A.FIX_TICKS,
              "EMPTY_TICKS": A.EMPTY_TICKS, "STEP_BUSY": A.STEP_TICKS - 1, "AISLE_BUSY": A.AISLE_TICKS - 1,
              "FIXED_COND": A.FIXED_COND, "FIX_COST_T": A.FIX_COST // 10, "POWER_T": A.POWER // 10,
-             "BOX_MAX": A.BOX_MAX, "PEST_CHANCE": A.PEST_CHANCE, "PEST_TICKS": A.PEST_TICKS,
-             "PEST_HARM": A.PEST_HARM, "CREDIT_T": A.CREDIT // 10, "START_CASH_T": A.START_CASH // 10,
-             "START_DEBT_T": A.START_DEBT // 10, "MAX_KIDS": A.MAX_KIDS, "AISLE_KIDS": A.AISLE_KIDS,
+             "BOX_MAX": A.BOX_MAX, "PEST_TICKS": A.PEST_TICKS,
+             "PEST_HARM": A.PEST_HARM, "START_DEBT_T": A.START_DEBT // 10, "MAX_KIDS": A.MAX_KIDS, "AISLE_KIDS": A.AISLE_KIDS,
              "MONTHS": A.MONTHS, "TICKS_PER_DAY": A.TICKS_PER_DAY, "DAYS_PER_MONTH": A.DAYS_PER_MONTH}
         assert A.COIN == 10 and A.POWER == 20, "the cartridge counts money in tens and power as 2 a machine"
         f.write("\n")
@@ -354,7 +355,14 @@ def main():
         f.write("\n        ALIGN 256\n")
         table(f, "WearTab", [k[5] for k in KINDS])
         table(f, "DemandTab", A.DEMAND)
-        table(f, "RentTab", [A.RENT[m // 12] // 10 for m in range(A.MONTHS)], "tens of dollars")
+        table(f, "RentTab", [lv["rent"][m // 12] // 10 for lv in A.LEVELS for m in range(A.MONTHS)],
+              "tens of dollars; 36 months for each level")
+        table(f, "LevelBase", [0, A.MONTHS, 2 * A.MONTHS])
+        table(f, "StartCashLo", [lv["start_cash"] // 10 & 255 for lv in A.LEVELS])
+        table(f, "StartCashHi", [lv["start_cash"] // 10 >> 8 for lv in A.LEVELS])
+        table(f, "CreditLo", [lv["credit"] // 10 & 255 for lv in A.LEVELS])
+        table(f, "CreditHi", [lv["credit"] // 10 >> 8 for lv in A.LEVELS])
+        table(f, "PestChance", [lv["pest_chance"] for lv in A.LEVELS])
         table(f, "WalkTab", [4 + 2 * (s % 6) + 4 * (2 - s // 6) for s in range(18)],
               "ticks from the door to each place")
         table(f, "RowOf", [s // 6 for s in range(18)])
@@ -381,6 +389,21 @@ def main():
         cells.group("StPair", pair)
         cells.group("StLast", [f"{d}0" for d in range(10)])
         cells.emit(f)
+        # ---- whole lines of twelve characters, six cells side by side
+        lines = [("KEEPERS", "  KEEPERS   "), ("ARCADE", " THE ARCADE "),
+                 ("EASY", " LEVEL EASY "), ("NORMAL", "LEVEL NORMAL"), ("HARD", " LEVEL HARD "),
+                 ("SOUND_ON", "  SOUND ON  "), ("SOUND_OFF", " SOUND OFF  "),
+                 ("FIRE", " PRESS FIRE "), ("CLOSED", "   CLOSED   "), ("SURVIVED", " STILL OPEN ")]
+        f.write("\n        ALIGN 256\n; Thirty bytes a line, eight lines a page, so no line crosses a page.\n")
+        for i, (name, text) in enumerate(lines):
+            assert len(text) == 12, text
+            if i and i % 8 == 0:
+                f.write("        ALIGN 256\n")
+            f.write(f"LINE_{name} = {i}\nLine{i}   ; \"{text}\"\n")
+            for c in range(6):
+                f.write("        .byte " + ", ".join(f"${v:02X}" for v in cell(text[2 * c:2 * c + 2])) + "\n")
+        f.write("LineLo\n        .byte " + ", ".join(f"<Line{i}" for i in range(len(lines))) + "\n")
+        f.write("LineHi\n        .byte " + ", ".join(f">Line{i}" for i in range(len(lines))) + "\n")
         table(f, "MonOf", [m % 12 for m in range(A.MONTHS)])
         table(f, "YearOf", [m // 12 for m in range(A.MONTHS)])
 

@@ -55,7 +55,6 @@ SND_BREAK       = 6             ; later numbers win over earlier ones
 Frame           ds 1
 Sub             ds 1            ; which of the tick's four frames
 TickNo          ds 2            ; ticks played
-Rand            ds 2
 Tick            ds 1            ; 0-31 in the day
 Day             ds 1            ; 0-27
 Dow             ds 1            ; 0-6; 5 and 6 are the weekend
@@ -104,6 +103,7 @@ KindT           ds 1
 AisleCnt        ds 3
 T0              ds 1
 T1              ds 1
+T2              ds 1
 M1              ds 1
 M2              ds 1
 ProdLo          ds 1
@@ -113,7 +113,14 @@ DispC           ds 1            ; units (of ten dollars)
 Snd             ds 1            ; the sound playing
 SndT            ds 1            ; frames it has left; $FF = just asked for
 FullOr          ds 1
+KeepFrom                        ; a new game clears everything before this
+Rand            ds 2
+Level           ds 1            ; 0 easy, 1 normal, 2 hard
+SndOff          ds 1
 RamEnd
+TSel            = Tick          ; the title screen borrows these
+TPrev           = Day
+TFrames         = TickNo
 T48Ptr          = MPtr          ; the strip borrows the machines' pointers
 T48Line         = TmpC0
 T48Tmp          = TmpC1
@@ -258,6 +265,8 @@ RetV            = $FFE2         ; and the ways back
 RetO            = $FFE8
 RetI            = $FFEE         ; ends at $FFF3, the last byte before the switches
 Reset           = $FFCA
+CallT           = $FFB2         ; to the title screen, in bank 2
+RetT            = $FFB8         ; and back to start a game
 CallS           = $FFBE         ; from bank 0: draw the status strip, in bank 2
 RetS            = $FFC4
 
@@ -268,8 +277,12 @@ RetS            = $FFC4
         ENDM
 
         MAC BANK_END
-        ORG {1}*$1000+$FBE
-        RORG $FFBE
+        ORG {1}*$1000+$FB2
+        RORG $FFB2
+        lda $FFF6               ; CallT
+        jmp Title
+        lda $FFF4               ; RetT
+        jmp TBack
         lda $FFF6               ; CallS
         jmp Strip
         lda $FFF4               ; RetS
@@ -304,6 +317,20 @@ RetS            = $FFC4
         SUBROUTINE
 Start
         COLD_START
+        lda #1
+        sta Level
+ToTitle
+        ldx #$FF
+        txs
+        lda #0
+        sta AUDV0
+        jmp CallT               ; the title screen, in bank 2
+TBack                           ; a new game: clear all but the choices made
+        ldx #KeepFrom-$80-1
+        lda #0
+.clear  sta $80,x
+        dex
+        bpl .clear
         lda #>MachineGfx
         ldx #10
 .hi     sta MPtr+1,x
@@ -319,10 +346,14 @@ Start
         sta AttX
         jmp CallI               ; set the game up, in bank 1
 IBack
-
 MainLoop
         FRAME_START
         inc Frame
+        lda SWCHB               ; RESET: back to the title
+        lsr
+        bcs .play
+        jmp ToTitle
+.play
         jmp CallV               ; this frame's share of the rules, in bank 1
 VBack
         VBLANK_END
@@ -541,6 +572,8 @@ Mod8
 ; Sfx: ask for sound A. A louder event wins over one still playing. Keeps X, Y.
 Sfx
         pha
+        lda SndOff
+        bne .sfxDrop
         lda SndT
         beq .sfxTake
         pla
@@ -553,6 +586,9 @@ Sfx
         lda #$FF
         sta SndT
 .sfxNo  rts
+.sfxDrop
+        pla
+        rts
 
 RepDown2
         lda Rep
@@ -1025,9 +1061,14 @@ MonthEnd
         iny
 .none   dex
         bpl .count
-        tya
+        sty T0
+        ldx Level
+        lda LevelBase,x
+        clc
+        adc Month
+        tax
+        lda T0
         asl                     ; power, $20 a machine
-        ldx Month
         clc
         adc RentTab,x
         sta T0
@@ -1064,9 +1105,10 @@ MonthEnd
         lda #0
         sta Takings
         sta Takings+1
-        lda #<CREDIT_T
+        ldx Level
+        lda CreditLo,x
         cmp Debt
-        lda #>CREDIT_T
+        lda CreditHi,x
         sbc Debt+1
         bcs .open
         lda #1                  ; over the limit: closed
@@ -1156,7 +1198,8 @@ NewPest
         lda PestSlot
         bpl .rts
         jsr Rand8
-        cmp #PEST_CHANCE
+        ldx Level
+        cmp PestChance,x
         bcs .rts
         ldx #17
         ldy #0
@@ -1328,13 +1371,18 @@ InitGame
         sta SC_W+MCOND,x
 .bare   dex
         bpl .fill
+        lda TestMode            ; tools/compare.py: no title, a known game
+        beq .chosen
+        lda TestMode+1
+        sta Level
         lda Seed
         sta Rand
         lda Seed+1
         sta Rand+1
-        lda #<START_CASH_T
+.chosen ldx Level
+        lda StartCashLo,x
         sta Cash
-        lda #>START_CASH_T
+        lda StartCashHi,x
         sta Cash+1
         lda #<START_DEBT_T
         sta Debt
@@ -1446,7 +1494,8 @@ OEnd
         sta Sub
         jmp RetO
 
-Seed    .word 1                 ; tools/compare.py writes other seeds here
+Seed    .word 1                 ; tools/compare.py writes these three
+TestMode .byte 0, 1             ; not 0: skip the title; then the level
 
         INCLUDE "gen/tables1.inc"
 
@@ -1459,6 +1508,18 @@ Seed    .word 1                 ; tools/compare.py writes other seeds here
 
         SUBROUTINE
 Strip
+        lda Over                ; the game is over: say so, turn about with the money
+        beq .status
+        lda Frame
+        and #$40
+        beq .status
+        lda #LINE_CLOSED-1
+        clc
+        adc Over
+        tax
+        jsr SetLine
+        jmp .draw
+.status
         ; The status strip, "JAN81 $ 3500": six cells of two characters.
         ldx Month
         ldy MonOf,x
@@ -1490,12 +1551,203 @@ Strip
         sta T48Ptr+10
         lda StLastHi,y
         sta T48Ptr+11
-        lda #COL_STRIP_BK
+.draw   lda #COL_STRIP_BK
         sta WSYNC
         sta COLUBK              ; three cycles: Text48 must be reached at cycle 11
         lda #COL_STRIP
         jsr Text48
         jmp RetS
+
+; SetLine: point the six cells at line X of the words in tables2.inc.
+        SUBROUTINE
+SetLine
+        lda LineHi,x
+        sta T48Ptr+1
+        sta T48Ptr+3
+        sta T48Ptr+5
+        sta T48Ptr+7
+        sta T48Ptr+9
+        sta T48Ptr+11
+        lda LineLo,x
+        sta T48Ptr
+        clc
+        adc #5
+        sta T48Ptr+2
+        adc #5
+        sta T48Ptr+4
+        adc #5
+        sta T48Ptr+6
+        adc #5
+        sta T48Ptr+8
+        adc #5
+        sta T48Ptr+10
+        rts
+
+; ---- the title screen. Up and down choose a line, left and right change
+; it, SELECT changes the level, fire starts. It leaves by RetT with Level,
+; SndOff and the random seed set.
+; TLINE colour-variable: draw the line SetLine has pointed at.
+        MAC TLINE
+        sta WSYNC
+        nop
+        lda {1}                 ; three cycles: Text48 must be reached at cycle 11
+        jsr Text48
+        ENDM
+
+; TGAP n: n blank lines
+        MAC TGAP
+        ldx #{1}
+.gap    sta WSYNC
+        dex
+        bne .gap
+        ENDM
+
+        SUBROUTINE
+Title
+        lda TestFlag2
+        beq .show
+        jmp RetT                ; tools/compare.py: straight to the game
+.show   lda #0
+        sta TSel
+        lda #$FF                ; nothing counts as newly pressed on the way in
+        sta TPrev
+TitleLoop
+        FRAME_START
+        inc TFrames
+        bne .noHi
+        inc TFrames+1
+.noHi   lda SWCHA               ; what is pressed now, a 1 for each
+        eor #$FF
+        and #$F0
+        sta T0
+        lda INPT4
+        bmi .noFire
+        inc T0                  ; bit 0: fire
+.noFire lda SWCHB
+        and #2
+        bne .noSel
+        lda T0
+        ora #2                  ; bit 1: SELECT
+        sta T0
+.noSel  lda TPrev
+        eor #$FF
+        and T0
+        sta T1                  ; newly pressed
+        lda T0
+        sta TPrev
+        lda T1
+        and #$30                ; up or down: the other line
+        beq .noLine
+        lda TSel
+        eor #1
+        sta TSel
+.noLine lda T1
+        and #2
+        beq .noCycle
+        ldx Level               ; SELECT: the next level
+        inx
+        cpx #3
+        bcc .setLvl
+        ldx #0
+.setLvl stx Level
+.noCycle
+        lda T1
+        and #$C0
+        beq .noTurn
+        ldx TSel
+        beq .level
+        lda SndOff
+        eor #1
+        sta SndOff
+        bpl .noTurn
+.level  asl                     ; carry: right
+        bcc .down
+        lda Level
+        cmp #2
+        bcs .noTurn
+        inc Level
+        bcc .noTurn
+.down   lda Level
+        beq .noTurn
+        dec Level
+.noTurn lda T1
+        lsr
+        bcc .stay
+        lda TFrames             ; fire: the time spent here is the seed
+        ora #1
+        sta Rand
+        lda TFrames+1
+        sta Rand+1
+        jmp RetT
+.stay
+        VBLANK_END
+        lda #227
+        sta TIM64T
+        lda #$80
+        sta COLUBK
+        TGAP 24
+        ldx #LINE_KEEPERS
+        jsr SetLine
+        lda TFrames
+        lsr
+        lsr
+        and #$F0
+        ora #$0A
+        sta T2
+        TLINE T2
+        TGAP 6
+        ldx #LINE_ARCADE
+        jsr SetLine
+        lda #$0E
+        sta T2
+        TLINE T2
+        TGAP 28
+        lda #LINE_EASY
+        clc
+        adc Level
+        tax
+        jsr SetLine
+        ldx #$06
+        lda TSel
+        bne .dim1
+        ldx #$1E
+.dim1   stx T2
+        TLINE T2
+        TGAP 6
+        lda #LINE_SOUND_ON
+        clc
+        adc SndOff
+        tax
+        jsr SetLine
+        ldx #$06
+        lda TSel
+        beq .dim2
+        ldx #$1E
+.dim2   stx T2
+        TLINE T2
+        TGAP 28
+        ldx #LINE_FIRE
+        jsr SetLine
+        lda TFrames
+        and #$20
+        beq .lit
+        lda #$80                ; the same as the background: unseen
+        bne .fireCol
+.lit    lda #$0E
+.fireCol
+        sta T2
+        TLINE T2
+        jmp TWait
+        ALIGN 16                ; keeps the waits inside one page
+TWait
+.bottom bit TIMINT
+        bpl .bottom
+        sta WSYNC
+        OVERSCAN_START
+        OVERSCAN_END
+        jmp TitleLoop
+
+TestFlag2 .byte 0               ; tools/compare.py sets this: no title
 
         INCLUDE "gen/tables2.inc"
 

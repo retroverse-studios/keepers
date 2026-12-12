@@ -109,6 +109,28 @@ At most 9 children are inside, and at most 3 in one aisle. The limit comes from 
 
 At each month's end the costs come out of the till. If the till cannot pay, the rest is added to the debt. If the debt passes the credit limit, the arcade closes.
 
+## Levels
+
+Chosen on the title screen. These are the only things the level changes.
+
+| | Easy | Normal | Hard |
+| --- | --- | --- | --- |
+| Starting cash | $5,000 | $3,500 | $3,000 |
+| Rent a month, 1981 / 1982 / 1983 | $300 / $500 / $750 | $350 / $600 / $900 | $380 / $630 / $930 |
+| Chance of a troublemaker each day | 1 in 21 | 1 in 11 | 1 in 5 |
+
+The careful code player survives 20 of 20 on easy (worth about $9,300), 20 of 20 on normal ($3,000) and 12 of 16 on hard (a little under nothing). Everything else in this page is the normal level.
+
+## The cartridge's screens
+
+**Title.** Up and down choose a line, left and right change it: the level, and sound on or off. SELECT also changes the level. Fire starts. The time spent on the title is the seed for the game's random numbers, so no two games are alike.
+
+**The floor.** The strip along the top shows the month, the year and the cash in the till, as `JAN81 $ 3500`. A broken machine blinks. A machine whose coin box is full flashes a coin sign. The attendant waves his arms while he fixes or empties. RESET goes back to the title.
+
+**Sounds.** A tick as a child pays, a rising chirp as a box is emptied, a longer one as a fix is finished, a buzz as a machine breaks, a warble as a troublemaker comes in, a falling note at the month's end.
+
+**The end.** When the arcade closes, or lasts to the end of 1983, the strip shows `CLOSED` or `STILL OPEN`, turn about with the date and money. The score is not shown yet.
+
 ## Ending
 
 Closed, or still open after December 1983. The score is what the business is worth: cash, plus what the machines would sell for, plus coins still in the boxes, less debt.
@@ -136,13 +158,15 @@ The code players never tire and always walk the shortest way. A person will do w
 - Whole numbers only, and money in tens of dollars. Everything that looks like a sum over months (pull, arrivals, rent) is a table in ROM, made from the Python version by `tools/make_tables.py`.
 - Random numbers come from one 16-bit shift register, drawn in the same order by both.
 - A tick's work is cut into eight parts over four frames, so no frame runs long. The list is at the top of `src/arcade.asm`.
-- Memory: 126 of the Superchip's 128 bytes (machines 72, children 36, scratch 18) and about 90 of the console's 128.
-- The rules are in bank 1 of the cartridge's eight, and the picture in bank 0.
+- Memory: 126 of the Superchip's 128 bytes (machines 72, children 36, scratch 18) and about 100 of the console's 128.
+- Of the cartridge's eight banks, three are in use: the picture in bank 0, the rules in bank 1, words and the title screen in bank 2.
 
 ## Not decided
 
-1. The picture is proven for machines, attendant and standing children: see the brief. Not yet drawn: the two text strips, the door, a machine's screen changing while it is played.
-2. Whether children are shown walking, or appear at the machine.
-3. Sound.
-4. A difficulty switch.
-5. Saving a game.
+1. Whether children are shown walking, or appear at the machine.
+2. Saving a game.
+3. What the bottom of the screen shows: the arcade's name as a bar, messages, or both.
+
+## Not built
+
+The shop. Until it is, the cartridge starts with the furnished floor in `sims/scenario.py`, which is not how the game is meant to start. Also: the score at the end, the door, and a machine's screen changing while it is played.

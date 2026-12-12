@@ -44,17 +44,23 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ticks", type=int, default=4000)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--level", type=int, default=1, help="0 easy, 1 normal, 2 hard")
     ap.add_argument("--idle", action="store_true", help="the attendant never moves")
     args = ap.parse_args()
     sym = symbols()
 
     rom = bytearray(open(os.path.join(BUILD, "arcade.bin"), "rb").read())
-    at = 0x1000 + (sym["Seed"] & 0xFFF)         # Seed is in bank 1
-    rom[at], rom[at + 1] = args.seed & 0xFF, args.seed >> 8
+    def patch(name, bank, *values):
+        at = bank * 0x1000 + (sym[name] & 0xFFF)
+        rom[at:at + len(values)] = bytes(values)
+
+    patch("Seed", 1, args.seed & 0xFF, args.seed >> 8)
+    patch("TestMode", 1, 1, args.level)         # no title screen, this level
+    patch("TestFlag2", 2, 1)
     rom_path = os.path.join(BUILD, f"compare-{args.seed}.bin")
     open(rom_path, "wb").write(rom)
 
-    g = Arcade(args.seed, floor=TEST_FLOOR)
+    g = Arcade(args.seed, floor=TEST_FLOOR, level=args.level)
     bot = Keeper(shops=False, walks=not args.idle)
     schedule, expected = [], []
     for t in range(args.ticks):
