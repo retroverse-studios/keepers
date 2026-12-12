@@ -2184,11 +2184,21 @@ TitleLoop
         lda T0
         sta TPrev
         lda T1
-        and #$30                ; up or down: the other line
+        ldx TSel                ; 0 level, 1 sound, 2 credits, 3 the credits are showing
+        cpx #3
+        bcs .noLine
+        and #$10                ; up
+        beq .noUp
+        dex
+        bpl .setSel
+        inx
+.noUp   lda T1
+        and #$20                ; down
         beq .noLine
-        lda TSel
-        eor #1
-        sta TSel
+        cpx #2
+        bcs .noLine
+        inx
+.setSel stx TSel
 .noLine lda T1
         and #2
         beq .noCycle
@@ -2204,6 +2214,8 @@ TitleLoop
         beq .noTurn
         ldx TSel
         beq .level
+        cpx #1
+        bne .noTurn
         lda SndOff
         eor #1
         sta SndOff
@@ -2221,7 +2233,13 @@ TitleLoop
 .noTurn lda T1
         lsr
         bcc .stay
-        lda TFrames             ; fire: the time spent here is the seed
+        lda TSel
+        cmp #2
+        bcc .go
+        eor #1                  ; fire on CREDITS shows them, and fire again hides them
+        sta TSel
+        bne .stay
+.go     lda TFrames             ; fire: the time spent here is the seed
         ora #1
         sta Rand
         lda TFrames+1
@@ -2250,7 +2268,26 @@ TitleLoop
         sta T2
         TLINE T2, TText48
         TGAP 20
-        lda #LINE_EASY
+        lda TSel
+        cmp #3
+        bne .menu
+        ldx #LINE_STUDIO        ; the credits: who made it, and how
+        jsr TSetLine
+        lda #$0E
+        sta T2
+        TLINE T2, TText48
+        TGAP 6
+        ldx #LINE_AI
+        jsr TSetLine
+        TLINE T2, TText48
+        TGAP 6
+        ldx #LINE_FIRE
+        jsr TSetLine
+        lda #$06
+        sta T2
+        TLINE T2, TText48
+        jmp TWait
+.menu   lda #LINE_EASY
         clc
         adc Level
         tax
@@ -2269,9 +2306,20 @@ TitleLoop
         jsr TSetLine
         ldx #$06
         lda TSel
-        beq .dim2
+        cmp #1
+        bne .dim2
         ldx #$1E
 .dim2   stx T2
+        TLINE T2, TText48
+        TGAP 6
+        ldx #LINE_CREDITS
+        jsr TSetLine
+        ldx #$06
+        lda TSel
+        cmp #2
+        bne .dim3
+        ldx #$1E
+.dim3   stx T2
         TLINE T2, TText48
         TGAP 20
         ldx #LINE_FIRE
@@ -2284,15 +2332,6 @@ TitleLoop
 .lit    lda #$0E
 .fireCol
         sta T2
-        TLINE T2, TText48
-        TGAP 18
-        ldx #LINE_STUDIO        ; who made it, and how
-        jsr TSetLine
-        lda #$88
-        sta T2
-        TLINE T2, TText48
-        ldx #LINE_AI
-        jsr TSetLine
         TLINE T2, TText48
         jmp TWait
         ALIGN 16                ; keeps the waits inside one page

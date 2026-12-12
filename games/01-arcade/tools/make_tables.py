@@ -442,7 +442,8 @@ def main():
                        ("EASY", " LEVEL EASY "), ("NORMAL", "LEVEL NORMAL"), ("HARD", " LEVEL HARD "),
                        ("SOUND_ON", "  SOUND ON  "), ("SOUND_OFF", " SOUND OFF  "),
                        ("FIRE", " PRESS FIRE "),
-                       ("STUDIO", " RETROVERSE "), ("AI", "MADE WITH AI")], "TLine")
+                       ("STUDIO", " RETROVERSE "), ("AI", "MADE WITH AI"),
+                       ("CREDITS", "  CREDITS   ")], "TLine")
     flick = [m for m in range(64) if bin(m).count("1") <= 3 and one_player(m) is None]
     print(f"tables written. {len(flick)} of 42 ways to seat up to three children need two players.")
 

@@ -133,7 +133,7 @@ The careful code player survives 20 of 20 on easy (worth about $9,300), 20 of 20
 
 ## The cartridge's screens
 
-**Title.** Up and down choose a line, left and right change it: the level, and sound on or off. SELECT also changes the level. Fire starts. The time spent on the title is the seed for the game's random numbers, so no two games are alike.
+**Title.** Up and down choose a line, left and right change it: the level, and sound on or off. A third line, CREDITS, shows who made the game and that it was made with AI; fire shows and hides it. The credit is kept off the title itself, at Michael's request. SELECT also changes the level. Fire starts. The time spent on the title is the seed for the game's random numbers, so no two games are alike.
 
 **The floor.** The strip along the top shows the month, the year and the cash in the till, as `JAN81 $ 3500`. A broken machine blinks. A machine whose coin box is full flashes a coin sign. The attendant waves his arms while he fixes or empties. RESET goes back to the title.
 
