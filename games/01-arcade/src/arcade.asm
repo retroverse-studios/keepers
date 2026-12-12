@@ -25,7 +25,7 @@
 ; DEC or shifts on this memory: read, change, write.
 SC_W            = $F000
 SC_R            = $F080
-MKIND           = 0             ; 18: kind 0-7, or 8 for none; +16 costs 50c; +128 broken
+MKIND           = 0             ; 18: kind 0-7, or 8 for none; +16 costs 50c; +32 a repair (3 at most); +128 broken
 MCOND           = 18            ; 18: condition, 255 new
 MBOX            = 36            ; 18: quarters in the coin box
 MUSER           = 54            ; 18: 0 free, 1-9 a child (its number + 1), $80 the troublemaker
@@ -62,6 +62,7 @@ Month           ds 1            ; 0-35
 Cash            ds 2            ; tens of dollars, signed
 Debt            ds 2
 Takings         ds 2            ; this month
+LastTake        ds 2            ; and last month
 Rep             ds 1            ; the arcade's name
 Rate            ds 1            ; chance in 256 a tick that a child arrives
 Over            ds 1            ; 0 open, 1 closed, 2 survived
@@ -125,15 +126,17 @@ TFrames         = TickNo
 ; The shop borrows memory the floor's picture and the choosing sum use.
 ; The picture's is worked out again on the way back (Plan).
 ShNum           = AX0           ; 15: five numbers as the strip shows them, three bytes each
-ShSel           = AG1           ; the menu line chosen, 0-4
+ShSel           = AG1           ; the menu line chosen
 ShAct           = AG1+1         ; what to do this frame: see ShopOp
 ShClose         = AG1+2
 ShSlot          = KidIx         ; the place the shop is open for
-ShType          = Coins         ; 0 an empty place, 1 a machine
+ShType          = Coins         ; 0 an empty place: the shop. 1 a machine: maintenance
 ShPrev          = Total         ; buttons held last frame
 ShKind          = KindT         ; the catalogue's page
 ShShow          = MaskA         ; the kind named on screen
 ShPrice         = MaskB         ; 0 the machine costs 25c a play, 1 50c
+ShPage          = Temp          ; 1: the books are on screen
+ShBroken        = AisleCnt+2    ; not 0: the machine is broken
 T48Ptr          = MPtr          ; the strip borrows the machines' pointers
 T48Line         = TmpC0
 T48Tmp          = TmpC1
@@ -278,14 +281,113 @@ RetV            = $FFE2         ; and the ways back
 RetO            = $FFE8
 RetI            = $FFEE         ; ends at $FFF3, the last byte before the switches
 Reset           = $FFCA
-CallShop        = $FF9A         ; from bank 0: the shop's screen, in bank 2
+CallShop        = $FF9A         ; from bank 0: the shop's screens, in bank 5
 RetShop         = $FFA0
-CallOp          = $FFA6         ; from bank 2: the shop's sums, in bank 1
+CallOp          = $FFA6         ; from bank 5: the shop's sums, in bank 4
 RetOp           = $FFAC
 CallT           = $FFB2         ; to the title screen, in bank 3
 RetT            = $FFB8         ; and back to start a game
 CallS           = $FFBE         ; from bank 0: draw the status strip, in bank 2
 RetS            = $FFC4
+
+; NUMDISP_BODY: the number in T0, T1 (tens of dollars, signed) as three
+; bytes for a text line, written at address X: sign and thousands, hundreds
+; and tens, units. See number_cells in tools/make_tables.py. A macro, so
+; the rules' bank and the shop's bank can each have one.
+        MAC NUMDISP_BODY
+        stx ProdLo
+        ldy #0
+        lda T1
+        bpl .abs
+        ldy #11                 ; below zero: the minus sign
+        sec
+        lda #0
+        sbc T0
+        sta T0
+        lda #0
+        sbc T1
+        sta T1
+.abs    sty AisleCnt
+        lda T0                  ; the strip has four digits
+        cmp #<10000
+        lda T1
+        sbc #>10000
+        bcc .fits
+        lda #<9999
+        sta T0
+        lda #>9999
+        sta T1
+.fits   ldx #0
+.thou   sec
+        lda T0
+        sbc #<1000
+        tay
+        lda T1
+        sbc #>1000
+        bcc .thouDone
+        sta T1
+        sty T0
+        inx
+        bne .thou
+.thouDone
+        stx M1                  ; thousands
+        ldx #0
+.hund   sec
+        lda T0
+        sbc #100
+        tay
+        lda T1
+        sbc #0
+        bcc .hundDone
+        sta T1
+        sty T0
+        inx
+        bne .hund
+.hundDone
+        stx M2                  ; hundreds
+        ldx #0
+        lda T0
+.tens   cmp #10
+        bcc .tensDone
+        sbc #10
+        inx
+        bne .tens
+.tensDone
+        stx T0                  ; tens
+        tay
+        ora T0
+        ora M1
+        ora M2
+        bne .some
+        ldy #11                 ; nought is one digit, not "00"
+.some   tya
+        ldy ProdLo
+        sta $0002,y             ; units
+        lda M1
+        bne .lead
+        lda #10                 ; no thousands: a space
+.lead   clc
+        adc AisleCnt
+        sta $0000,y
+        lda M2
+        asl
+        asl
+        asl
+        asl
+        ora T0                  ; hundreds and tens as two digits
+        ldx M1
+        bne .pair
+        ldx M2
+        bne .pair
+        lda T0                  ; no hundreds either: one digit, or none
+        ora #$A0
+        cmp #$A0
+        bne .pair
+        lda #$AA
+.pair   sta $0001,y
+        rts
+
+        ENDM
 
         MAC BANK_START
         ORG {1}*$1000
@@ -296,13 +398,13 @@ RetS            = $FFC4
         MAC BANK_END
         ORG {1}*$1000+$F9A
         RORG $FF9A
-        lda $FFF6               ; CallShop
+        lda $FFF9               ; CallShop
         jmp Shop
         lda $FFF4               ; RetShop
         jmp ShopBack
-        lda $FFF5               ; CallOp
+        lda $FFF8               ; CallOp
         jmp ShopOp
-        lda $FFF6               ; RetOp
+        lda $FFF9               ; RetOp
         jmp OpBack
         lda $FFF7               ; CallT
         jmp Title
@@ -656,11 +758,23 @@ DoAttendant
         beq .rts                ; the machine has gone
         cpy #1
         bne .empty
-        lda SC_R+MKIND,x        ; fixed
+        lda SC_R+MKIND,x        ; fixed. Bits 5 and 6 count its repairs:
         and #$7F
-        sta SC_W+MKIND,x
-        lda #FIXED_COND
+        pha
+        lsr
+        lsr
+        lsr
+        lsr
+        lsr
+        and #3
+        tay
+        lda FixedConds,y        ; each restores less than the last
         sta SC_W+MCOND,x
+        pla
+        cmp #$60
+        bcs .worn               ; three is as far as the count goes
+        adc #$20
+.worn   sta SC_W+MKIND,x
         lda #SND_FIX
         jsr Sfx
         sec
@@ -1140,6 +1254,10 @@ MonthEnd
         sta Cash+1
 .paid   lda #SND_MONTH
         jsr Sfx
+        lda Takings
+        sta LastTake
+        lda Takings+1
+        sta LastTake+1
         lda #0
         sta Takings
         sta Takings+1
@@ -1285,348 +1403,7 @@ CashDisp
         lda Cash+1
         sta T1
         ldx #DispA
-; NumDisp: the number in T0, T1 (tens of dollars, signed) as three bytes
-; for the strip, written at address X: sign and thousands, hundreds and
-; tens, units. See StSign, StPair and StLast in tools/make_tables.py.
-NumDisp
-        stx ProdLo
-        ldy #0
-        lda T1
-        bpl .abs
-        ldy #11                 ; below zero: the minus sign
-        sec
-        lda #0
-        sbc T0
-        sta T0
-        lda #0
-        sbc T1
-        sta T1
-.abs    sty AisleCnt
-        lda T0                  ; the strip has four digits
-        cmp #<10000
-        lda T1
-        sbc #>10000
-        bcc .fits
-        lda #<9999
-        sta T0
-        lda #>9999
-        sta T1
-.fits   ldx #0
-.thou   sec
-        lda T0
-        sbc #<1000
-        tay
-        lda T1
-        sbc #>1000
-        bcc .thouDone
-        sta T1
-        sty T0
-        inx
-        bne .thou
-.thouDone
-        stx M1                  ; thousands
-        ldx #0
-.hund   sec
-        lda T0
-        sbc #100
-        tay
-        lda T1
-        sbc #0
-        bcc .hundDone
-        sta T1
-        sty T0
-        inx
-        bne .hund
-.hundDone
-        stx M2                  ; hundreds
-        ldx #0
-        lda T0
-.tens   cmp #10
-        bcc .tensDone
-        sbc #10
-        inx
-        bne .tens
-.tensDone
-        stx T0                  ; tens
-        tay
-        ora T0
-        ora M1
-        ora M2
-        bne .some
-        ldy #11                 ; nought is one digit, not "00"
-.some   tya
-        ldy ProdLo
-        sta $0002,y             ; units
-        lda M1
-        bne .lead
-        lda #10                 ; no thousands: a space
-.lead   clc
-        adc AisleCnt
-        sta $0000,y
-        lda M2
-        asl
-        asl
-        asl
-        asl
-        ora T0                  ; hundreds and tens as two digits
-        ldx M1
-        bne .pair
-        ldx M2
-        bne .pair
-        lda T0                  ; no hundreds either: one digit, or none
-        ora #$A0
-        cmp #$A0
-        bne .pair
-        lda #$AA
-.pair   sta $0001,y
-        rts
-
-; ---- the shop's sums. ShAct says what was asked for:
-;   0 nothing   1 buy   2 sell   3 change the price   4 borrow   5 repay
-;   6 the catalogue's next page   7 the page before   8 the shop has just opened
-; Each is the Python method of the same name. Then the numbers on screen
-; are worked out again, whatever was asked.
-        SUBROUTINE
-ShopOp
-        ldx ShSlot
-        lda ShAct
-        bne .act
-        jmp .info
-.act    cmp #1
-        bne .not1
-        ; ---- buy
-        lda SC_R+MKIND,x
-        and #$0F
-        cmp #8
-        bne .toInfo             ; the place is taken
-        ldy ShKind
-        lda Month
-        cmp OutTab,y
-        bcc .toInfo             ; not out yet
-        sec
-        lda Cash
-        sbc PriceLo,y
-        sta T0
-        lda Cash+1
-        sbc PriceHi,y
-        bmi .toInfo             ; cannot pay
-        sta Cash+1
-        lda T0
-        sta Cash
-        tya
-        sta SC_W+MKIND,x
-        lda #255
-        sta SC_W+MCOND,x
-        lda #0
-        sta SC_W+MBOX,x
-        sta SC_W+MUSER,x
-        lda #SND_EMPTY
-        jsr Sfx
-.toInfo jmp .info
-.not1   cmp #2
-        bne .not2
-        ; ---- sell
-        lda SC_R+MKIND,x
-        and #$0F
-        cmp #8
-        beq .toInfo
-        tay
-        lda SC_R+MUSER,x
-        bne .toInfo             ; someone is at it
-        jsr .resale
-        clc
-        adc Cash
-        sta Cash
-        bcc .s1
-        inc Cash+1
-.s1     lda SC_R+MBOX,x         ; and what is in its coin box
-        clc
-        adc Cash
-        sta Cash
-        bcc .s2
-        inc Cash+1
-.s2     lda #8
-        sta SC_W+MKIND,x
-        lda #0
-        sta SC_W+MCOND,x
-        sta SC_W+MBOX,x
-        lda #SND_EMPTY
-        jsr Sfx
-        jmp .info
-.not2   cmp #3
-        bne .not3
-        ; ---- 25c or 50c
-        lda SC_R+MKIND,x
-        and #$0F
-        cmp #8
-        beq .toInfo
-        lda SC_R+MUSER,x
-        bne .toInfo
-        lda SC_R+MKIND,x
-        eor #$10
-        sta SC_W+MKIND,x
-        jmp .info
-.not3   cmp #4
-        bne .not4
-        ; ---- borrow $500, or what credit is left
-        ldy Level
-        sec
-        lda CreditLo,y
-        sbc Debt
-        sta T0
-        lda CreditHi,y
-        sbc Debt+1
-        bne .b50                ; 256 tens or more left
-        lda T0
-        cmp #50
-        bcc .bGot
-.b50    lda #50
-.bGot   sta T0
-        clc
-        adc Debt
-        sta Debt
-        bcc .b1
-        inc Debt+1
-.b1     lda T0
-        clc
-        adc Cash
-        sta Cash
-        bcc .b2
-        inc Cash+1
-.b2     jmp .info
-.not4   cmp #5
-        bne .not5
-        ; ---- repay $500, or the debt, or the till, whichever is least
-        lda Cash+1
-        bpl .rCan
-        jmp .info               ; nothing in the till
-.rCan   lda #50
-        sta T0
-        lda Debt+1
-        bne .r1
-        lda Debt
-        cmp T0
-        bcs .r1
-        sta T0
-.r1     lda Cash+1
-        bne .r2
-        lda Cash
-        cmp T0
-        bcs .r2
-        sta T0
-.r2     sec
-        lda Debt
-        sbc T0
-        sta Debt
-        bcs .r3
-        dec Debt+1
-.r3     sec
-        lda Cash
-        sbc T0
-        sta Cash
-        bcs .info
-        dec Cash+1
-        jmp .info
-.not5   cmp #6
-        bne .not6
-        ; ---- the next kind that is out, or round to the first
-        ldy ShKind
-        iny
-        cpy #8
-        bcs .first
-        lda Month
-        cmp OutTab,y
-        bcs .page
-.first  ldy #0
-.page   sty ShKind
-        jmp .info
-.not6   cmp #7
-        bne .newest
-        ldy ShKind              ; ---- the kind before, or round to the newest
-        dey
-        bpl .page
-.newest ldy #7                  ; ---- the shop opens at the newest kind
-.older  lda Month
-        cmp OutTab,y
-        bcs .page
-        dey
-        bpl .older
-
-        ; ---- what the screen shows
-.info   lda #0
-        sta ShAct
-        lda Cash
-        sta T0
-        lda Cash+1
-        sta T1
-        ldx #ShNum
-        jsr NumDisp
-        lda Debt
-        sta T0
-        lda Debt+1
-        sta T1
-        ldx #ShNum+3
-        jsr NumDisp
-        ldx ShSlot
-        lda #0
-        sta ShPrice
-        sta ShType
-        lda SC_R+MKIND,x
-        and #$0F
-        cmp #8
-        bne .machine
-        ldy ShKind              ; an empty place: the catalogue's page and its cost
-        sty ShShow
-        lda PriceLo,y
-        sta T0
-        lda PriceHi,y
-        sta T1
-        jmp .third
-.machine
-        sta ShShow
-        inc ShType
-        lda SC_R+MKIND,x
-        and #$10
-        beq .cheap
-        inc ShPrice
-.cheap  ldy ShShow              ; what it would sell for
-        jsr .resale
-        sta T0
-        lda #0
-        sta T1
-        ldx #ShNum+12
-        jsr NumDisp
-        ldx ShSlot
-        lda SC_R+MBOX,x         ; and the coins in its box
-        sta T0
-        lda #0
-        sta T1
-.third  ldx #ShNum+6
-        jsr NumDisp
-        ldy ShShow              ; its pull, a plain number
-        lda (PullPtr),y
-        tay
-        lda PullBcd,y
-        sta ShNum+10
-        lda #22
-        sta ShNum+9
-        lda #10
-        sta ShNum+11
-        jmp RetOp
-
-; A = what the machine at place X, of kind Y, sells for. Half if broken.
-.resale clc
-        lda PullPtr
-        adc #<(ResaleTab-PullTab)
-        sta T0
-        lda PullPtr+1
-        adc #>(ResaleTab-PullTab)
-        sta T1
-        lda (T0),y
-        ldy SC_R+MKIND,x
-        bpl .whole
-        lsr
-.whole  rts
+NumDisp NUMDISP_BODY
 
 ; ---- who stands where, for the picture
         SUBROUTINE
@@ -1914,38 +1691,6 @@ Strip
 
 SetLine SETLINE LineLo, LineHi
 
-; LabelNum: a label and a number. X = the label, Y = where the number's
-; three bytes are.
-        SUBROUTINE
-LabelNum
-        lda LabHi,x
-        sta T48Ptr+1
-        sta T48Ptr+3
-        sta T48Ptr+5
-        lda LabLo,x
-        sta T48Ptr
-        clc
-        adc #5
-        sta T48Ptr+2
-        adc #5
-        sta T48Ptr+4
-        ldx $00,y
-        lda StSignLo,x
-        sta T48Ptr+6
-        lda StSignHi,x
-        sta T48Ptr+7
-        ldx $01,y
-        lda StPairLo,x
-        sta T48Ptr+8
-        lda StPairHi,x
-        sta T48Ptr+9
-        ldx $02,y
-        lda StLastLo,x
-        sta T48Ptr+10
-        lda StLastHi,x
-        sta T48Ptr+11
-        rts
-
 ; TLINE colour-variable, routine: draw the line the pointers are set to.
         MAC TLINE
         sta WSYNC
@@ -1972,171 +1717,6 @@ LabelNum
 .dim    stx T2
         ENDM
 
-; ---- the shop's screen. It is open for the place the attendant stands
-; under. Up and down choose a line and fire does it; on an empty place
-; left and right turn the catalogue's pages.
-        SUBROUTINE
-Shop
-        lda #0
-        sta ShSel
-        sta ShClose
-        sta AUDV0
-        sta SndT
-        lda #$FF                ; nothing counts as newly pressed on the way in
-        sta ShPrev
-        lda #8
-        sta ShAct
-        jmp ShIn
-        ALIGN 16                ; keeps the wait inside one page
-ShIn    OVERSCAN_END            ; see out the floor's last frame
-ShopLoop
-        FRAME_START
-        lda ShAct
-        bne .ask                ; just opened
-        lda SWCHA               ; what is pressed now, a 1 for each
-        eor #$FF
-        and #$F0
-        sta T0
-        lda INPT4
-        bmi .noFire
-        inc T0                  ; bit 0: fire
-.noFire lda ShPrev
-        eor #$FF
-        and T0
-        sta T1                  ; newly pressed
-        lda T0
-        sta ShPrev
-        lda T1
-        and #$10
-        beq .noUp
-        lda ShSel
-        beq .noUp
-        dec ShSel
-.noUp   lda T1
-        and #$20
-        beq .noDown
-        lda ShSel
-        cmp #4
-        bcs .noDown
-        inc ShSel
-.noDown lda ShType              ; the catalogue's pages, on an empty place
-        bne .noPage
-        lda T1
-        and #$C0
-        beq .noPage
-        ldx #7
-        asl                     ; carry: right
-        bcc .turn
-        dex
-.turn   stx ShAct
-.noPage lda T1
-        lsr
-        bcc .ask
-        ldx ShSel               ; fire: what the chosen line does
-        cpx #4
-        bne .notBack
-        inc ShClose
-        bne .ask
-.notBack
-        lda ShType
-        beq .emptyMenu
-        lda MachineActs,x
-        bne .setAct
-.emptyMenu
-        lda EmptyActs,x
-.setAct sta ShAct
-.ask    jmp CallOp              ; the sums, in bank 1
-OpBack
-        VBLANK_END
-        lda #227
-        sta TIM64T
-        lda #$C0
-        sta COLUBK
-        lda #$0E
-        sta T2
-        TGAP 3
-        ldx #LAB_CASH
-        ldy #ShNum
-        jsr LabelNum
-        TLINE T2, Text48
-        ldx #LAB_DEBT
-        ldy #ShNum+3
-        jsr LabelNum
-        TLINE T2, Text48
-        TGAP 5
-        lda #LINE_NAME0
-        clc
-        adc ShShow
-        tax
-        jsr SetLine
-        lda #$2E
-        sta T2
-        TLINE T2, Text48
-        lda #$0A
-        sta T2
-        ldx #LAB_COST
-        lda ShType
-        beq .cost
-        ldx #LAB_COINS
-.cost   ldy #ShNum+6
-        jsr LabelNum
-        TLINE T2, Text48
-        ldx #LAB_PULL
-        ldy #ShNum+9
-        jsr LabelNum
-        TLINE T2, Text48
-        TGAP 5
-        MENUCOL 0
-        lda ShType
-        bne .sellLine
-        ldx #LINE_BUY
-        jsr SetLine
-        jmp .line0
-.sellLine
-        ldx #LAB_SELL
-        ldy #ShNum+12
-        jsr LabelNum
-.line0  TLINE T2, Text48
-        MENUCOL 1
-        ldx #LINE_NEXT
-        lda ShType
-        beq .line1
-        lda #LINE_PLAY25
-        clc
-        adc ShPrice
-        tax
-.line1  jsr SetLine
-        TLINE T2, Text48
-        MENUCOL 2
-        ldx #LINE_BORROW
-        jsr SetLine
-        TLINE T2, Text48
-        MENUCOL 3
-        ldx #LINE_REPAY
-        jsr SetLine
-        TLINE T2, Text48
-        MENUCOL 4
-        ldx #LINE_BACK
-        jsr SetLine
-        TLINE T2, Text48
-        jmp ShWait
-        ALIGN 16                ; keeps the waits inside one page
-ShWait
-.bottom bit TIMINT
-        bpl .bottom
-        sta WSYNC
-        OVERSCAN_START
-        lda ShClose
-        beq .open
-        lda #0
-        sta ShopOpen
-        jmp RetShop             ; bank 0 sees the frame out
-.open   OVERSCAN_END
-        jmp ShopLoop
-
-EmptyActs   .byte 1, 6, 4, 5    ; buy, next page, borrow, repay
-MachineActs .byte 2, 3, 4, 5    ; sell, price, borrow, repay
-
         INCLUDE "gen/tables2.inc"
 
         BANK_END 2
@@ -2145,6 +1725,26 @@ MachineActs .byte 2, 3, 4, 5    ; sell, price, borrow, repay
         BANK_START 3
 
 TText48 TEXT48_BODY
+
+; TPos: put object X at x = A. As PosObject in pos.inc, which bank 0 has.
+        SUBROUTINE
+        ALIGN 16                ; keeps its loop inside one page
+TPos    sec
+        sta WSYNC
+.div    sbc #15
+        bcs .div
+        IF ((.div) / 256) != ((.div+4) / 256)
+            ECHO "TPos's loop crosses a page"
+            ERR
+        ENDIF
+        eor #7
+        asl
+        asl
+        asl
+        asl
+        sta.wx HMP0,x
+        sta RESP0,x
+        rts
 TSetLine SETLINE TLineLo, TLineHi
 
 ; ---- the title screen. Up and down choose a line, left and right change
@@ -2237,13 +1837,15 @@ TitleLoop
         lda TFrames+1
         sta Rand+1
         jmp RetT
-.stay
+.stay   jmp .vbl
+        ALIGN 8                 ; keeps the wait inside one page
+.vbl
         VBLANK_END
         lda #227
         sta TIM64T
         lda #$80
         sta COLUBK
-        TGAP 14
+        TGAP 5
         ldx #LINE_KEEPERS
         jsr TSetLine
         lda TFrames
@@ -2253,13 +1855,92 @@ TitleLoop
         ora #$0A
         sta T2
         TLINE T2, TText48
-        TGAP 6
+        TGAP 3
         ldx #LINE_ARCADE
         jsr TSetLine
         lda #$0E
         sta T2
         TLINE T2, TText48
-        TGAP 20
+        TGAP 3
+        ; ---- a row of machines, two kinds turn about, changing every two seconds
+        lda TFrames
+        asl
+        lda TFrames+1
+        rol
+        and #7
+        tax
+        lda TPicLo,x
+        sta T48Ptr
+        lda TPicHi,x
+        sta T48Ptr+1
+        txa
+        clc
+        adc #3
+        and #7
+        tax
+        lda TPicLo,x
+        sta T48Ptr+2
+        lda TPicHi,x
+        sta T48Ptr+3
+        lda #36
+        ldx #0
+        jsr TPos
+        lda #52
+        ldx #1
+        jsr TPos
+        sta WSYNC
+        sta HMOVE
+        lda #0
+        sta COLUBK
+        lda #6                  ; three of each, 32 apart
+        sta NUSIZ0
+        sta NUSIZ1
+        lda #$3A
+        sta COLUP0
+        lda #$1A
+        sta COLUP1
+        ldy #ROW_H-1
+.mach   sta WSYNC
+        lda (T48Ptr),y
+        sta GRP0
+        lda (T48Ptr+2),y
+        sta GRP1
+        dey
+        bpl .mach
+        sta WSYNC
+        iny
+        sty GRP0
+        sty GRP1
+        sty NUSIZ0
+        sty NUSIZ1
+        lda #$04
+        sta COLUBK
+        sta HMCLR
+        ; ---- and the attendant, walking the aisle below them
+        lda TFrames
+        lsr
+        and #$7F
+        clc
+        adc #12
+        ldx #0
+        jsr TPos
+        sta WSYNC
+        sta HMOVE
+        ldy #AISLE_H-1
+.att    sta WSYNC
+        lda TAttGfx,y
+        sta GRP0
+        lda TAttCol,y
+        sta COLUP0
+        dey
+        bpl .att
+        sta WSYNC
+        iny
+        sty GRP0
+        lda #$80
+        sta COLUBK
+        sta HMCLR
+        TGAP 10
         lda #LINE_EASY
         clc
         adc Level
@@ -2279,12 +1960,11 @@ TitleLoop
         jsr TSetLine
         ldx #$06
         lda TSel
-        cmp #1
-        bne .dim2
+        beq .dim2
         ldx #$1E
 .dim2   stx T2
         TLINE T2, TText48
-        TGAP 28
+        TGAP 20
         ldx #LINE_FIRE
         jsr TSetLine
         lda TFrames
@@ -2312,9 +1992,838 @@ TestFlag2 .byte 0               ; tools/compare.py sets this: no title
 
         BANK_END 3
 
-; ============================== banks 4 to 7, empty for now
-BANKN   SET 4
-        REPEAT 4
+; ============================== bank 4: the shop's sums
+        BANK_START 4
+
+        SUBROUTINE
+NumDisp4 NUMDISP_BODY
+
+; ShopOp. ShAct says what was asked for:
+;   1 buy   2 sell   3 change the price   4 borrow   5 repay
+;   6 the catalogue's next page   7 the page before   8 the shop has just opened
+;   10 nothing, but the screen has changed
+; Each is the Python method of the same name. The numbers on screen are
+; then worked out again, a few a frame, so no frame runs long:
+;   9, 11, 12 are the later steps of that.
+        SUBROUTINE
+ShopOp
+        lda ShAct
+        bne .some
+        jmp RetOp
+.some   ldx ShSlot
+        cmp #9
+        bcc .act
+        beq .jb
+        cmp #11
+        beq .jc
+        cmp #12
+        beq .jd
+        jmp .info               ; 10
+.jb     jmp .infoB
+.jc     jmp .infoC
+.jd     jmp .infoD
+.act    cmp #1
+        bne .not1
+        ; ---- buy
+        lda SC_R+MKIND,x
+        and #$0F
+        cmp #8
+        bne .toInfo             ; the place is taken
+        ldy ShKind
+        lda Month
+        cmp OutTab,y
+        bcc .toInfo             ; not out yet
+        jsr .cost
+        sec
+        lda Cash
+        sbc T2
+        tay
+        lda Cash+1
+        sbc M1
+        bmi .toInfo             ; cannot pay
+        sta Cash+1
+        sty Cash
+        lda ShKind
+        sta SC_W+MKIND,x
+        lda #255
+        sta SC_W+MCOND,x
+        lda #0
+        sta SC_W+MBOX,x
+        sta SC_W+MUSER,x
+        lda #SND_EMPTY
+        jsr .sfx
+.toInfo jmp .info
+.not1   cmp #2
+        bne .not2
+        ; ---- sell
+        lda SC_R+MKIND,x
+        and #$0F
+        cmp #8
+        beq .toInfo
+        tay
+        lda SC_R+MUSER,x
+        bne .toInfo             ; someone is at it
+        jsr .resale
+        clc
+        adc Cash
+        sta Cash
+        bcc .s1
+        inc Cash+1
+.s1     lda SC_R+MBOX,x         ; and what is in its coin box
+        clc
+        adc Cash
+        sta Cash
+        bcc .s2
+        inc Cash+1
+.s2     lda #8
+        sta SC_W+MKIND,x
+        lda #0
+        sta SC_W+MCOND,x
+        sta SC_W+MBOX,x
+        lda #SND_EMPTY
+        jsr .sfx
+        jmp .info
+.not2   cmp #3
+        bne .not3
+        ; ---- 25c or 50c
+        lda SC_R+MKIND,x
+        and #$0F
+        cmp #8
+        beq .toInfo
+        lda SC_R+MUSER,x
+        bne .toInfo
+        lda SC_R+MKIND,x
+        eor #$10
+        sta SC_W+MKIND,x
+        jmp .info
+.not3   cmp #4
+        bne .not4
+        ; ---- borrow $500, or what credit is left
+        ldy Level
+        sec
+        lda Credit4Lo,y
+        sbc Debt
+        sta T0
+        lda Credit4Hi,y
+        sbc Debt+1
+        bne .b50                ; 256 tens or more left
+        lda T0
+        cmp #50
+        bcc .bGot
+.b50    lda #50
+.bGot   sta T0
+        clc
+        adc Debt
+        sta Debt
+        bcc .b1
+        inc Debt+1
+.b1     lda T0
+        clc
+        adc Cash
+        sta Cash
+        bcc .b2
+        inc Cash+1
+.b2     jmp .info
+.not4   cmp #5
+        bne .not5
+        ; ---- repay $500, or the debt, or the till, whichever is least
+        lda Cash+1
+        bpl .rCan
+        jmp .info               ; nothing in the till
+.rCan   lda #50
+        sta T0
+        lda Debt+1
+        bne .r1
+        lda Debt
+        cmp T0
+        bcs .r1
+        sta T0
+.r1     lda Cash+1
+        bne .r2
+        lda Cash
+        cmp T0
+        bcs .r2
+        sta T0
+.r2     sec
+        lda Debt
+        sbc T0
+        sta Debt
+        bcs .r3
+        dec Debt+1
+.r3     sec
+        lda Cash
+        sbc T0
+        sta Cash
+        bcs .info
+        dec Cash+1
+        jmp .info
+.not5   cmp #6
+        bne .not6
+        ; ---- the next kind that is out, or round to the first
+        ldy ShKind
+        iny
+        cpy #8
+        bcs .first
+        lda Month
+        cmp OutTab,y
+        bcs .page
+.first  ldy #0
+.page   sty ShKind
+        jmp .info
+.not6   cmp #7
+        bne .newest
+        ldy ShKind              ; ---- the kind before, or round to the newest
+        dey
+        bpl .page
+.newest ldy #7                  ; ---- the shop opens at the newest kind
+.older  lda Month
+        cmp OutTab,y
+        bcs .page
+        dey
+        bpl .older
+
+        ; ---- step one: the cash, what kind of screen, and the first number
+.info   lda Cash
+        sta T0
+        lda Cash+1
+        sta T1
+        ldx #DispA
+        jsr NumDisp4
+        ldx ShSlot
+        lda #0
+        sta ShPrice
+        sta ShType
+        sta ShBroken
+        lda SC_R+MKIND,x
+        and #$0F
+        cmp #8
+        bne .machine
+        lda ShKind              ; an empty place: the catalogue's page
+        sta ShShow
+        bpl .first0
+.machine
+        sta ShShow
+        inc ShType
+        lda SC_R+MKIND,x
+        bpl .works
+        inc ShBroken
+.works  and #$10
+        beq .first0
+        inc ShPrice
+.first0 lda ShPage
+        beq .notBooks
+        lda Debt                ; the books: the debt
+        sta T0
+        lda Debt+1
+        jmp .put0
+.notBooks
+        lda ShType
+        bne .coins
+        ldy ShShow              ; the shop: what it costs
+        jsr .cost
+        lda T2
+        sta T0
+        lda M1
+        jmp .put0
+.coins  lda SC_R+MBOX,x         ; maintenance: the coins in its box
+        sta T0
+        lda #0
+.put0   sta T1
+        ldx #ShNum
+        jsr NumDisp4
+        lda #9
+        sta ShAct
+        jmp RetOp
+
+        ; ---- step two
+.infoB  lda ShPage
+        beq .pullB
+        ldx Level               ; the books: this month's rent, and the takings
+        lda LevelBase4,x
+        clc
+        adc Month
+        tax
+        lda Rent4,x
+        sta T0
+        lda #0
+        sta T1
+        ldx #ShNum+3
+        jsr NumDisp4
+        lda Takings
+        sta T0
+        lda Takings+1
+        sta T1
+        ldx #ShNum+6
+        jsr NumDisp4
+        lda #11
+        bne .setAct
+.pullB  ldy ShShow              ; its pull this month
+        lda (PullPtr),y
+        ldx #ShNum+3
+        jsr .small
+        lda ShType
+        bne .condB
+        ldy #0                  ; the shop: how many of this kind are on the floor
+        ldx #17
+.own    lda SC_R+MKIND,x
+        and #$0F
+        cmp ShShow
+        bne .other
+        iny
+.other  dex
+        bpl .own
+        tya
+        ldx #ShNum+6
+        jsr .small
+        lda #0
+        beq .setAct
+.condB  ldx ShSlot              ; maintenance: its condition, 0 to 99,
+        lda SC_R+MCOND,x
+        sta T0
+        lda #100
+        sta T1
+        lda #0
+        ldy #8
+.mul    lsr T1
+        bcc .mskip
+        clc
+        adc T0
+.mskip  ror
+        dey
+        bne .mul                ; condition x 100 / 256
+        ldx #ShNum+6
+        jsr .small
+        ldx ShSlot              ; and how many times it has been repaired
+        lda SC_R+MKIND,x
+        lsr
+        lsr
+        lsr
+        lsr
+        lsr
+        and #3
+        ldx #ShNum+9
+        jsr .small
+        lda #11
+.setAct sta ShAct
+        jmp RetOp
+
+        ; ---- step three
+.infoC  lda ShPage
+        beq .sellC
+        lda LastTake            ; the books: last month's takings
+        sta T0
+        lda LastTake+1
+        sta T1
+        ldx #ShNum+9
+        jsr NumDisp4
+        lda #12
+        bne .setAct
+.sellC  ldx ShSlot              ; maintenance: what it would sell for
+        lda SC_R+MKIND,x
+        and #$0F
+        tay
+        jsr .resale
+        sta T0
+        lda #0
+        sta T1
+        ldx #ShNum+12
+        jsr NumDisp4
+        lda #0
+        beq .setAct
+
+        ; ---- step four, the books: what the place is worth. The cash, less
+        ; the debt, and every machine at its second-hand price with its coins.
+.infoD  sec
+        lda Cash
+        sbc Debt
+        sta M1
+        lda Cash+1
+        sbc Debt+1
+        sta M2
+        ldy #0
+        jsr .raw                ; T0, T1 point at this month's prices
+        ldx #17
+.worth  lda SC_R+MKIND,x
+        and #$0F
+        cmp #8
+        beq .bare
+        tay
+        lda (T0),y
+        clc
+        adc M1
+        sta M1
+        bcc .w1
+        inc M2
+.w1     lda SC_R+MBOX,x
+        clc
+        adc M1
+        sta M1
+        bcc .bare
+        inc M2
+.bare   dex
+        bpl .worth
+        lda M1
+        sta T0
+        lda M2
+        sta T1
+        ldx #ShNum+12
+        jsr NumDisp4
+        lda #0
+        jmp .setAct
+
+; A = what a machine of kind Y sells for this month, in tens of dollars.
+.raw    clc
+        lda PullPtr
+        adc #<(Resale4-Pull4)
+        sta T0
+        lda PullPtr+1
+        adc #>(Resale4-Pull4)
+        sta T1
+        lda (T0),y
+        rts
+; A = what the machine at place X, of kind Y, sells for. Half if broken.
+.resale jsr .raw
+        ldy SC_R+MKIND,x
+        bpl .whole
+        lsr
+.whole  rts
+; T2, M1 = what a machine of kind Y costs in the shop: twice that.
+.cost   jsr .raw
+        asl
+        sta T2
+        lda #0
+        rol
+        sta M1
+        rts
+; A number from 0 to 99, A, as the three bytes at address X, with no dollar sign.
+.small  stx ProdLo
+        ldx #0
+.s10    cmp #10
+        bcc .sd
+        sbc #10
+        inx
+        bne .s10
+.sd     sta T0
+        txa
+        beq .lone
+        asl
+        asl
+        asl
+        asl
+        ora T0
+        bne .put
+.lone   lda T0
+        ora #$A0
+.put    ldx ProdLo
+        sta $01,x
+        lda #22
+        sta $00,x
+        lda #10
+        sta $02,x
+        rts
+; Sound A, if the sound is on.
+.sfx    ldy SndOff
+        bne .quiet
+        sta Snd
+        lda #$FF
+        sta SndT
+.quiet  rts
+
+        ; The pull table sits where bank 1 has it, so PullPtr serves here too.
+        IF * > PullTab
+            ECHO "bank 4: the shop's sums run into the pull table"
+            ERR
+        ENDIF
+        ORG 4*$1000 + (PullTab & $0FFF)
+        RORG PullTab
+        INCLUDE "gen/tables4.inc"
+
+        BANK_END 4
+
+; ============================== bank 5: the shop's screens
+        BANK_START 5
+
+SText48 TEXT48_BODY
+SSetLine SETLINE SLineLo, SLineHi
+
+; LabelNum: a label and a number. X = the label, Y = where the number's
+; three bytes are.
+        SUBROUTINE
+LabelNum
+        lda LabHi,x
+        sta T48Ptr+1
+        sta T48Ptr+3
+        sta T48Ptr+5
+        lda LabLo,x
+        sta T48Ptr
+        clc
+        adc #5
+        sta T48Ptr+2
+        adc #5
+        sta T48Ptr+4
+        ldx $00,y
+        lda NmSignLo,x
+        sta T48Ptr+6
+        lda NmSignHi,x
+        sta T48Ptr+7
+        ldx $01,y
+        lda NmPairLo,x
+        sta T48Ptr+8
+        lda NmPairHi,x
+        sta T48Ptr+9
+        ldx $02,y
+        lda NmLastLo,x
+        sta T48Ptr+10
+        lda NmLastHi,x
+        sta T48Ptr+11
+        rts
+
+; DrawLab: a label and a number, as LabelNum, drawn in colour T2.
+; DrawLine: line X of the words, drawn in colour T2.
+        SUBROUTINE
+DrawLab jsr LabelNum
+        jmp Draw
+DrawLine
+        jsr SSetLine
+Draw    sta WSYNC
+        nop
+        lda T2                  ; three cycles: the text must be reached at cycle 11
+        jsr SText48
+        rts
+
+; MenuCol: T2 = bright if menu line A is the one chosen, or dim.
+        SUBROUTINE
+MenuCol ldx #$06
+        cmp ShSel
+        bne .dim
+        ldx #$1E
+.dim    stx T2
+        rts
+
+; DrawPic: the machine's picture, then its name.
+        SUBROUTINE
+DrawPic
+        lda #LINE_NAME0         ; the machine's picture, then its name
+        clc
+        adc ShShow
+        pha
+        ldx ShShow
+        lda ShopPicLo,x
+        sta T48Ptr
+        lda ShopPicHi,x
+        sta T48Ptr+1
+        sta WSYNC
+        lda #$2A
+        sta COLUP0
+        ldx #6
+.pp     dex
+        bne .pp
+        nop
+        nop
+        nop
+        sta RESP0               ; about the middle of the screen
+        ldy #ROW_H-1
+.pic    sta WSYNC
+        lda (T48Ptr),y
+        sta GRP0
+        dey
+        bpl .pic
+        sta WSYNC
+        iny
+        sty GRP0
+        pla
+        tax
+        lda #$2E
+        sta T2
+        jmp DrawLine
+
+; ---- the shop. Pulling down under a place opens it for that place, and
+; time stops. Under an empty place it is the shop: a catalogue to buy from.
+; Under a machine it is maintenance: sell it, change its price, or have the
+; attendant empty or fix it. Both lead to the books, where the loan is.
+; Up and down choose a line and fire does it.
+        SUBROUTINE
+Shop
+        lda #0
+        sta ShSel
+        sta ShClose
+        sta ShPage
+        sta AUDV0
+        sta SndT
+        lda #$FF                ; nothing counts as newly pressed on the way in
+        sta ShPrev
+        lda #8
+        sta ShAct
+        ldx #12                 ; no numbers until they are worked out
+.blank  lda #22
+        sta ShNum,x
+        lda #$AA
+        sta ShNum+1,x
+        lda #10
+        sta ShNum+2,x
+        dex
+        dex
+        dex
+        bpl .blank
+        jmp ShIn
+        ALIGN 16                ; keeps the wait inside one page
+ShIn    OVERSCAN_END            ; see out the floor's last frame
+ShopLoop
+        FRAME_START
+        lda ShAct
+        beq .read
+        jmp .ask                ; still working the numbers out
+.read   lda SWCHA               ; what is pressed now, a 1 for each
+        eor #$FF
+        and #$F0
+        sta T0
+        lda INPT4
+        bmi .noFire
+        inc T0                  ; bit 0: fire
+.noFire lda ShPrev
+        eor #$FF
+        and T0
+        sta T1                  ; newly pressed
+        lda T0
+        sta ShPrev
+        ldy #2                  ; which menu: 0 the shop, 1 maintenance, 2 the books
+        lda ShPage
+        bne .menu
+        ldy ShType
+.menu   lda T1
+        and #$10
+        beq .noUp
+        lda ShSel
+        beq .noUp
+        dec ShSel
+.noUp   lda T1
+        and #$20
+        beq .noDown
+        ldx ShSel
+        inx
+        txa
+        cmp MenuLen,y
+        bcs .noDown
+        stx ShSel
+.noDown tya                     ; the catalogue's pages, in the shop
+        bne .noPage
+        lda T1
+        and #$C0
+        beq .noPage
+        ldx #7
+        asl                     ; carry: right
+        bcc .turn
+        dex
+.turn   stx ShAct
+.noPage lda T1
+        lsr
+        bcc .ask
+        lda MenuBase,y          ; fire: what the chosen line does
+        clc
+        adc ShSel
+        tax
+        lda MenuActs,x
+        cmp #20
+        bcs .mine
+        sta ShAct
+        bcc .ask
+.mine   bne .not20
+        inc ShPage              ; 20: to the books
+        bne .turned
+.not20  cmp #23
+        bne .leave
+        dec ShPage              ; 23: back from the books
+.turned lda #0
+        sta ShSel
+        lda #10
+        sta ShAct
+        bne .ask
+.leave  inc ShClose             ; 21: back to work
+        cmp #22
+        bne .ask
+        lda #1                  ; 22: and do the job, as fire on the floor would
+        sta FireNow
+.ask    jmp CallOp              ; the sums, in bank 4
+        ALIGN 8                 ; keeps the wait inside one page
+OpBack
+        VBLANK_END
+        lda #227
+        sta TIM64T
+        lda ShPage
+        beq .notBooks
+        jmp Books
+.notBooks
+        lda ShType
+        beq .shop
+        jmp Maint
+
+.shop   lda #$C0
+        sta COLUBK
+        TGAP 2
+        lda #$0E
+        sta T2
+        ldx #LINE_SHOP
+        jsr DrawLine
+        ldx #LAB_CASH
+        ldy #DispA
+        jsr DrawLab
+        jsr DrawPic
+        lda #$0A
+        sta T2
+        ldx #LAB_COST
+        ldy #ShNum
+        jsr DrawLab
+        ldx #LAB_PULL
+        ldy #ShNum+3
+        jsr DrawLab
+        ldx #LAB_OWNED
+        ldy #ShNum+6
+        jsr DrawLab
+        TGAP 3
+        lda #0
+        jsr MenuCol
+        ldx #LINE_BUY
+        jsr DrawLine
+        lda #1
+        jsr MenuCol
+        ldx #LINE_NEXT
+        jsr DrawLine
+        lda #2
+        jsr MenuCol
+        ldx #LINE_SEEBOOKS
+        jsr DrawLine
+        lda #3
+        jsr MenuCol
+        ldx #LINE_BACK
+        jsr DrawLine
+        jmp ShWait
+
+        SUBROUTINE
+Maint   lda #$32
+        sta COLUBK
+        TGAP 1
+        lda #$0E
+        sta T2
+        ldx #LINE_MAINT
+        jsr DrawLine
+        jsr DrawPic
+        lda #$0A
+        sta T2
+        ldx #LAB_COINS
+        ldy #ShNum
+        jsr DrawLab
+        ldx #LAB_PULL
+        ldy #ShNum+3
+        jsr DrawLab
+        ldx #LAB_COND
+        ldy #ShNum+6
+        jsr DrawLab
+        ldx #LAB_FIXES
+        ldy #ShNum+9
+        jsr DrawLab
+        TGAP 2
+        lda #0
+        jsr MenuCol
+        ldx #LAB_SELL
+        ldy #ShNum+12
+        jsr DrawLab
+        lda #1
+        jsr MenuCol
+        lda #LINE_PLAY25
+        clc
+        adc ShPrice
+        tax
+        jsr DrawLine
+        lda #2
+        jsr MenuCol
+        ldx #LINE_EMPTY
+        lda ShBroken
+        beq .box
+        ldx #LINE_FIX
+.box    jsr SSetLine
+        TLINE T2, SText48
+        lda #3
+        jsr MenuCol
+        ldx #LINE_SEEBOOKS
+        jsr DrawLine
+        lda #4
+        jsr MenuCol
+        ldx #LINE_BACK
+        jsr DrawLine
+        jmp ShWait
+
+        SUBROUTINE
+Books   lda #$62
+        sta COLUBK
+        TGAP 6
+        lda #$0E
+        sta T2
+        ldx #LINE_BOOKS
+        jsr DrawLine
+        TGAP 4
+        lda #$0A
+        sta T2
+        ldx #LAB_CASH
+        ldy #DispA
+        jsr DrawLab
+        ldx #LAB_DEBT
+        ldy #ShNum
+        jsr DrawLab
+        ldx #LAB_RENT
+        ldy #ShNum+3
+        jsr DrawLab
+        ldx #LAB_TAKEN
+        ldy #ShNum+6
+        jsr DrawLab
+        ldx #LAB_LAST
+        ldy #ShNum+9
+        jsr DrawLab
+        ldx #LAB_WORTH
+        ldy #ShNum+12
+        jsr DrawLab
+        TGAP 6
+        lda #0
+        jsr MenuCol
+        ldx #LINE_BORROW
+        jsr DrawLine
+        lda #1
+        jsr MenuCol
+        ldx #LINE_REPAY
+        jsr DrawLine
+        lda #2
+        jsr MenuCol
+        ldx #LINE_GOBACK
+        jsr DrawLine
+        jmp ShWait
+
+        SUBROUTINE
+        ALIGN 16                ; keeps the waits inside one page
+ShWait
+.bottom bit TIMINT
+        bpl .bottom
+        sta WSYNC
+        OVERSCAN_START
+        lda ShClose
+        beq .open
+        lda #0
+        sta ShopOpen
+        jmp RetShop             ; bank 0 sees the frame out
+.open   OVERSCAN_END
+        jmp ShopLoop
+
+MenuLen     .byte 4, 5, 3
+MenuBase    .byte 0, 4, 9
+MenuActs    .byte 1, 6, 20, 21          ; the shop: buy, next page, the books, back to work
+            .byte 2, 3, 22, 20, 21      ; maintenance: sell, price, empty or fix, the books, back
+            .byte 4, 5, 23              ; the books: borrow, repay, go back
+
+        INCLUDE "gen/tables5.inc"
+
+        BANK_END 5
+
+; ============================== banks 6 and 7, empty for now
+BANKN   SET 6
+        REPEAT 2
         BANK_START BANKN
         BANK_END BANKN
 BANKN   SET BANKN+1

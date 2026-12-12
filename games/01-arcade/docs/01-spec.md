@@ -35,7 +35,7 @@ The side passages make the walk between aisles cost time. That is what turns a b
 | --- | --- | --- |
 | Left, right | One place along the aisle | 2 ticks |
 | Up, down, in a side passage | The next aisle | 4 ticks |
-| Fire under a broken machine | Fix it, for $30. It comes back in good but not new condition | 24 ticks |
+| Fire under a broken machine | Fix it, for $30. It comes back in good but not new condition, and a little worse with each repair | 24 ticks |
 | Fire under a working machine | Empty its coin box into the till | 4 ticks |
 | Down, under a place | Open the shop for that place | none |
 
@@ -43,33 +43,46 @@ Standing under a machine that a troublemaker is kicking sends him away.
 
 The attendant can do one thing at a time. A fix cannot be stopped once begun.
 
-## The shop
+## The shop, maintenance and the books
 
-Pull the stick down while standing under a place, with nothing in hand, and the shop opens for that place. Time stops while it is open.
+Pull the stick down while standing under a place, with nothing in hand, and a screen opens for that place. Time stops while it is open. Up and down choose a line, fire does it.
 
-The screen shows the cash and the debt, then the machine and a menu. Up and down choose a line, fire does it.
+**The shop** (green) opens under an empty place. It shows the cash, then one machine from the catalogue: its picture, name, cost, pull, and how many of that kind are on the floor. Left and right turn the catalogue's pages. It opens at the newest machine and holds only machines that have come out.
 
-| Under an empty place | Under a machine |
+| Line | What it does |
 | --- | --- |
-| The catalogue: a machine's name, cost and pull. Left and right turn its pages | The machine's name, the coins in its box, and its pull |
-| BUY THIS ONE | SELL, with what it would fetch |
-| NEXT MACHINE | PLAY FOR 25C or 50C: fire changes it |
-| BORROW $500 | BORROW $500 |
-| REPAY $500 | REPAY $500 |
-| BACK TO WORK | BACK TO WORK |
+| BUY THIS ONE | Buys it for this place. The screen becomes maintenance |
+| NEXT MACHINE | The next page, as the stick right |
+| SEE BOOKS | The books |
+| BACK TO WORK | Closes the screen |
 
-- The catalogue opens at the newest machine and holds only machines that have come out.
-- A machine sells for half its price when new, and less as its pull fades. A broken one sells for half that again. The coins in its box come with the sale.
-- A machine that someone is playing, walking to or kicking cannot be sold or have its price changed.
-- Borrowing stops at the credit limit. Repaying takes $500, or the whole debt, or all the cash, whichever is least.
+**Maintenance** (brown) opens under a machine. It shows the machine's picture and name, the coins in its box, its pull this month, its condition from 0 to 99, and how many times it has been repaired.
+
+| Line | What it does |
+| --- | --- |
+| SELL, with a price | Sells it. The coins in its box come with the sale. The screen becomes the shop |
+| PLAY FOR 25C or 50C | Fire changes the price of a play |
+| EMPTY BOX, or FIX IT $30 if it is broken | Closes the screen and the attendant does the job, in the same time as fire on the floor |
+| SEE BOOKS | The books |
+| BACK TO WORK | Closes the screen |
+
+A machine that someone is playing, walking to or kicking cannot be sold or have its price changed.
+
+**The books** (purple) show the cash, the debt, this month's rent, the takings this month and last month, and what the arcade is worth: the cash, less the debt, plus every machine at its second-hand price with the coins in its box.
+
+| Line | What it does |
+| --- | --- |
+| BORROW $500 | Stops at the credit limit |
+| REPAY $500 | Takes $500, or the whole debt, or all the cash, whichever is least |
+| GO BACK | To the shop or maintenance |
 
 ## Machines
 
 The names are invented and are working names.
 
-| Machine | Comes out | Price | Pull when new | Months to fade | Wear a play |
+| Machine | Comes out | Price when new | Pull when new | Months to fade | Wear a play |
 | --- | --- | --- | --- | --- | --- |
-| Silverball | before 1981 | $750 | 6 | 120 | 3 |
+| Silverball | before 1981 | $740 | 6 | 120 | 3 |
 | Rock Storm | before 1981 | $1,500 | 7 | 40 | 2 |
 | Maze Mouse | Jan 1981 | $2,200 | 9 | 36 | 2 |
 | Dusk Rally | Jun 1981 | $2,500 | 8 | 36 | 2 |
@@ -80,7 +93,13 @@ The names are invented and are working names.
 
 **Pull** is how strongly a machine draws players. It falls in a straight line from the month the machine came out, whoever owns it, down to 1. This is the reason to keep buying: a floor bought in 1981 is dull by 1983.
 
+**Price.** A machine's price in the shop falls in step with its pull: at half its first pull it costs half its first price, to the nearest $20 below. A machine sells back for half of what it would cost to buy that month. A broken one sells for half that again.
+
+**Where a machine stands** does not change how many play it. Two machines of the same kind draw the same as two different ones. The one thing that matters is that an aisle holds three children, so a row of more than three machines can never be full.
+
 **Condition** runs from 255 (new) to 0. Each play takes off the machine's wear. After each play the machine may break, and the chance rises as condition falls: none when new, about one play in eight at half condition. A broken machine earns nothing.
+
+**Repairs age a machine.** The first repair brings it back to 224, the second to 212, the third to 200, and every one after that to 188. A machine repaired three times breaks about twice as often as one repaired once. This is the reason to replace a machine that still has pull. Maintenance shows the condition and the count.
 
 **The coin box** holds 32 quarters. A full box takes no more, so the machine stands idle until it is emptied. Money counts only once it is in the till.
 
@@ -112,7 +131,7 @@ At most 9 children are inside, and at most 3 in one aisle. The limit comes from 
 | | |
 | --- | --- |
 | Start | $3,500 cash, $3,000 owed |
-| Rent a month | $350 in 1981, $600 in 1982, $900 in 1983 |
+| Rent a month | $420 in 1981, $700 in 1982, $1,000 in 1983 |
 | Power | $20 a machine a month |
 | Interest | about 1.5% of the debt a month |
 | Credit limit | $8,000 |
@@ -126,16 +145,16 @@ Chosen on the title screen. These are the only things the level changes.
 | | Easy | Normal | Hard |
 | --- | --- | --- | --- |
 | Starting cash | $5,000 | $3,500 | $3,000 |
-| Rent a month, 1981 / 1982 / 1983 | $300 / $500 / $750 | $350 / $600 / $900 | $380 / $630 / $930 |
+| Rent a month, 1981 / 1982 / 1983 | $350 / $600 / $850 | $420 / $700 / $1,000 | $430 / $720 / $1,020 |
 | Chance of a troublemaker each day | 1 in 21 | 1 in 11 | 1 in 5 |
 
-The careful code player survives 20 of 20 on easy (worth about $9,300), 20 of 20 on normal ($3,000) and 12 of 16 on hard (a little under nothing). Everything else in this page is the normal level.
+The careful code player survives 16 of 16 on easy (worth about $7,000), 15 of 16 on normal ($3,100) and 9 of 16 on hard (under nothing). The code players never replace a worn machine, so a person who does should beat them. Everything else in this page is the normal level.
 
 ## The cartridge's screens
 
-**Title.** Up and down choose a line, left and right change it: the level, and sound on or off. SELECT also changes the level. Fire starts. The time spent on the title is the seed for the game's random numbers, so no two games are alike.
+**Title.** Under the name, a row of machines with the attendant walking the aisle below them. Up and down choose a line, left and right change it: the level, and sound on or off. SELECT also changes the level. Fire starts. The time spent on the title is the seed for the game's random numbers, so no two games are alike.
 
-**The floor.** The strip along the top shows the month, the year and the cash in the till, as `JAN81 $ 3500`. A broken machine blinks. A machine whose coin box is full flashes a coin sign. The attendant waves his arms while he fixes or empties. RESET goes back to the title.
+**The floor.** The strip along the top shows the month, the year and the cash in the till, as `JAN 81 $3500`. A broken machine blinks. A machine whose coin box is full flashes a coin sign. The attendant waves his arms while he fixes or empties. RESET goes back to the title.
 
 **Sounds.** A tick as a child pays, a rising chirp as a box is emptied, a longer one as a fix is finished, a buzz as a machine breaks, a warble as a troublemaker comes in, a falling note at the month's end.
 
@@ -169,7 +188,7 @@ The code players never tire and always walk the shortest way. A person will do w
 - Random numbers come from one 16-bit shift register, drawn in the same order by both.
 - A tick's work is cut into eight parts over four frames, so no frame runs long. The list is at the top of `src/arcade.asm`.
 - Memory: 126 of the Superchip's 128 bytes (machines 72, children 36, scratch 18) and about 100 of the console's 128.
-- Of the cartridge's eight banks, four are in use: the floor's picture in bank 0, the rules in bank 1, the status strip and the shop's screen in bank 2, the title screen in bank 3.
+- Of the cartridge's eight banks, six are in use: the floor's picture in bank 0, the rules in bank 1, the status strip in bank 2, the title screen in bank 3, the shop's sums in bank 4 and its three screens in bank 5.
 
 ## Not decided
 
@@ -179,4 +198,4 @@ The code players never tire and always walk the shortest way. A person will do w
 
 ## Not built
 
-The score at the end, the door, a child seen walking, and a machine's screen changing while it is played. The picture rolls for two frames as a game starts from the title.
+The score at the end, a ledger for each machine (what it cost and has earned: the Superchip has no memory left for it), the door, a child seen walking, and a machine's screen changing while it is played. The picture rolls for two frames as a game starts from the title.

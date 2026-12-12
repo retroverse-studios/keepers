@@ -36,9 +36,9 @@ START_DEBT = 3000
 # What the difficulty changes: 0 easy, 1 normal, 2 hard. Chosen on the title screen.
 LEVEL_NAMES = ["EASY", "NORMAL", "HARD"]
 LEVELS = [
-    dict(start_cash=5000, credit=8000, rent=[300, 500, 750], pest_chance=12),
-    dict(start_cash=3500, credit=8000, rent=[350, 600, 900], pest_chance=24),
-    dict(start_cash=3000, credit=8000, rent=[380, 630, 930], pest_chance=48),
+    dict(start_cash=5000, credit=8000, rent=[350, 600, 850], pest_chance=12),
+    dict(start_cash=3500, credit=8000, rent=[420, 700, 1000], pest_chance=24),
+    dict(start_cash=3000, credit=8000, rent=[430, 720, 1020], pest_chance=48),
 ]
 assert all(v % 10 == 0 for lv in LEVELS for v in [lv["start_cash"], lv["credit"], *lv["rent"]]), \
     "the cartridge counts money in tens of dollars"
@@ -47,7 +47,8 @@ RENT, START_CASH, CREDIT = LEVELS[1]["rent"], LEVELS[1]["start_cash"], LEVELS[1]
 COIN = 10                    # dollars a quarter on screen stands for
 BOX_MAX = 32                 # quarters a coin box holds
 PLAY_TICKS = 14
-FIX_TICKS, FIX_COST, FIXED_COND = 24, 30, 224
+FIX_TICKS, FIX_COST = 24, 30
+FIXED_CONDS = [224, 212, 200, 188]   # the condition a repair restores: less each time
 EMPTY_TICKS = 4
 STEP_TICKS, AISLE_TICKS = 2, 4
 MAX_KIDS, AISLE_KIDS = 9, 3
@@ -65,14 +66,21 @@ def pull_of(kind, month):
     return max(1, base * (fade - age) // fade) if age < fade else 1
 
 
+def cost(kind, month):
+    """What a machine costs in the shop: its list price when it comes out,
+    then less in step with its pull. To the nearest $20 below."""
+    return KINDS[kind][2] * pull_of(kind, month) // KINDS[kind][3] // 20 * 20
+
+
 def resale(kind, month):
-    """What a machine sells for second-hand, to the nearest $10 below."""
-    return KINDS[kind][2] * pull_of(kind, month) // (KINDS[kind][3] * 2) // 10 * 10
+    """What a machine sells for second-hand: half of what it costs that month."""
+    return cost(kind, month) // 2
 
 
 class Machine:
     def __init__(self, kind, price=1):
         self.kind, self.cond, self.box = kind, 255, 0
+        self.fixes = 0               # times repaired, 3 at most: each repair restores less
         self.price = price           # quarters a play
         self.broken = False
         self.user = None             # a Kid, "pest", or None
@@ -104,6 +112,7 @@ class Arcade:
         self.rate = 0
         self.over = None                 # None, "closed" or "survived"
         self.log = []                    # one line of accounts a month
+        self.last_takings = 0
         self.takings = 0
         self._day_start()
 
@@ -120,7 +129,7 @@ class Arcade:
 
     # ---- the shop. Time stands still while it is open.
     def buy(self, kind, slot):
-        price = KINDS[kind][2]
+        price = cost(kind, self.month)
         if self.slots[slot] or KINDS[kind][1] > self.month or self.cash < price:
             return False
         self.cash -= price
@@ -197,6 +206,7 @@ class Arcade:
             self.cash = 0
         self.log.append((self.month, self.takings, rent + power + interest,
                          self.cash, self.debt, self.rep, n))
+        self.last_takings = self.takings
         self.takings = 0
         if self.debt > self.L["credit"]:
             self.over = "closed"
@@ -213,7 +223,8 @@ class Arcade:
                 what, slot = self.job
                 m = self.slots[slot]
                 if m and what == "fix":
-                    m.broken, m.cond = False, FIXED_COND
+                    m.broken, m.cond = False, FIXED_CONDS[m.fixes]
+                    m.fixes = min(m.fixes + 1, len(FIXED_CONDS) - 1)
                     self.cash -= FIX_COST
                 elif m and what == "empty":
                     self.cash += m.box * COIN
@@ -346,6 +357,7 @@ class Arcade:
              "Cash": (self.cash // 10) & 0xFF, "Cash+1": (self.cash // 10) >> 8 & 0xFF,
              "Debt": (self.debt // 10) & 0xFF, "Debt+1": (self.debt // 10) >> 8,
              "Takings": (self.takings // 10) & 0xFF, "Takings+1": (self.takings // 10) >> 8,
+             "LastTake": (self.last_takings // 10) & 0xFF, "LastTake+1": (self.last_takings // 10) >> 8,
              "Rep": self.rep, "Rate": self.rate,
              "Over": {None: 0, "closed": 1, "survived": 2}[self.over],
              "ACol": self.col + 1, "AttRow": self.row, "ABusy": self.busy,
@@ -359,7 +371,7 @@ class Arcade:
             if not m:
                 d[f"MKIND+{i}"] = len(KINDS)
                 continue
-            d[f"MKIND+{i}"] = m.kind | (16 if m.price == 2 else 0) | (128 if m.broken else 0)
+            d[f"MKIND+{i}"] = m.kind | (16 if m.price == 2 else 0) | m.fixes << 5 | (128 if m.broken else 0)
             d[f"MCOND+{i}"] = m.cond
             d[f"MBOX+{i}"] = m.box
             d[f"MUSER+{i}"] = (0 if m.user is None else 0x80 if m.user == "pest"

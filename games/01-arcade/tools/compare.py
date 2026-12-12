@@ -75,7 +75,7 @@ def main():
             # shopping stops the clock; the tick after it has the stick at rest
             schedule.append([0, bot.do(g, ops)])
             shopped += len(ops)
-            stick, fire = NONE, False
+            stick, fire = NONE, ("work",) in ops    # the job chosen from the menu is fire
         else:
             stick, fire = bot.act(g) if t else (NONE, False)
             schedule.append(stick + (5 if fire else 0))

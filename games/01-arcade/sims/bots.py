@@ -31,10 +31,10 @@ class Keeper:
         if g.month <= self.stop_buying and empty:
             # borrow up to the debt it will carry, and keep a month's rent back
             can = g.cash - rent + max(0, self.max_debt - g.debt)
-            out = [k for k in range(len(KINDS)) if KINDS[k][1] <= g.month and KINDS[k][2] <= can]
+            out = [k for k in range(len(KINDS)) if KINDS[k][1] <= g.month and cost(k, g.month) <= can]
             if out:
                 best = max(out, key=lambda k: pull_of(k, g.month))
-                short = KINDS[best][2] + rent - g.cash
+                short = cost(best, g.month) + rent - g.cash
                 if short > 0:
                     g.borrow(short)
                 # nearest the door: bottom row, left
@@ -47,7 +47,7 @@ class Keeper:
                 wp = pull_of(g.slots[worst].kind, g.month)
                 can = g.cash - rent + resale(g.slots[worst].kind, g.month)
                 out = [k for k in range(len(KINDS)) if KINDS[k][1] <= g.month
-                       and KINDS[k][2] <= can and pull_of(k, g.month) >= wp + 4]
+                       and cost(k, g.month) <= can and pull_of(k, g.month) >= wp + 4]
                 if out:
                     g.sell(worst)
                     g.buy(max(out, key=lambda k: pull_of(k, g.month)), worst)
@@ -112,7 +112,7 @@ class Shopper(Keeper):
             return None
         room = max(0, self.max_debt - g.debt) // 500 * 500
         can = g.cash + room - g.rent()
-        out = [k for k in range(len(KINDS)) if KINDS[k][1] <= g.month and KINDS[k][2] <= can]
+        out = [k for k in range(len(KINDS)) if KINDS[k][1] <= g.month and cost(k, g.month) <= can]
         return max(out, key=lambda k: pull_of(k, g.month)) if out else None
 
     def act(self, g):
@@ -143,7 +143,7 @@ class Shopper(Keeper):
         if m is None:
             kind = self.wants(g)
             if kind is not None:
-                short = KINDS[kind][2] + g.rent() // 2 - g.cash
+                short = cost(kind, g.month) + g.rent() // 2 - g.cash
                 out += [("borrow",)] * max(0, -(-short // 500))
                 out.append(("buy", kind))
         elif g.tick == 0 and not m.user:
@@ -154,39 +154,59 @@ class Shopper(Keeper):
                 out.append(("sell",))
             if g.cash > 3 * g.rent() + 500 and g.debt >= 500:
                 out.append(("repay",))
+        if m and not out and (m.broken or m.box >= 8) and g.tick_no % 3 == 0:
+            out.append(("work",))           # empty or fix it from the maintenance screen
         return out
 
     @staticmethod
     def do(g, ops):
-        """Do the ops in the Python version; return the buttons for the cartridge."""
+        """Do the ops in the Python version; return the buttons for the cartridge.
+
+        The cartridge has three menus. The shop, under an empty place: buy,
+        next machine, see the books, back to work. Maintenance, under a
+        machine: sell, price, empty or fix, see the books, back to work. The
+        books: borrow, repay, go back.
+        """
         slot = g.row * COLS + g.col
         newest = max(k for k in range(len(KINDS)) if KINDS[k][1] <= g.month)
-        keys, row, page = [], 0, newest
+        keys, row, page, books = [], 0, newest, False
 
         def to(n):
             nonlocal row
             keys.append(("D" if n > row else "U") * abs(n - row))
             row = n
 
+        def fire(n):
+            to(n)
+            keys.append("F")
+
+        def turn(to_books):
+            nonlocal books, row
+            if books != to_books:
+                fire(2 if books else (3 if g.slots[slot] else 2))
+                books, row = to_books, 0
+
         for op in ops:
+            if op[0] in ("borrow", "repay"):
+                turn(True)
+                fire(0 if op[0] == "borrow" else 1)
+                (g.borrow if op[0] == "borrow" else g.repay)(500)
+                continue
+            turn(False)
             if op[0] == "buy":
                 keys.append(("R" if op[1] > page else "L") * abs(op[1] - page))
                 page = op[1]
-                to(0)
+                fire(0)
                 g.buy(op[1], slot)
             elif op[0] == "sell":
-                to(0)
+                fire(0)
                 g.sell(slot)
             elif op[0] == "price":
-                to(1)
+                fire(1)
                 g.set_price(slot, 3 - g.slots[slot].price)
-            elif op[0] == "borrow":
-                to(2)
-                g.borrow(500)
-            elif op[0] == "repay":
-                to(3)
-                g.repay(500)
-            keys.append("F")
-        to(4)
-        keys.append("F")
+            elif op[0] == "work":           # the last op: it closes the screen
+                fire(2)
+                return "".join(keys)
+        turn(False)
+        fire(4 if g.slots[slot] else 3)
         return "".join(keys)

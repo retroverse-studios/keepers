@@ -46,3 +46,15 @@ The repository is `retroverse-studios/keepers` on GitHub. The site is `site/`, s
 ## No credits in the cartridge, 2026-12-12
 
 Michael decided the cartridge carries no credit line for now. Two lines cannot name the people whose work came before, and a fair list is a bigger job than it looks. The acknowledgements are on the site and in `AI-USE.md`. The studio rule was changed the same day to match: the statement goes in the repo, on the landing page and in the manual, not in the cartridge.
+
+## The arcade's sell decision, 2026-12-12
+
+Michael asked for a ledger for each machine, to help decide when to sell one. The Superchip has no memory left for it (about 54 bytes wanted, 2 spare). What was agreed instead:
+
+- A machine ages by its repairs: each one restores a little less. Two spare bits a machine hold the count.
+- A machine's shop price falls with its pull, and it sells back for half of that month's price.
+- Maintenance shows condition, repairs, pull and the sell price. The books show the whole arcade's money.
+- Where a machine stands does not matter, beyond three children to an aisle. The manual is to say so.
+
+A ledger for each machine would mean a move to the 3E cartridge type. Not planned.
+

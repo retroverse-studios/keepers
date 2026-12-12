@@ -39,7 +39,7 @@
 
 <section id="play">
   <h2>Play in the browser</h2>
-  <p>This is an early build. The whole game is there, and it has rough edges: the machines are simple drawings and there is no score at the end yet.</p>
+  <p>This is an early build. The whole game is there, and it has rough edges: the machines are simple drawings and there is no score at the end yet. It was last changed on 12 December 2026.</p>
   <div class="player">
     <div class="screen" id="screen" tabindex="0" aria-label="The game screen. Click it, then use the arrow keys and Space.">
       <canvas id="tv"></canvas>
@@ -55,8 +55,8 @@
         <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Walk along the aisle</td></tr>
         <tr><td><kbd>↑</kbd> <kbd>↓</kbd> at an aisle's end</td><td>Go to the next aisle</td></tr>
         <tr><td><kbd>Space</kbd> under a machine</td><td>Empty its coin box, or fix it if it is broken</td></tr>
-        <tr><td><kbd>↓</kbd> under a place</td><td>Open the shop for that place</td></tr>
-        <tr><td>In the shop</td><td><kbd>↑</kbd> <kbd>↓</kbd> choose a line, <kbd>Space</kbd> does it, <kbd>←</kbd> <kbd>→</kbd> turn the catalogue's pages</td></tr>
+        <tr><td><kbd>↓</kbd> under a place</td><td>Open the shop if the place is empty, or maintenance if a machine stands there</td></tr>
+        <tr><td>On those screens</td><td><kbd>↑</kbd> <kbd>↓</kbd> choose a line, <kbd>Space</kbd> does it, <kbd>←</kbd> <kbd>→</kbd> turn the catalogue's pages</td></tr>
         <tr><td>On the title</td><td><kbd>↑</kbd> <kbd>↓</kbd> choose level or sound, <kbd>←</kbd> <kbd>→</kbd> change it, <kbd>Space</kbd> starts</td></tr>
       </table>
       <p class="keys">Click the screen first, so the keys go to the game. A gamepad works too.</p>
@@ -75,15 +75,19 @@
   <p>The room has three rows of six places and starts empty. Walk under a place and pull the stick down to open the shop. Time stops while you shop.</p>
   <div class="shots">
     <figure><img src="pictures/title.png" width="640" height="424" alt="The title screen, with the level set to normal and the sound on"><figcaption>Three levels. Easy starts you with more cash and lower rent.</figcaption></figure>
-    <figure><img src="pictures/shop.png" width="640" height="424" alt="The shop: cash and debt at the top, a machine with its cost and pull, and a menu to buy, turn the page, borrow, repay or go back"><figcaption>The shop. Pull is how strongly a machine draws the crowd.</figcaption></figure>
+    <figure><img src="pictures/shop.png" width="640" height="424" alt="The shop, in green: the cash, a machine's picture, name, cost and pull, how many you own, and a menu"><figcaption>The shop. Pull is how strongly a machine draws the crowd.</figcaption></figure>
+    <figure><img src="pictures/maintenance.png" width="640" height="424" alt="Maintenance, in brown: a machine's coins, pull, condition and repairs, and a menu to sell it, change its price or empty its box"><figcaption>Maintenance, under a machine you own.</figcaption></figure>
+    <figure><img src="pictures/books.png" width="640" height="424" alt="The books, in purple: cash, debt, rent, takings this month and last, what the place is worth, and lines to borrow and repay"><figcaption>The books, with the loan.</figcaption></figure>
     <figure><img src="pictures/floor.png" width="640" height="424" alt="The floor with three machines, a child playing and the attendant"><figcaption>The floor. The date and the cash are along the top.</figcaption></figure>
   </div>
   <ul class="facts">
     <li><b>Coin boxes fill</b>A full box takes no more coins and the machine stands idle. Walk under it and press fire to empty it into the till.</li>
     <li><b>Machines break</b>Wear will stop one, and now and then a troublemaker comes in to kick one. Stand under it to see him off. Fixing a machine costs $30 and a little time.</li>
-    <li><b>Pull fades</b>A new machine draws a crowd and an old one does not. New kinds come out through the three years. Sell the old ones while they are worth something.</li>
+    <li><b>Repairs age a machine</b>Each repair brings it back a little worse than the last, so it breaks sooner. Maintenance shows its condition and how often it has been fixed.</li>
+    <li><b>Pull fades</b>A new machine draws a crowd and an old one does not. New kinds come out through the three years. A machine's price falls with its pull, and it sells back for half of what it would cost that month.</li>
+    <li><b>Where it stands</b>A machine draws the same wherever you put it. But an aisle holds three children, so spread your machines over the rows.</li>
     <li><b>25c or 50c</b>A strong machine will stand the higher price. A weak one will stand empty at it.</li>
-    <li><b>The loan</b>Borrow $500 at a time, up to a limit. Interest is charged monthly.</li>
+    <li><b>The loan</b>Borrow $500 at a time from the books, up to a limit. Interest is charged monthly.</li>
     <li><b>The rent</b>Due at each month's end, and it goes up each year. What the till cannot pay is added to the loan. If the loan passes its limit, the doors close.</li>
   </ul>
 </section>

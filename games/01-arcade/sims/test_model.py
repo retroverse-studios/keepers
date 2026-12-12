@@ -11,11 +11,12 @@ def test_same_seed_same_game():
 def test_shop():
     g = Arcade()
     assert not g.buy(7, 0), "a machine cannot be bought before it comes out"
-    assert g.buy(1, 0) and g.cash == START_CASH - KINDS[1][2]
+    assert g.buy(1, 0) and g.cash == START_CASH - cost(1, 0)
     assert not g.buy(0, 0), "the slot is taken"
-    assert not g.buy(2, 1), "not enough cash"
+    assert g.buy(2, 1) and not g.buy(2, 2), "not enough cash for a second"
+    g.sell(1)
     g.sell(0)
-    assert g.slots[0] is None and g.cash == START_CASH - KINDS[1][2] + resale(1, 0)
+    assert g.slots[0] is None and g.cash == START_CASH - cost(1, 0) + resale(1, 0) - cost(2, 0) + resale(2, 0)
     g.borrow(99999)
     assert g.debt == CREDIT
     g.repay(99999)
