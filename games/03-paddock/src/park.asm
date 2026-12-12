@@ -102,6 +102,7 @@ OfficeOpen      ds 1            ; not 0: the game is stopped and a page is on sc
 Snd             ds 1            ; the sound playing
 SndT            ds 1            ; frames it has left; $FF = just asked for
 SfxNew          ds 1
+Msg             ds 1            ; a word for the top line: which in bits 0-2, how long yet in bits 3-7
 KeepFrom                        ; a new game clears everything before this
 Rand            ds 2
 Level           ds 1            ; 0 easy, 1 normal, 2 hard
@@ -215,6 +216,7 @@ RetEnd          = $FFA6         ; which leaves for the title
         sta PF2
         sta GRP0
         sta GRP1
+        sta ENAM0
         lda SC_R+K0X+{1}
         ldx #0
         jsr PosObject           ; a line: the pen's animal
@@ -238,6 +240,8 @@ RetEnd          = $FFA6         ; which leaves for the title
         lda #{2}
         sta WSYNC
         sta COLUBK              ; the band's top line: bare ground
+        ldx #2
+        stx ENAM0               ; the gate post, in the animal's colour
         ldy #BAND_H-2
         lda (G1),y
         tax
@@ -326,6 +330,13 @@ TBack                           ; a new game: clear all but the choices made
         sta C1+1
         jmp CallI               ; set the game up, in bank 1
 IBack
+        lda #GATE_X+1           ; the gate posts are missile 0, set in its place once
+        ldx #2
+        jsr PosObject
+        sta WSYNC
+        sta HMOVE
+        sta WSYNC
+        sta HMCLR
         jsr Plan
         jmp VBack
 MainLoop
@@ -344,8 +355,8 @@ VBack
         sta CTRLPF              ; a mirrored playfield
         jmp CallS               ; the status strip, in bank 2
 SBack
-        lda #5
-        sta NUSIZ0              ; the animals are drawn twice as wide
+        lda #$25
+        sta NUSIZ0              ; the animals are drawn twice as wide; the gate post is four dots
         lda #0
         sta REFP0
         sta REFP1
@@ -362,6 +373,7 @@ SBack
         sta PF2
         sta GRP0
         sta GRP1
+        sta ENAM0
         ; ---- the queue at the gate: more people for a bigger crowd, and
         ; none when the path is cleared
         lda #20
@@ -476,6 +488,11 @@ Plan
         ldx #PENS-1
 .band   lda HomeX,x             ; ---- the pen's own animal
         sta SC_W+K0X,x
+        lda #$F8                ; an empty pen's gate post: plain, or faint if not built
+        cpx Built
+        bcc .post
+        lda Faint,x
+.post   sta SC_W+K0C,x
         lda #<BlankGfx
         ldy PKind,x
         cpy #NO_KIND
@@ -753,11 +770,12 @@ DoKeeper
         cpy #PENS
         bne .q
         cpx Built               ; none: a fence to mend?
-        bcs .walk
+        bcs .nothing
         ldy SC_R+PGRADE,x
         lda PFence,x
         cmp FenceMax,y
-        bcs .walk
+        lda #MSG_FENCEOK
+        bcs .say
         lda #MEND_TICKS
         ldy #2
         bne .start
@@ -770,21 +788,30 @@ DoKeeper
         sta Job
         rts
 .gate   lda MX                  ; at the gate: an animal to feed?
-        bne .walk
-        lda PKind,x
+        beq .atGate
+        lda #MSG_GOTOEND
+        bne .say
+.atGate lda PKind,x
         cmp #NO_KIND
-        beq .walk
+        beq .nothing
         lda PState,x
-        bne .walk
+        bne .nothing
         lda PHunger,x
         cmp #FEED_AT
-        bcc .walk
+        lda #MSG_NOTHUNGRY
+        bcc .say
         lda #FEED_TICKS
         ldy #1
 .start  sta Busy
         sty Job
         stx JobT
         rts
+.nothing
+        lda #MSG_NOTHING
+.say    ora #$F8                ; fire did nothing: say why, for about a second
+        sta Msg
+        lda #SND_NO
+        jsr Sfx
 .walk   lda StickNow
         cmp #1
         bne .notL
@@ -837,6 +864,8 @@ Finish
         jsr Pay
         lda #0
         sta PHunger,x
+        lda #MSG_FED+$F8
+        sta Msg
         lda #SND_FEED
         jmp Sfx
 .mend   ldy SC_R+PGRADE,x
@@ -845,9 +874,13 @@ Finish
         ldy SC_R+PGRADE,x
         lda FenceMax,y
         sta PFence,x
+        lda #MSG_MENDED+$F8
+        sta Msg
         lda #SND_MEND
         jmp Sfx
 .dart   jsr Home
+        lda #MSG_DARTED+$F8
+        sta Msg
         lda #SND_DART
         jmp Sfx
 .rts    rts
@@ -1618,7 +1651,7 @@ OfficeOp
         cmp FenceCostLo,y
         lda Cash+1
         sbc FenceCostHi,y
-        bcc .jDone
+        bcc .poor
         sec
         lda Cash
         sbc FenceCostLo,y
@@ -1630,6 +1663,9 @@ OfficeOp
         sta SC_W+PGRADE,x
         lda FenceMax,y
         sta PFence,x
+        jmp OpDone
+.poor   lda #$FF                ; the till cannot pay: the page says so for a second
+        sta Msg
         jmp OpDone
 .n2     cmp #3
         bne .n3
@@ -1675,7 +1711,7 @@ OfficeOp
         cmp KPriceLo,y
         lda Cash+1
         sbc KPriceHi,y
-        bcc .jDone2
+        bcc .poor
         sec
         lda Cash
         sbc KPriceLo,y
@@ -1711,7 +1747,7 @@ OfficeOp
         cmp PenCostLo,x
         lda Cash+1
         sbc PenCostHi,x
-        bcc .jDone2
+        bcc .poor2
         sec
         lda Cash
         sbc PenCostLo,x
@@ -1724,6 +1760,9 @@ OfficeOp
         lda #0
         sta SC_W+PGRADE,x
         inc Built
+        jmp OpDone
+.poor2  lda #$FF
+        sta Msg
         jmp OpDone
 .n6     cmp #7
         bne .n7
@@ -2023,15 +2062,58 @@ Text48  TEXT48_BODY
 
         SUBROUTINE
 Strip
-        lda Frame               ; news, turn about with the money
+        lda Over
+        bne .turn
+        lda Msg                 ; what the keeper just did, or why he could not
+        beq .turn
+        and #7
+        clc
+        adc #LINE_MSG1-1
+        tax
+        lda Frame
+        lsr
+        bcc .news               ; it counts down every other frame
+        lda Msg
+        sbc #8
+        cmp #8
+        bcs .keep
+        lda #0
+.keep   sta Msg
+        jmp .news
+.turn   lda Frame               ; news, turn about with the money
         and #$40
         beq .status
         ldx Over                ; the game is over
         dex
         bpl .news
-        lda Cleared             ; or the path is cleared
-        beq .status
+        lda Cleared             ; the path is cleared: that, every other time
+        beq .need
         ldx #LINE_SALARM
+        lda Frame
+        bmi .news
+.need   ldy Row                 ; what the pen he stands in needs most
+        ldx #LINE_NNOTBUILT
+        cpy Built
+        bcs .news
+        ldx #LINE_NEMPTY
+        lda PKind,y
+        cmp #NO_KIND
+        beq .news
+        ldx #LINE_NLOOSE
+        lda PState,y
+        bne .news
+        ldx #LINE_NMEND
+        lda PFence,y
+        cmp #WEAK+32
+        bcc .news
+        ldx #LINE_NVET
+        lda SC_R+PSICK,y
+        bne .news
+        ldx #LINE_NFEED
+        lda PHunger,y
+        cmp #HUNGRY
+        bcs .news
+        ldx #LINE_NWELL
 .news   jsr SetLine
         jmp .draw
 .status ; "SPR 90 $1000": six cells of two characters.
@@ -2573,6 +2655,7 @@ PriceLine
         SUBROUTINE
 Office
         lda #0
+        sta Msg
         sta OSel
         sta OKind
         sta OClose
@@ -2681,11 +2764,33 @@ OpBack
         bne .alarm
         jmp DrawBooks
 .alarm  jmp DrawAlarm
-.title  lda Row                 ; the pen's number
+.title  lda Row                 ; the pen's number, or that the till cannot pay
         clc
         adc #LINE_PEN0
         tax
-        jsr DrawX
+        lda Msg
+        beq .named
+        sbc #4                  ; (the carry is clear: five at a time)
+        bcs .count
+        lda #0
+.count  sta Msg
+        ldx #LAB_CASH           ; "CASH   SHORT"
+        jsr SetLab
+        lda SLabHi+LAB_SHORT
+        sta T48Ptr+7
+        sta T48Ptr+9
+        sta T48Ptr+11
+        lda SLabLo+LAB_SHORT
+        sta T48Ptr+6
+        clc
+        adc #5
+        sta T48Ptr+8
+        adc #5
+        sta T48Ptr+10
+        jsr Show
+        jmp .shown
+.named  jsr DrawX
+.shown
         ldx #3
         jsr Gap
         lda #$0A
@@ -2863,6 +2968,7 @@ OBottom
         OVERSCAN_END
         jmp OLoop
 .close  lda #0
+        sta Msg
         sta OfficeOpen
         jmp RetOffice
 

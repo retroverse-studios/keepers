@@ -51,9 +51,15 @@ You do one job at a time and cannot stop one once it has begun.
 
 ## READING THE PARK
 
-- **The fence**, and the gate post with it, is the colour of straw when it is sound and orange when it is wearing thin. When it flashes red and white it may give way this week.
-- **An animal that has turned grey** is hungry. A dark grey one is starving.
-- **An animal that blinks** is sick.
+The two ends of a pen tell you two different things.
+
+- **The gate post, on the left, is about the animal.** It is the animal's own colour. When the animal is hungry, the animal and its post both turn grey: feed it at the gate. Dark grey is starving.
+- **The fence, on the right, is about the fence.** It is the colour of straw when it is sound and orange when it is wearing thin. When it flashes red and white it may give way this week: walk to it and mend it.
+- **An animal that blinks** is sick. Call the vet from its pen's page.
+
+**The top line helps.** It shows the season, the year and the cash, and, turn about, what the pen you are standing in needs: FEED AT GATE, MEND FENCE, SICK GET VET, IT IS LOOSE or ALL IS WELL. When you press fire it says what happened: FED, MENDED, DARTED, or why nothing did: NOT HUNGRY, FENCE IS OK, GO TO AN END.
+
+Feeding and mending are never refused for want of money. If the till is empty they go on the debt.
 
 ## THE ANIMALS
 
@@ -85,6 +91,8 @@ Stand at a gate and push the stick **left**. Time stops while a page is open. Pu
 - **SELL** sells the animal for half its price. It must be in its pen and well.
 
 **A pen with no animal** shows an animal for sale, its price, its draw and its hands' wages. **BUY THIS ONE** buys it. **NEXT ANIMAL** shows the next kind.
+
+If the till cannot pay for an animal, a fence or a pen, the top of the page says CASH SHORT for a moment. Borrow from the books first.
 
 **A pen not yet built** shows what it costs. Pens are built in order: $1,000, $1,500, $2,000 and $3,000. Each built pen costs $200 a season to keep up, with an animal in it or not.
 

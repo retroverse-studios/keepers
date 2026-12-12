@@ -157,6 +157,13 @@ XXXXXX.. 66
 """
 
 
+# What the top line says for a moment when fire is pressed.
+MESSAGES = [("FED", "    FED     "), ("MENDED", "   MENDED   "), ("DARTED", "   DARTED   "),
+            ("NOTHUNGRY", " NOT HUNGRY "), ("FENCEOK", "FENCE IS OK "), ("GOTOEND", "GO TO AN END"),
+            ("NOTHING", "NOTHING HERE")]
+assert len(MESSAGES) <= 7
+
+
 def rows(art):
     return art.strip().splitlines()
 
@@ -184,7 +191,7 @@ def playfield(f):
         if row % 6 == 1:
             t["Pf1R"][row] = 0x0C                        # and its rails
     for row in range(GROUND - 2, GROUND + 8):
-        t["Pf0L"][row] = 0x80                            # the gate post
+        pass                                             # the gate post is missile 0: see GATE_X
     assert all(v[0] == 0 and v[-1] == 0 for v in t.values()), "a band's first and last lines are bare"
     f.write("\n        ALIGN 256\n")
     for k, v in t.items():
@@ -201,7 +208,7 @@ def main():
 
     with open(os.path.join(out, "tables0.inc"), "w") as f:
         f.write("; Made by tools/make_tables.py. Do not edit. The park's pictures, bank 0.\n")
-        f.write(f"BAND_H = {BAND_H}\nX0 = {X0}\nPATH_X = {PATH_X}\n")
+        f.write(f"BAND_H = {BAND_H}\nX0 = {X0}\nPATH_X = {PATH_X}\nGATE_X = 12\n")
         f.write("\n        ALIGN 256\nGfxPage\n")
         f.write("BlankGfx\n        ds %d, 0\n" % BAND_H)
         for name, (_, art) in ANIMALS.items():
@@ -223,7 +230,7 @@ def main():
         table(f, "Faint", [g + 2 for g in GROUNDS], "a pen not built: a faint plan of it")
         playfield(f)
         # the sounds, quietest first: frames, AUDC, AUDF, and how far the pitch slides as it plays
-        sounds = [("FEED", 8, 12, 14, 0), ("MEND", 10, 8, 6, 0), ("DART", 14, 4, 4, 3), ("SEASON", 30, 12, 6, 7),
+        sounds = [("NO", 4, 6, 28, 0), ("FEED", 8, 12, 14, 0), ("MEND", 10, 8, 6, 0), ("DART", 14, 4, 4, 3), ("SEASON", 30, 12, 6, 7),
                   ("STORM", 40, 8, 24, 3), ("ESCAPE", 60, 4, 10, 7), ("HURT", 40, 6, 20, 7)]
         for i, snd in enumerate(sounds):
             f.write(f"SND_{snd[0]} = {i + 1}\n")
@@ -302,7 +309,12 @@ def main():
         number_cells(cells, "St")
         cells.emit(f)
         emit_lines(f, [("SCLOSED", "PARK CLOSED "), ("SOPEN", " STILL OPEN "), ("SSHUT", " SHUT DOWN  "),
-                       ("SALARM", "PATH CLEARED")], "Line")
+                       ("SALARM", "PATH CLEARED"), ("NNOTBUILT", " NOT BUILT  "), ("NEMPTY", " EMPTY PEN  "),
+                       ("NLOOSE", "IT IS LOOSE "), ("NMEND", " MEND FENCE "), ("NVET", "SICK GET VET"),
+                       ("NFEED", "FEED AT GATE"), ("NWELL", "ALL IS WELL ")] + [(f"MSG{i + 1}", t) for i, (_, t) in enumerate(MESSAGES)],
+                   "Line")
+        for i, (name, _) in enumerate(MESSAGES):
+            f.write(f"MSG_{name} = {i + 1}\n")
     with open(os.path.join(out, "tables3.inc"), "w") as f:
         f.write("; Made by tools/make_tables.py. Do not edit. The title's and the end's words, bank 3.\n")
         cells = Cells()
@@ -345,11 +357,11 @@ def main():
                   ("WARDENS", f"WARDENS ${M.WARDEN_FEE}".ljust(12))]
         emit_lines(f, lines, "SLine")
         labels = ["CASH", "DEBT", "COST", "TAKEN", "WORTH", "NAME", "DRAW", "WAGES", "HUNGER", "FENCE", "SELL",
-                  "TIMBER", "STEEL", "TICKET", "FAIR"]
+                  "TIMBER", "STEEL", "TICKET", "FAIR", " SHORT"]
         assert len(labels) <= 17, "a page of labels"
         f.write("\n        ALIGN 256\n")
         for i, name in enumerate(labels):
-            f.write(f"LAB_{name} = {i}\nSLab{i}    ; \"{name}\"\n")
+            f.write(f"LAB_{name.strip()} = {i}\nSLab{i}    ; \"{name}\"\n")
             for c in range(3):
                 f.write("        .byte " + ", ".join(f"${v:02X}" for v in cell(f"{name:6}"[2 * c:2 * c + 2])) + "\n")
         cells = Cells()
