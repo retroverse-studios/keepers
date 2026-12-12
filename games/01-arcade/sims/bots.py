@@ -163,7 +163,7 @@ class Shopper(Keeper):
         """Do the ops in the Python version; return the buttons for the cartridge.
 
         The cartridge has three menus. The shop, under an empty place: buy,
-        next machine, see the books, back to work. Maintenance, under a
+        next machine, borrow, see the books, back to work. Maintenance, under a
         machine: sell, price, empty or fix, see the books, back to work. The
         books: borrow, repay, go back.
         """
@@ -183,10 +183,14 @@ class Shopper(Keeper):
         def turn(to_books):
             nonlocal books, row
             if books != to_books:
-                fire(2 if books else (3 if g.slots[slot] else 2))
+                fire(2 if books else 3)
                 books, row = to_books, 0
 
         for op in ops:
+            if op[0] == "borrow" and not books and not g.slots[slot] and g.tick_no % 2:
+                fire(2)                     # the shop's own borrow line, some of the time
+                g.borrow(500)
+                continue
             if op[0] in ("borrow", "repay"):
                 turn(True)
                 fire(0 if op[0] == "borrow" else 1)
@@ -208,5 +212,5 @@ class Shopper(Keeper):
                 fire(2)
                 return "".join(keys)
         turn(False)
-        fire(4 if g.slots[slot] else 3)
+        fire(4)
         return "".join(keys)

@@ -2690,9 +2690,13 @@ OpBack
         jsr DrawLine
         lda #2
         jsr MenuCol
-        ldx #LINE_SEEBOOKS
+        ldx #LINE_BORROW
         jsr DrawLine
         lda #3
+        jsr MenuCol
+        ldx #LINE_SEEBOOKS
+        jsr DrawLine
+        lda #4
         jsr MenuCol
         ldx #LINE_BACK
         jsr DrawLine
@@ -2811,9 +2815,9 @@ ShWait
 .open   OVERSCAN_END
         jmp ShopLoop
 
-MenuLen     .byte 4, 5, 3
-MenuBase    .byte 0, 4, 9
-MenuActs    .byte 1, 6, 20, 21          ; the shop: buy, next page, the books, back to work
+MenuLen     .byte 5, 5, 3
+MenuBase    .byte 0, 5, 10
+MenuActs    .byte 1, 6, 4, 20, 21       ; the shop: buy, next page, borrow, the books, back to work
             .byte 2, 3, 22, 20, 21      ; maintenance: sell, price, empty or fix, the books, back
             .byte 4, 5, 23              ; the books: borrow, repay, go back
 

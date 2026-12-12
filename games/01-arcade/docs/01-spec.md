@@ -53,6 +53,7 @@ Pull the stick down while standing under a place, with nothing in hand, and a sc
 | --- | --- |
 | BUY THIS ONE | Buys it for this place. The screen becomes maintenance |
 | NEXT MACHINE | The next page, as the stick right |
+| BORROW $500 | As on the books, to save a step |
 | SEE BOOKS | The books |
 | BACK TO WORK | Closes the screen |
 
