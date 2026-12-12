@@ -1,0 +1,246 @@
+# PADDOCK
+### Keepers, game 3 · Game Program Instructions · RetroVerse Studios · For the Atari 2600
+
+![The park: five pens, an animal in each, the keeper in the second pen and a queue at the gate](../../site/paddock/pictures/park.png)
+
+*Feed them, fence them, and pray for a quiet 1931.*
+
+---
+
+<!-- The history section below was written from general knowledge, not from looked-up sources. -->
+
+## THE STORY
+
+It is the spring of 1925. An expedition has come home from a lost valley with living dinosaurs, and the county has never seen anything like them. You keep the park that shows them.
+
+You start with one pen, one iguanodon and a loan of $3,000. There is room for four more pens, and the catalogue has bigger and fiercer animals for a park that can pay for them.
+
+For five years the crowds grow. Then, at the end of 1929, they stop coming. The animals eat as much as ever and the hands who look after them are paid the same.
+
+Your job is to still be open on the last day of 1934.
+
+## GETTING STARTED
+
+1. Put the cartridge in and switch on. On a flash cartridge or in an emulator, the file is `park.bin`. It is a 32K cartridge with a Superchip (type F4SC) for NTSC consoles.
+2. Plug a joystick into the left port.
+3. On the title screen, push the stick **up or down** to choose a line and **left or right** to change it:
+   - **LEVEL**: easy, normal or hard. SELECT also changes it.
+   - **SOUND**: on or off.
+4. Press the **fire button** to start.
+
+![The title screen](../../site/paddock/pictures/title.png)
+
+## THE PARK
+
+The screen shows five pens, one above the other. Each pen has its **gate** at the left, where you feed the animal, and its **fence** at the right, beside the path the visitors walk. A pen you have not built yet is drawn faintly.
+
+Along the top are the season, the year and the cash in the till. Along the bottom is the queue at the gate: the more people in it, the more the park took last week.
+
+| Stick | What you do |
+| --- | --- |
+| Left or right | Walk along the pen |
+| Up or down, at either end of a pen | Walk to the next pen |
+| Fire, at a gate | Feed the animal |
+| Fire, at a fence | Mend the fence |
+| Fire, at a fence, with a loose animal beside you | Dart the animal |
+| Left, at a gate | Open that pen's page |
+
+You do one job at a time and cannot stop one once it has begun.
+
+**That is the heart of the game.** The feeding is at one end of a pen and the mending is at the other, and you are one keeper with one pair of legs. A walk to a fence and back is about a week and a half in which nothing is fed.
+
+## READING THE PARK
+
+- **The fence**, and the gate post with it, is the colour of straw when it is sound and orange when it is wearing thin. When it flashes red and white it may give way this week.
+- **An animal that has turned grey** is hungry. A dark grey one is starving.
+- **An animal that blinks** is sick.
+
+## THE ANIMALS
+
+| Animal | For sale from | Price | Draws | A feed | Hard on fences | Eats | Hands' wages a season |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Iguanodon | 1925 | $1,500 | 24 | $30 | A little | Plants | $200 |
+| Stegosaur | 1925 | $2,500 | 26 | $50 | A little | Plants | $400 |
+| Triceratops | 1925 | $4,000 | 30 | $80 | Some | Plants | $900 |
+| Brachiosaur | 1926 | $6,000 | 34 | $200 | Some | Plants | $1,800 |
+| Allosaur | 1926 | $8,000 | 40 | $150 | Very | Meat | $2,400 |
+| Tyrannosaur | 1928 | $12,000 | 48 | $250 | Very | Meat | $4,000 |
+
+A pen holds one animal, and the park has one of each kind at most. **Draw** is how many people the animal brings in.
+
+**Hunger.** An animal gets hungry in six to ten weeks. A hungry animal hides at the back of its pen, so it draws half as many people, and it wears its fence at twice the rate. A starving one is likely to fall sick. An animal that has just eaten will not eat again.
+
+**Sickness.** Any animal can fall sick. A sick animal draws half as many people and cannot be sold. The vet costs $150 and cures it at once. An animal left sick for more than four weeks dies.
+
+## A PEN'S PAGE
+
+Stand at a gate and push the stick **left**. Time stops while a page is open. Push **up or down** to choose a line and press **fire** to do it.
+
+![The page for a pen with a triceratops in it](../../site/paddock/pictures/pen.png)
+
+**A pen with an animal** shows its hunger and its fence, each as a number up to 99, and how it is.
+
+- **VET** cures a sick animal for $150.
+- **TIMBER** or **STEEL** puts up the next better fence, at the price shown.
+- **SELL** sells the animal for half its price. It must be in its pen and well.
+
+**A pen with no animal** shows an animal for sale, its price, its draw and its hands' wages. **BUY THIS ONE** buys it. **NEXT ANIMAL** shows the next kind.
+
+**A pen not yet built** shows what it costs. Pens are built in order: $1,000, $1,500, $2,000 and $3,000. Each built pen costs $200 a season to keep up, with an animal in it or not.
+
+### THE BOOKS
+
+![The books](../../site/paddock/pictures/books.png)
+
+Cash, debt, the costs due at the season's end, takings this season, what the park is worth, and the park's good name as a number up to 99.
+
+- **TICKET** changes the price of a ticket, $1 to $4. **FAIR** is the price the visitors think fair for what there is to see.
+- **BORROW** and **REPAY** move $500 at a time.
+
+## FENCES
+
+| Fence | To put up | To mend |
+| --- | --- | --- |
+| Wire | Comes with the pen | $30 |
+| Timber | $600 | $50 |
+| Steel | $1,500 | $80 |
+
+Every fence wears, a little each week, and faster behind a big animal or a hungry one. Mending puts it back to full strength. A better fence starts stronger, so it lasts longer between mendings.
+
+**Storms** take a piece off every fence in the park at once. They come most in spring and autumn.
+
+## AN ESCAPE
+
+When a fence gives way, the animal is out on the visitors' path. Time stops and the alarm page asks what the park will do.
+
+![The alarm page](../../site/paddock/pictures/alarm.png)
+
+| Choice | What follows |
+| --- | --- |
+| STAY OPEN | The gate goes on taking money. While the animal is out, the park's name falls and a visitor may be hurt |
+| CLEAR PATH | The visitors go to the shelters. No one can be hurt, and the gate takes nothing until every animal is back |
+| WARDENS | The path is cleared, you pay $400, and in about a week and a half the wardens have every animal back |
+
+Unless the wardens are coming, you must catch it yourself. Walk to the fence end of a pen, go up or down the path to the animal, and press fire beside it. Plant-eaters wander. Meat-eaters are quick and run from you.
+
+![The tyrannosaur loose on the path, with the visitors gone](../../site/paddock/pictures/loose.png)
+
+A caught animal goes back behind a fence that has only been roped shut. **Mend that fence at once**, or it will be out again.
+
+**A visitor who is hurt** costs $300 and a great deal of the park's name. After three, on the normal level, the county shuts the park and the game is over. No visitor in this game is ever eaten.
+
+## VISITORS AND THE PARK'S NAME
+
+Each week the gate takes money. How much depends on:
+
+- **the season**: summer is best and winter is poor;
+- **the year**: see below;
+- **the animals**: the sum of their draws, with a hungry or sick animal at half and a loose one at nothing;
+- **the park's good name**;
+- **the ticket**: a dearer ticket brings fewer people, but more money that week.
+
+The park's name rises a little in every week when all is well. It falls when an animal is hungry, sick or loose, and it falls faster when the ticket is above the fair price. An escape, a frightened crowd, a visitor hurt and an animal's death all take it down at once.
+
+## MONEY
+
+At the end of each season the costs come out of the till:
+
+- the rates on the park, which rise for the first five years;
+- the wages of each animal's hands;
+- the upkeep of each built pen, $200;
+- interest of about 3% on the debt.
+
+What the till cannot pay goes on the debt. **If the debt is then over the credit limit, the park closes.**
+
+Feed, mending, the vet, the wardens and compensation are paid as they fall. Animals, pens and fences must be paid for from the till, so to buy on credit you borrow first.
+
+| Level | Cash at the start | Credit limit | Crowds at the worst | Visitors hurt before the park is shut | Storms |
+| --- | --- | --- | --- | --- | --- |
+| Easy | $2,500 | $12,000 | A little over half | 4 | Seldom |
+| Normal | $1,500 | $12,000 | Under half | 3 | Now and then |
+| Hard | $1,500 | $10,000 | About a third | 2 | Often |
+
+## THE END
+
+The game ends when the park closes, when the county shuts it, or when 1934 is out. The park is worth its cash, less its debt, plus each animal at its resale price and each pen at half what it cost to build.
+
+![The end screen](../../site/paddock/pictures/end.png)
+
+| Still open, and worth | Rank |
+| --- | --- |
+| less than nothing | IN THE RED |
+| $0 or more | GETTING BY |
+| $10,000 or more | FINE PARK |
+| $30,000 or more | COUNTY PRIDE |
+| $60,000 or more | WORLD FAMOUS |
+
+A park that closed or was shut is ranked by its last year: GONE IN 1925 to GONE IN 1934.
+
+| Badge | For |
+| --- | --- |
+| DEBT FREE | Nothing owed at the end |
+| NEVER SHORT | The till paid every season's costs in full |
+| FULL PARK | An animal in all five pens at the end |
+| NO ESCAPE | No animal ever got out |
+
+Press fire on the end screen to go back to the title.
+
+## CONSOLE SWITCHES
+
+- **RESET** goes back to the title screen.
+- **SELECT**, on the title screen, changes the level.
+- The difficulty and TV-type switches are not used.
+
+## TIPS
+
+1. One iguanodon does not pay the rates. Borrow early, build the second pen and fill it while the crowds are growing.
+2. Feed on your way past. An animal will eat as soon as it is a little hungry, and a fed animal is easy on its fence.
+3. Mend before the fence flashes. Once it flashes you are betting on the week.
+4. When you are at the fences, do them all. The walk out is what costs.
+5. After a storm, look at every fence.
+6. Keep the ticket at the fair price. A dearer ticket pays this week and costs the park's name every week.
+7. Buy nothing big from the middle of 1929. A park that goes into 1930 with a new loan seldom comes out.
+8. In the slump, sell an animal before the till runs short. Half its price is in the till, its wages stop, and the pen can be filled again when the crowds come back.
+9. The tyrannosaur draws twice what the iguanodon does and costs twenty times the wages. It pays in a good summer and nowhere else.
+10. If a meat-eater is out and you are far away, clear the path. A lost week of gate money is cheaper than a visitor hurt.
+11. The wardens cost $400. They are worth it when two animals are out, or when the one that is out is faster than you.
+
+## THE SHOWS, THE FILMS AND THE SLUMP
+
+The park is invented. So are living dinosaurs. The years are not.
+
+The 1920s were a good time to charge money to look at a dinosaur. Museums had spent a generation digging up the great skeletons of the American West and standing them in their halls, and the names in this game's catalogue were household words. A novel of 1912 had put living dinosaurs on a plateau in South America, and a film made from it in 1925 showed them moving, a frame at a time. The game starts in that year.
+
+In October 1929 the New York stock market crashed, and the slump that followed was the deepest of the century. People who had paid for an afternoon out in 1928 did not have the money in 1932. Circuses, fairs and amusement parks closed in great numbers. Things were only a little better by 1934, where the game ends.
+
+The lesson is the one in Branch Line, a generation earlier: the parks that came through owed least when the crowds stopped.
+
+## A PARK ON THE 2600
+
+The Atari 2600 was built in 1977 to play bat-and-ball and tank games. It has 128 bytes of memory, no picture memory at all, and two sprites. A management game wants many moving things, pages of numbers and a lot of sums.
+
+**Five animals and two sprites.** The console draws the picture a line at a time as the TV's beam crosses the screen, and the program can move a sprite between one line and the next. Each pen is a band of the screen. The same two sprites are used again in each band: one is the pen's animal, the other is the keeper or an animal loose on the path, whichever is in that band. When both are in one band they take turns, a frame each.
+
+**A gate and a fence that do not match.** The 2600's background is 20 blocks wide and the right half of the screen repeats or mirrors the left. The gate post and the fence are different, so the program changes the background half-way across each line.
+
+**Words and numbers.** The console has no letters. The pages use a well-known method that draws the two sprites three times each, close together, and changes their shapes as the beam passes, to make a line of twelve characters.
+
+**The queue.** The people at the gate are the same two sprites once more, each drawn up to three times by a setting the console has for the purpose.
+
+**Memory.** The cartridge holds a Superchip, a part Atari used in some of its own later cartridges, which adds 128 bytes. The picture's plan for each band lives there.
+
+**Sums.** The 6507 processor cannot multiply. The week's gate money needs several multiplications, each done by adding and shifting. The rules are done a slice at a time in the gaps before and after each picture, so the picture never has to wait for them.
+
+None of these methods is new. They were worked out and written up over many years by the people who program the 2600, then and now, and this cartridge leans on what they published.
+
+## ABOUT THIS CARTRIDGE
+
+Paddock is the third of the Keepers games, six management games for the Atari 2600. In each you keep something going. The series is at [keepers.retroverse.studio](https://keepers.retroverse.studio/).
+
+The series idea and the game ideas are Michael Borck's. The rules, the code, the pictures, the sound, the test tools and this manual were developed with the help of generative AI models, working under his direction. The full account is in [AI-USE.md](https://github.com/retroverse-studios/keepers/blob/main/AI-USE.md).
+
+This is an early build. The numbers were tuned with code players, and they will move.
+
+The people who know the 2600 are the ones who have programmed it for decades and written down how. Michael is a long-time watcher of that scene who makes things with AI. More of his 2600 work is at [2600.retroverse.studio](https://2600.retroverse.studio/) and [worlds.retroverse.studio](https://worlds.retroverse.studio/), and the method is described in the book [*Design the Game, Direct the AI*](https://michael-borck.github.io/design-the-game-direct-ai/).
+
+Code under the MIT licence. Text © Michael Borck, CC BY-NC 4.0. Atari and Atari 2600 are trademarks of Atari Interactive, Inc. This is an independent project, not made or endorsed by Atari.

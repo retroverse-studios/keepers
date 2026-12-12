@@ -2,15 +2,15 @@
 
 Six management games for the Atari 2600. In each one you keep something going: an arcade, a railway, a park, a town, a colony, an airfield. You are a small figure who walks to whatever needs doing, month by month, and tries to keep the place open. Michael chose the series name on 2026-12-12. The game names are working titles.
 
-**[The site](https://keepers.retroverse.studio/)** has a page for each game, and **[The Arcade](https://keepers.retroverse.studio/arcade/)** and **[Branch Line](https://keepers.retroverse.studio/branch-line/)** can be played there in the browser.
+**[The site](https://keepers.retroverse.studio/)** has a page for each game, and **[The Arcade](https://keepers.retroverse.studio/arcade/)**, **[Branch Line](https://keepers.retroverse.studio/branch-line/)** and **[Paddock](https://keepers.retroverse.studio/paddock/)** can be played there in the browser.
 
-**Status, 2026-12-12:** six briefs. The arcade, first to be built, is a whole game on a cartridge, in an early build: title, shop, rules and sound. The railway, second, is also a whole game on a cartridge, in an early build: title, office, rules and sound. Its numbers have been tuned with code players only. The dinosaur park, third, has its rules drafted in Python and plays in a terminal; it has no cartridge yet. The other three are briefs only.
+**Status, 2026-12-12:** six briefs. The arcade, first to be built, is a whole game on a cartridge, in an early build: title, shop, rules and sound. The railway, second, is also a whole game on a cartridge, in an early build: title, office, rules and sound. The dinosaur park, third, is a whole game on a cartridge too, in an early build: title, pages, rules and sound. The railway's and the park's numbers have been tuned with code players only. The other three are briefs only.
 
 | # | Folder | You run | Brief |
 | --- | --- | --- | --- |
 | 1 | `games/01-arcade` | A video arcade, 1981 to 1983 | [brief](games/01-arcade/BRIEF.md) |
 | 2 | `games/02-branch-line` | A country railway, 1890 to 1899 | [brief](games/02-branch-line/BRIEF.md), [rules](games/02-branch-line/docs/01-spec.md), [manual](games/02-branch-line/MANUAL.md) |
-| 3 | `games/03-paddock` | A dinosaur park, 1925 to 1934 | [brief](games/03-paddock/BRIEF.md), [rules](games/03-paddock/docs/01-spec.md) |
+| 3 | `games/03-paddock` | A dinosaur park, 1925 to 1934 | [brief](games/03-paddock/BRIEF.md), [rules](games/03-paddock/docs/01-spec.md), [manual](games/03-paddock/MANUAL.md) |
 | 4 | `games/04-roadside` | A town along one highway | [brief](games/04-roadside/BRIEF.md) |
 | 5 | `games/05-island` | An island colony | [brief](games/05-island/BRIEF.md) |
 | 6 | `games/06-airfield` | A country airstrip | [brief](games/06-airfield/BRIEF.md) |

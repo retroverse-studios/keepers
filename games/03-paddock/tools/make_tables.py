@@ -144,6 +144,19 @@ DRESS = [0xF4, 0xF4, 0x3C, 0x3C, 0x0E, 0x0E, 0x0E, 0x86, 0x86, 0x04]
 GROUNDS = [0xE2, 0xD2, 0xC2, 0xB2, 0xA2]      # each pen's ground
 
 
+# A visitor in the queue at the gate: hat, face, coat, legs.
+VISITOR = """
+.XXXX... 04
+XXXXXX.. 04
+.XXXX... 3C
+.XXXX... 3C
+XXXXXX.. 66
+XXXXXX.. 66
+.XXXX... 66
+.X..X... 02
+"""
+
+
 def rows(art):
     return art.strip().splitlines()
 
@@ -219,6 +232,13 @@ def main():
         table(f, "SndF", [0] + [x[3] for x in sounds])
         table(f, "SndSlide", [0] + [x[4] for x in sounds])
 
+        vis = [line.split() for line in VISITOR.strip().splitlines()]
+        f.write("VisGfx  ; a visitor, bottom row first\n")
+        for g, _ in reversed(vis):
+            f.write("        .byte %" + g.replace(".", "0").replace("X", "1") + "\n")
+        f.write("VisCol\n")
+        for _, c in reversed(vis):
+            f.write(f"        .byte ${c}\n")
     with open(os.path.join(out, "tables1.inc"), "w") as f:
         f.write("; Made by tools/make_tables.py. Do not edit. The rules' numbers, bank 1.\n")
         for name in ("TICKS_PER_WEEK", "WEEKS", "SEASONS", "PENS", "KINDS", "NO_KIND", "IN", "LOOSE", "DARTED",
@@ -283,6 +303,34 @@ def main():
         cells.emit(f)
         emit_lines(f, [("SCLOSED", "PARK CLOSED "), ("SOPEN", " STILL OPEN "), ("SSHUT", " SHUT DOWN  "),
                        ("SALARM", "PATH CLEARED")], "Line")
+    with open(os.path.join(out, "tables3.inc"), "w") as f:
+        f.write("; Made by tools/make_tables.py. Do not edit. The title's and the end's words, bank 3.\n")
+        cells = Cells()
+        number_cells(cells, "En")
+        cells.group("TYear", [f"{(M.FIRST_YEAR + y) % 100:02}" for y in range(10)])
+        cells.emit(f, "ECell")
+        assert len(M.RANKS) == 5
+        lines = [("KEEPERS", "  KEEPERS   "), ("PADDOCK", "  PADDOCK   ")]
+        lines += [(n, f"LEVEL {n}".ljust(12)) for n in M.LEVEL_NAMES]
+        lines += [("SOUNDON", "SOUND ON    "), ("SOUNDOFF", "SOUND OFF   "), ("FIRE", " PRESS FIRE "),
+                  ("ECLOSED", "PARK CLOSED "), ("EOPEN", " STILL OPEN "), ("ESHUT", " SHUT DOWN  ")]
+        lines += [(f"RANK{i}", r.center(12)) for i, r in enumerate(M.RANKS)]
+        lines += [("GONE", f"GONE IN {M.FIRST_YEAR // 100}  "), ("DEBTFREE", " DEBT FREE  "),
+                  ("NEVERSHORT", "NEVER SHORT "), ("FULLPARK", " FULL PARK  "), ("NOESCAPE", " NO ESCAPE  ")]
+        assert all(len(t) == 12 for _, t in lines), [t for _, t in lines if len(t) != 12]
+        emit_lines(f, lines, "TLine")
+        f.write("\n        ALIGN 256\n")
+        for i, name in enumerate(["SEASON", "WORTH "]):
+            f.write(f"TLab{i}    ; \"{name}\"\n")
+            for c in range(3):
+                f.write("        .byte " + ", ".join(f"${v:02X}" for v in cell(name[2 * c:2 * c + 2])) + "\n")
+        table(f, "TLabLo", ["<TLab0", "<TLab1"])
+        table(f, "TLabHi", [">TLab0", ">TLab1"])
+        art = rows(ANIMALS["TYRANNOSAUR"][1])
+        f.write(f"TDINO_H = {len(art)}\nTDino    ; the title's tyrannosaur, bottom row first\n")
+        for line in reversed(art):
+            f.write("        .byte %" + line.replace(".", "0").replace("X", "1") + "\n")
+
     with open(os.path.join(out, "tables5.inc"), "w") as f:
         f.write("; Made by tools/make_tables.py. Do not edit. The pages' words, bank 5.\n")
         lines = [(f"PEN{i}", f"PEN {i + 1}".ljust(12)) for i in range(M.PENS)]

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paddock · Keepers</title>
+<meta name="description" content="Paddock, game 3 of Keepers: run a park of living dinosaurs from 1925 to 1934 on an Atari 2600. Feed the animals, mend the fences, catch the ones that get out, and last through the slump. Play it in the browser or download the cartridge.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%230c0a10%27/%3E%3Crect x=%274%27 y=%272%27 width=%278%27 height=%2712%27 fill=%27%23e8904c%27/%3E%3Crect x=%275%27 y=%274%27 width=%276%27 height=%274%27 fill=%27%230c0a10%27/%3E%3Crect x=%277%27 y=%2710%27 width=%272%27 height=%272%27 fill=%27%23fcd84c%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="../">Keepers</a>
+  <nav>
+    <a href="#play" aria-current="page">Play</a>
+    <a href="#rules">How to play</a>
+    <a href="manual.html">Manual</a>
+    <a href="#download">Download</a>
+    <a href="../#games">The series</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+
+<section class="hero">
+  <div>
+    <p class="over">Keepers · Game 3 of 6 · Early build</p>
+    <h1>Paddock</h1>
+    <p class="lede">Feed them, fence them, and pray for a quiet 1931.</p>
+    <p>Spring 1925. An expedition has come home from a lost valley with living dinosaurs, and you keep the park that shows them. You have one pen, one iguanodon and a loan.</p>
+    <p>The feeding is at one end of a pen and the fence is at the other, and you are one keeper. A fence left too long gives way, and then there is an animal loose among the visitors. Borrow to build pens and buy bigger animals while the crowds grow. After 1929 they stop coming, and the animals eat as much as ever. Stay open to the end of 1934.</p>
+    <div class="buttons">
+      <a class="btn primary" href="#play">Play in the browser</a>
+      <a class="btn" href="manual.html">Read the manual</a>
+      <a class="btn" href="#download">Download</a>
+    </div>
+  </div>
+  <img class="shot" src="pictures/park.png" width="640" height="424" alt="The park: five pens one above the other, a dinosaur in each, the keeper in the second pen, fences at the right and a queue of visitors along the bottom">
+</section>
+
+<section id="play">
+  <h2>Play in the browser</h2>
+  <p>This is an early build. The whole game is there, and it has rough edges: the animals stand still, and the numbers were tuned with code players, so they will move. It was last changed on 12 December 2026.</p>
+  <div class="player">
+    <div class="screen" id="screen" tabindex="0" aria-label="The game screen. Click it, then use the arrow keys and Space.">
+      <canvas id="tv"></canvas>
+      <div class="cover" id="cover">
+        <img src="pictures/title.png" width="640" height="424" alt="">
+        <button class="btn primary" id="power" type="button">Switch on</button>
+        <span class="keys" id="status">The cartridge runs in a 2600 emulator in your browser.</span>
+      </div>
+    </div>
+    <div class="side">
+      <h3>Controls</h3>
+      <table class="controls">
+        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Walk along the pen</td></tr>
+        <tr><td><kbd>↑</kbd> <kbd>↓</kbd> at either end of a pen</td><td>Walk to the next pen</td></tr>
+        <tr><td><kbd>Space</kbd> at a gate, on the left</td><td>Feed the animal</td></tr>
+        <tr><td><kbd>Space</kbd> at a fence, on the right</td><td>Mend the fence, or dart a loose animal beside you</td></tr>
+        <tr><td><kbd>←</kbd> at a gate</td><td>Open that pen's page</td></tr>
+        <tr><td>On a page</td><td><kbd>↑</kbd> <kbd>↓</kbd> choose a line, <kbd>Space</kbd> does it</td></tr>
+        <tr><td>On the title</td><td><kbd>↑</kbd> <kbd>↓</kbd> choose level or sound, <kbd>←</kbd> <kbd>→</kbd> change it, <kbd>Space</kbd> starts</td></tr>
+      </table>
+      <p class="keys">Click the screen first, so the keys go to the game. A gamepad works too.</p>
+      <h3>Console</h3>
+      <div class="switches" role="group" aria-label="Console switches">
+        <button class="btn" id="select" type="button" disabled>SELECT</button>
+        <button class="btn" id="reset" type="button" disabled>RESET</button>
+      </div>
+      <p class="keys">RESET goes back to the title. On the title, SELECT changes the level.</p>
+    </div>
+  </div>
+</section>
+
+<section id="rules">
+  <h2>How to play</h2>
+  <p>The <a href="manual.html">manual</a> has the whole of it, with the animals' table, tips, the years the game is set in and how a 2600 runs a game like this. In short: you start at the gate of the first pen. Press fire to feed the iguanodon when it has turned grey. Walk right to its fence and press fire to mend it before it flashes. Push left at a gate for that pen's page, where the buying is done.</p>
+  <div class="shots">
+    <figure><img src="pictures/title.png" width="640" height="424" alt="The title screen, with a tyrannosaur walking along the top, the level set to normal and the sound on"><figcaption>Three levels. Easy starts you with more cash.</figcaption></figure>
+    <figure><img src="pictures/pen.png" width="640" height="424" alt="A pen's page, in brown: a triceratops, its hunger, its fence, how it is, and a menu with the vet, a steel fence and selling"><figcaption>A pen's page: the animal, its fence, and what can be done about them.</figcaption></figure>
+    <figure><img src="pictures/books.png" width="640" height="424" alt="The books, in purple: cash, debt, the season's costs, takings, what the park is worth, its name, the fair price, and lines for the ticket and the loan"><figcaption>The books, with the ticket price and the loan.</figcaption></figure>
+    <figure><img src="pictures/alarm.png" width="640" height="424" alt="The alarm page, in red: the tyrannosaur is loose, with three choices: stay open, clear the path, or call the wardens for $400"><figcaption>An animal is out. Three answers, each with its price.</figcaption></figure>
+    <figure><img src="pictures/loose.png" width="640" height="424" alt="The park with the path cleared: the tyrannosaur stands outside the fences and the queue of visitors has gone"><figcaption>The path cleared, and the tyrannosaur on it.</figcaption></figure>
+  </div>
+  <ul class="facts">
+    <li><b>Two ends to every pen</b>You feed at the gate and mend at the fence. The walk between them is the cost of everything.</li>
+    <li><b>Six animals</b>From the iguanodon at $1,500 to the tyrannosaur at $12,000. The fierce ones draw the crowds, eat the most, cost the most in wages and are hardest on a fence.</li>
+    <li><b>Hunger</b>A hungry animal turns grey, hides from the visitors and wears its fence twice as fast. A starving one falls sick.</li>
+    <li><b>Fences</b>Wire, timber or steel. Every fence wears, and a storm takes a piece off all of them at once. A fence that flashes may go this week.</li>
+    <li><b>An escape</b>Stay open and risk a visitor hurt, clear the path and take no money, or pay the wardens. Then go and dart it yourself.</li>
+    <li><b>The park's name</b>It grows in quiet weeks and falls with every hungry animal, escape and dear ticket. The crowd follows it.</li>
+    <li><b>The ticket</b>$1 to $4. The books show what the visitors think fair for what there is to see.</li>
+    <li><b>The loan</b>Borrow $500 at a time from the books, up to a limit. Interest is charged every season. One iguanodon does not pay the rates.</li>
+    <li><b>The end</b>Close, be shut down, or reach the end of 1934, and you get a rank from what the park is worth, from IN THE RED up to WORLD FAMOUS, and badges: DEBT FREE, NEVER SHORT, FULL PARK, NO ESCAPE.</li>
+  </ul>
+</section>
+
+<section id="download">
+  <h2>Download</h2>
+  <p>The cartridge file runs in a 2600 emulator such as Stella, or on a real console through a flash cartridge such as a Harmony. It is a 32K cartridge with a Superchip (type F4SC), for NTSC consoles.</p>
+  <div class="buttons">
+    <a class="btn primary" href="park.bin" download>Cartridge file <small>park.bin · 32 KB</small></a>
+    <a class="btn" href="https://github.com/retroverse-studios/keepers/tree/main/games/03-paddock">Source <small>MIT</small></a>
+    <a class="btn" href="manual.html">Manual</a>
+    <a class="btn" href="https://github.com/retroverse-studios/keepers/blob/main/games/03-paddock/docs/01-spec.md">The rules in full</a>
+  </div>
+  <p class="keys">In Stella: the arrow keys walk, <kbd>Space</kbd> is fire, <kbd>F1</kbd> is SELECT and <kbd>F2</kbd> is RESET. If Stella does not pick the cartridge type itself, set it to F4SC in the game's properties.</p>
+  <div class="buttons">
+    <a class="btn" href="../">See the whole series</a>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  <p>The series idea and the game ideas are Michael Borck's. The specs, the code, the sound, the test tools and these pages were developed with the help of generative AI models, working under his direction. He reviewed, edited and approved the work. <a href="https://github.com/retroverse-studios/keepers/blob/main/AI-USE.md">How AI is used</a>.</p>
+  <p>Code under the MIT licence. Text © Michael Borck, CC BY-NC 4.0. The browser player is <a href="https://github.com/6502ts/6502.ts">6502.ts</a> by Christian Speckner, MIT licence. Atari and Atari 2600 are trademarks of Atari Interactive, Inc. This is an independent project, not made or endorsed by Atari.</p>
+  <p><a href="https://retroverse.studio">RetroVerse Studios</a> · <a href="https://2600.retroverse.studio/">More 2600 games</a> · <a href="https://worlds.retroverse.studio/">Cartridge Worlds</a></p>
+</div></footer>
+
+<script src="../player/player.js"></script>
+<script>
+(function () {
+  var screen = document.getElementById('screen');
+  var cover = document.getElementById('cover');
+  var power = document.getElementById('power');
+  var status = document.getElementById('status');
+  var reset = document.getElementById('reset');
+  var select = document.getElementById('select');
+  if (!window.KeepersPlayer) {            // the player's script did not arrive
+    power.disabled = true;
+    status.textContent = 'The player did not load. Reload the page to try again.';
+    return;
+  }
+  var player = window.KeepersPlayer.mount({
+    canvas: document.getElementById('tv'),
+    rom: 'park.bin',
+    worker: '../player/worker.js',
+    keys: screen
+  });
+
+  power.addEventListener('click', function () {
+    power.disabled = true;
+    status.textContent = 'Loading...';
+    player.start().then(function () {
+      cover.hidden = true;
+      [reset, select].forEach(function (b) { b.disabled = false; });
+      screen.focus();
+    }).catch(function (e) {
+      power.disabled = false;
+      status.textContent = 'The emulator could not start: ' + e.message;
+    });
+  });
+
+  // RESET and SELECT are held while the button is down, as on the console,
+  // and for a tenth of a second at least: the game reads them once a frame.
+  function hold(button, set) {
+    var since = 0, isDown = false;
+    function down(e) { e.preventDefault(); if (!isDown) { isDown = true; since = Date.now(); set(true); } }
+    function up() {
+      if (!isDown) return;
+      isDown = false;
+      setTimeout(function () { set(false); }, Math.max(0, 100 - (Date.now() - since)));
+      screen.focus();
+    }
+    button.addEventListener('pointerdown', down);
+    button.addEventListener('pointerup', up);
+    button.addEventListener('pointerleave', up);
+    button.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') down(e); });
+    button.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') up(); });
+  }
+  hold(reset, player.reset);
+  hold(select, player.select);
+
+  // Keep the arrow keys and Space for the game while the screen has focus.
+  screen.addEventListener('keydown', function (e) {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].indexOf(e.key) >= 0) e.preventDefault();
+  });
+  screen.addEventListener('click', function () { screen.focus(); });
+  window.addEventListener('resize', function () { player.resize(); });
+})();
+</script>
+</body>
+</html>

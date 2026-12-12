@@ -82,7 +82,7 @@ LEVEL_NAMES = [lv["name"] for lv in LEVELS]
 STORM_SEASON = [2, 1, 2, 1]              # storms come in spring and autumn
 
 RANK_WORTH = [0, 10000, 30000, 60000]
-RANKS = ["IN THE RED", "GETTING BY", "FINE PARK", "COUNTY PRIDE", "DINOSAUR KING"]
+RANKS = ["IN THE RED", "GETTING BY", "FINE PARK", "COUNTY PRIDE", "WORLD FAMOUS"]
 MONEY_MAX = 99990            # the till holds no more, and no page shows more: four digits of tens
 
 NONE, LEFT, RIGHT, UP, DOWN = range(5)

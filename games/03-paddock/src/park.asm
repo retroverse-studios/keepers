@@ -115,6 +115,13 @@ OVar            ds 1            ; the pen's page: 0 not built, 1 no animal, 2 an
 RamEnd
 OClose          = Nxt           ; not 0: back to work
 OKind           = Cnt           ; the animal the catalogue shows
+TSel            = Tick          ; the title screen borrows these
+TPrev           = Week
+TFrames         = TickNo
+ERank           = OSel          ; and the end screen these
+EFrames         = OPage
+EPrev           = OPrev
+OverT           = StickNow      ; frames since the game ended
 T48_NO_PREP     = 1
         IF RamEnd > $F8
             ECHO "too little room left for the stack"
@@ -135,6 +142,11 @@ CallOffice      = $FF76         ; from bank 0: the pages, in bank 5
 RetOffice       = $FF7C
 CallOp          = $FF82         ; from bank 5: a page's sums, in bank 1
 RetOp           = $FF88
+CallT           = $FF8E         ; the title screen, in bank 3
+RetT            = $FF94
+CallSums        = $FF9A         ; from bank 0: the end's sums, in bank 1,
+CallEnd         = $FFA0         ; which go on to the end screen, in bank 3,
+RetEnd          = $FFA6         ; which leaves for the title
 
         MAC BANK_START
         ORG {1}*$1000
@@ -171,6 +183,16 @@ RetOp           = $FF88
         jmp OfficeOp
         lda $FFF9               ; RetOp
         jmp OpBack
+        lda $FFF7               ; CallT
+        jmp Title
+        lda $FFF4               ; RetT
+        jmp TBack
+        lda $FFF5               ; CallSums
+        jmp EndSums
+        lda $FFF7               ; CallEnd
+        jmp EndScreen
+        lda $FFF4               ; RetEnd
+        jmp ToTitle
         ORG {1}*$1000+$FFC
         RORG $FFFC
         .word Reset
@@ -289,6 +311,7 @@ ToTitle
         txs
         lda #0
         sta AUDV0
+        jmp CallT               ; the title screen, in bank 3
 TBack                           ; a new game: clear all but the choices made
         FRAME_START             ; its first frame's blank lines are spent setting up
         ldx #KeepFrom-$80-1
@@ -339,9 +362,64 @@ SBack
         sta PF2
         sta GRP0
         sta GRP1
+        ; ---- the queue at the gate: more people for a bigger crowd, and
+        ; none when the path is cleared
+        lda #20
+        ldx #0
+        jsr PosObject
+        lda #68
+        ldx #1
+        jsr PosObject
+        sta WSYNC
+        sta HMOVE
+        ldy #0
+        lda Over
+        ora Cleared
+        bne .queue
+        lda Crowd
+        beq .queue
+        lsr
+        lsr
+        lsr
+        tay
+        iny
+        cpy #7
+        bcc .queue
+        ldy #6
+.queue  lda QCopies0,y
+        sta NUSIZ0
+        lda QCopies1,y
+        sta NUSIZ1
+        lda QShow0,y
+        sta T0
+        lda QShow1,y
+        sta T1
+        ldy #7
+.person sta WSYNC
+        lda VisCol,y
+        sta COLUP0
+        sta COLUP1
+        lda VisGfx,y
+        and T0
+        sta GRP0
+        lda VisGfx,y
+        and T1
+        sta GRP1
+        dey
+        bpl .person
+        sta WSYNC
+        lda #0
+        sta GRP1
+        sta GRP0
+        sta GRP1                ; twice: the first leaves a copy the top line's words would show
         sta NUSIZ0
         sta NUSIZ1
         jmp Bottom
+; by how many are queueing, 0 to 6: one, two or three of each player
+QCopies0 .byte 0, 0, 1, 3, 3, 3, 3
+QCopies1 .byte 0, 0, 0, 0, 0, 1, 3
+QShow0  .byte 0, $FF, $FF, $FF, $FF, $FF, $FF
+QShow1  .byte 0, 0, 0, 0, $FF, $FF, $FF
         ALIGN 32                ; keeps the two waits below inside one page
 Bottom
 .bottom bit TIMINT
@@ -355,7 +433,14 @@ OBack
         and #3
         sta Sub
         jsr Plan
-        lda OfficeOpen          ; a page has its own frames, in bank 5
+        lda Over                ; the game is over: after a moment, the end screen
+        beq .going
+        inc OverT
+        lda OverT
+        cmp #150
+        bcc .going
+        jmp CallSums
+.going  lda OfficeOpen          ; a page has its own frames, in bank 5
         beq .floor
         jmp CallOffice
 OfficeBack                      ; from a page, part way through its last frame
@@ -398,8 +483,16 @@ Plan
         ldy PState,x
         bne .set0               ; it is out
         ldy PKind,x
+        lda PHunger,x           ; a hungry animal loses its colour: grey, then dark
+        cmp #HUNGRY
         lda AnimCol,y
-        sta SC_W+K0C,x
+        bcc .fed
+        lda PHunger,x
+        cmp #STARVING
+        lda #$0A
+        bcc .fed
+        lda #$04
+.fed    sta SC_W+K0C,x
         lda SC_R+PSICK,x        ; a sick animal blinks
         beq .well
         lda Frame
@@ -1379,6 +1472,51 @@ InitGame
         sta T1
         ldx #DispA
         jsr NumDisp
+        IFCONST DEMO            ; a full park with the tyrannosaur out, for the site's pictures
+        ldx #PENS-1
+.demo   lda .dKind,x
+        sta PKind,x
+        lda .dFence,x
+        sta PFence,x
+        lda .dHunger,x
+        sta PHunger,x
+        lda #1
+        sta SC_W+PGRADE,x
+        dex
+        bpl .demo
+        lda #PENS
+        sta Built
+        lda #2
+        sta Price
+        lda #28
+        sta Crowd
+        lda #14
+        sta Season
+        lda #1
+        sta Row
+        lda #20
+        sta MX
+        IF DEMO > 1
+        ldx #3
+        jsr Escape
+        lda #2
+        sta SC_W+PPATH+3
+        ENDIF
+        jmp .demoEnd
+.dKind  .byte 0, 2, 3, 5, 1
+.dFence .byte 200, 150, 120, 90, 180
+.dHunger .byte 10, 60, 140, 30, 90
+.demoEnd
+        ENDIF
+        IFCONST ENDTEST         ; a build for looking at the end screen: see the Makefile
+        lda #ENDTEST
+        sta Over
+        lda #22
+        IF ENDTEST = 2
+        lda #SEASONS-1
+        ENDIF
+        sta Season
+        ENDIF
         jmp RetI
 
         INCLUDE "numdisp.inc"
@@ -1717,6 +1855,43 @@ Worth
         sta T1
 .rts    rts
 
+; EndSums: the game is over. The seasons it lasted, what the park is worth
+; and its rank, then on to the end screen.                    (rank)
+        SUBROUTINE
+EndSums
+        ldx Season
+        inx
+        txa
+        ldx #ShNum
+        jsr Small
+        jsr Worth
+        lda Season
+        lsr
+        lsr
+        clc
+        adc #5                  ; closed or shut: ranked by the year
+        ldy Over
+        cpy #2
+        bne .ranked
+        lda #0                  ; still open: by what it is worth
+        ldy T1
+        bmi .ranked
+        ldx #0
+.rank   lda T0
+        cmp RankLo,x
+        lda T1
+        sbc RankHi,x
+        bcc .got
+        inx
+        cpx #3
+        bne .rank
+.got    inx
+        txa
+.ranked sta ERank
+        ldx #ShNum+3
+        jsr NumDisp
+        jmp CallEnd
+
 ; Pct: A, 0 to 255, as 0 to 99 at X.
         SUBROUTINE
 Pct
@@ -1848,14 +2023,16 @@ Text48  TEXT48_BODY
 
         SUBROUTINE
 Strip
-        lda Over                ; the game is over: say so, turn about with the money
-        beq .status
-        lda Frame
+        lda Frame               ; news, turn about with the money
         and #$40
         beq .status
-        ldx Over
+        ldx Over                ; the game is over
         dex
-        jsr SetLine
+        bpl .news
+        lda Cleared             ; or the path is cleared
+        beq .status
+        ldx #LINE_SALARM
+.news   jsr SetLine
         jmp .draw
 .status ; "SPR 90 $1000": six cells of two characters.
         lda Season
@@ -1904,7 +2081,394 @@ SetLine SETLINE LineLo, LineHi
 
         BANK_END 2
 
+; ============================== bank 3: the title screen and the end screen
         BANK_START 3
+
+TestFlag3       .byte 0         ; not 0: no title screen. tools/compare.py sets it in a copy
+TText48 TEXT48_BODY
+TSetLine SETLINE TLineLo, TLineHi
+
+        SUBROUTINE
+TDrawX  jsr TSetLine
+TShow   sta WSYNC
+        nop
+        lda T2                  ; three cycles: the text must be reached at cycle 11
+        jsr TText48
+        rts
+; TBadge: line X of the words, or thirteen empty lines if A is 0.
+TBadge  bne TDrawX
+        ldx #13
+TGap    sta WSYNC
+        dex
+        bne TGap
+        rts
+
+        ALIGN 16                ; keeps its loop inside one page
+TPosObj sec
+        sta WSYNC
+.div    sbc #15
+        bcs .div
+        IF ((.div) / 256) != ((.div+4) / 256)
+            ECHO "TPosObj's loop crosses a page"
+            ERR
+        ENDIF
+        eor #7
+        asl
+        asl
+        asl
+        asl
+        sta.wx HMP0,x
+        sta RESP0,x
+        rts
+
+; ---- the title screen. Up and down choose a line, left and right change
+; it, SELECT changes the level, fire starts. It leaves by RetT with Level,
+; SndOff and the random seed set.
+        SUBROUTINE
+Title
+        lda TestFlag3
+        beq .show
+        jmp RetT
+.show   lda #0
+        sta TSel
+        lda #$FF                ; nothing counts as newly pressed on the way in
+        sta TPrev
+        jmp TitleLoop
+        ALIGN 8                 ; keeps the waits inside one page
+TitleLoop
+        FRAME_START
+        inc TFrames
+        bne .noHi
+        inc TFrames+1
+.noHi   lda SWCHA               ; right, left, down, up in bits 7 to 4
+        eor #$FF
+        and #$F0
+        sta T0
+        lda INPT4
+        bmi .noFire
+        inc T0                  ; bit 0 fire
+.noFire lda SWCHB
+        and #2
+        bne .noSel
+        lda T0
+        ora #2                  ; bit 1 SELECT
+        sta T0
+.noSel  lda T0
+        tax
+        eor TPrev
+        and T0                  ; newly pressed
+        stx TPrev
+        sta T1
+        lsr T1
+        bcc .stay
+        lda TFrames             ; fire: the time spent here seeds the random numbers
+        sta Rand
+        lda TFrames+1
+        sta Rand+1
+        lda #$80                ; leave when this frame is done
+        sta TSel
+        jmp .drawn
+.stay   lsr T1
+        bcs .harder
+        lda T1                  ; now up 4, down 8, left 16, right 32
+        and #$0C
+        beq .noUD
+        lda TSel
+        eor #1
+        sta TSel
+.noUD   lda T1
+        and #$30
+        beq .drawn
+        ldx TSel
+        beq .level
+        lda SndOff
+        eor #1
+        sta SndOff
+        jmp .drawn
+.level  and #$20
+        bne .harder
+        dec Level
+        bpl .drawn
+        lda #2
+        sta Level
+        bne .drawn
+.harder inc Level
+        lda Level
+        cmp #3
+        bcc .drawn
+        lda #0
+        sta Level
+.drawn  lda TFrames             ; the tyrannosaur crosses the screen
+        lsr
+        lsr
+        and #$7F
+        eor #$7F
+        clc
+        adc #4
+        ldx #0
+        jsr TPosObj
+        sta WSYNC
+        sta HMOVE
+        VBLANK_END
+        lda #227
+        sta TIM64T
+        lda #$D2
+        sta COLUBK
+        lda #$46
+        sta COLUP0
+        lda #5                  ; twice as wide, as in the park
+        sta NUSIZ0
+        lda #$F4
+        sta COLUPF
+        ldx #6
+        jsr TGap
+        ldy #TDINO_H-1
+.dino   lda TDino,y
+        sta WSYNC
+        sta GRP0
+        sta WSYNC
+        dey
+        bpl .dino
+        sta WSYNC
+        lda #0
+        sta GRP0
+        sta NUSIZ0
+        lda #$FF                ; the ground
+        sta PF0
+        sta PF1
+        sta PF2
+        sta WSYNC
+        sta WSYNC
+        lda #0
+        sta PF0
+        sta PF1
+        sta PF2
+        ldx #6
+        jsr TGap
+        lda #$2A
+        sta T2
+        ldx #LINE_KEEPERS
+        jsr TDrawX
+        lda #$0E
+        sta T2
+        ldx #LINE_PADDOCK
+        jsr TDrawX
+        ldx #10
+        jsr TGap
+        lda #0
+        jsr .pick
+        lda Level
+        clc
+        adc #LINE_EASY
+        tax
+        jsr TDrawX
+        lda #1
+        jsr .pick
+        lda SndOff
+        clc
+        adc #LINE_SOUNDON
+        tax
+        jsr TDrawX
+        ldx #10
+        jsr TGap
+        lda #$0E
+        sta T2
+        ldx #LINE_FIRE
+        lda TFrames
+        and #$20
+        jsr TBadge
+        jmp TBottom
+.pick   ldx #$08                ; the line chosen is bright
+        cmp TSel
+        bne .dim
+        ldx #$1E
+.dim    stx T2
+        rts
+        ALIGN 32                ; keeps the waits inside one page
+TBottom
+.bottom bit TIMINT
+        bpl .bottom
+        sta WSYNC
+        OVERSCAN_START
+        OVERSCAN_END
+        lda TSel
+        bmi .go
+        jmp TitleLoop
+.go     jmp RetT
+
+; ---- the end screen: still open or closed, how long it lasted, what the
+; park is worth, a rank, and a badge for each thing done well. Fire goes
+; to the title.
+        SUBROUTINE
+EndScreen
+        lda #0
+        sta AUDV0
+        sta EFrames
+        sta OClose
+        lda #$FF
+        sta EPrev
+        jmp EWait
+        ALIGN 16                ; keeps the waits inside one page
+EWait
+        OVERSCAN_END            ; the floor's last frame runs out
+EndLoop
+        FRAME_START
+        inc EFrames
+        ldx #0
+        lda INPT4
+        bmi .noFire
+        inx
+.noFire txa
+        tay
+        eor EPrev
+        and #1
+        sty EPrev
+        beq .stay
+        tya
+        beq .stay
+        sta OClose              ; fire, newly pressed: leave when this frame is done
+.stay
+        VBLANK_END
+        lda #227
+        sta TIM64T
+        ldx #$40                ; green for a park still open, red for one that is not
+        lda Over
+        cmp #2
+        bne .bk
+        ldx #$C0
+.bk     stx COLUBK
+        ldx #8
+        jsr TGap
+        lda #$0E
+        sta T2
+        lda Over                ; closed by the bank, still open, or shut down
+        clc
+        adc #LINE_ECLOSED-1
+        tax
+        jsr TDrawX
+        ldx #6
+        jsr TGap
+        lda #$0A
+        sta T2
+        ldx #0
+        ldy #ShNum
+        jsr TLabelNum
+        ldx #1
+        ldy #ShNum+3
+        jsr TLabelNum
+        ldx #6
+        jsr TGap
+        lda #$1E
+        sta T2
+        lda ERank
+        cmp #5
+        bcs .gone
+        adc #LINE_RANK0
+        tax
+        jsr TDrawX
+        jmp .badges
+.gone   ldx #LINE_GONE          ; "GONE IN 19" and the year
+        jsr TSetLine
+        ldy ERank
+        lda TYearLo-5,y
+        sta T48Ptr+10
+        lda TYearHi-5,y
+        sta T48Ptr+11
+        jsr TShow
+.badges ldx #6
+        jsr TGap
+        lda #$0C
+        sta T2
+        ldx #LINE_DEBTFREE
+        ldy #1
+        lda Debt
+        ora Debt+1
+        beq .b1
+        dey
+.b1     tya
+        jsr TBadge
+        ldx #LINE_NEVERSHORT
+        ldy #1
+        lda Short
+        beq .b2
+        dey
+.b2     tya
+        jsr TBadge
+        ldx #LINE_FULLPARK
+        ldy #1
+        lda #NO_KIND
+        cmp PKind
+        beq .no3
+        cmp PKind+1
+        beq .no3
+        cmp PKind+2
+        beq .no3
+        cmp PKind+3
+        beq .no3
+        cmp PKind+4
+        bne .b3
+.no3    dey
+.b3     tya
+        jsr TBadge
+        ldx #LINE_NOESCAPE
+        ldy #1
+        lda Escapes
+        beq .b4
+        dey
+.b4     tya
+        jsr TBadge
+        ldx #6
+        jsr TGap
+        ldx #LINE_FIRE
+        lda EFrames
+        and #$20
+        jsr TBadge
+        jmp EBottom
+        ALIGN 32                ; keeps the waits inside one page
+EBottom
+.bottom bit TIMINT
+        bpl .bottom
+        sta WSYNC
+        OVERSCAN_START
+        OVERSCAN_END
+        lda OClose
+        bne .leave
+        jmp EndLoop
+.leave  jmp RetEnd
+
+; TLabelNum: label X and the number at Y, as one line.
+        SUBROUTINE
+TLabelNum
+        lda TLabHi,x
+        sta T48Ptr+1
+        sta T48Ptr+3
+        sta T48Ptr+5
+        lda TLabLo,x
+        sta T48Ptr
+        clc
+        adc #5
+        sta T48Ptr+2
+        adc #5
+        sta T48Ptr+4
+        ldx $00,y
+        lda EnSignLo,x
+        sta T48Ptr+6
+        lda EnSignHi,x
+        sta T48Ptr+7
+        ldx $01,y
+        lda EnPairLo,x
+        sta T48Ptr+8
+        lda EnPairHi,x
+        sta T48Ptr+9
+        ldx $02,y
+        lda EnLastLo,x
+        sta T48Ptr+10
+        lda EnLastHi,x
+        sta T48Ptr+11
+        jmp TShow
+
+        INCLUDE "gen/tables3.inc"
+
         BANK_END 3
         BANK_START 4
         BANK_END 4

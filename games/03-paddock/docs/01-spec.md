@@ -1,14 +1,16 @@
 # Paddock: the rules
 
-The rules of the third Keepers game, as they stand in `sims/park_model.py`. That file is the authority: where this page and the file differ, the file is right. There is no cartridge yet.
+The rules of the third Keepers game, as they stand in `sims/park_model.py`. That file is the authority: where this page and the file differ, the file is right. The cartridge, `src/park.asm`, is held to it.
 
 ```
 make test       nine checks on the rules
 make play       play it in a terminal
 make balance    how twelve kinds of code player get on
+make run        the cartridge, in Stella
+make compare    the cartridge beside the Python rules, tick by tick
 ```
 
-**Status, 2026-12-12:** first draft, written and tuned with code players only. Every number here is a starting point.
+**Status, 2026-12-12:** a whole game on a cartridge, in an early build. The rules were written and tuned with code players only. Every number here is a starting point.
 
 ## The idea
 
@@ -131,7 +133,7 @@ The park is worth its cash, less its debt, plus each animal at its resale price 
 | $0 or more | GETTING BY |
 | $10,000 or more | FINE PARK |
 | $30,000 or more | COUNTY PRIDE |
-| $60,000 or more | DINOSAUR KING |
+| $60,000 or more | WORLD FAMOUS |
 
 A park that closed or was shut is ranked by the year: GONE IN 1925 to GONE IN 1934.
 
@@ -174,13 +176,18 @@ What this shows, and does not:
 - The balance is sensitive: in tuning, small changes to wages moved the careful player from always lasting to never. Expect the numbers to move with play.
 - The code players do not show whether it is fun, or whether five animals are too many for one pair of legs.
 
-## For the cartridge, later
+## The cartridge
 
-Nothing is built. Notes for when it is:
+`src/park.asm`, 32K with a Superchip. `make compare` holds it to the Python version: a code player works the park and the pages in Python, the same stick pushes and button presses go to the cartridge in an emulator, and the cartridge's memory is compared with the Python version after every tick.
 
-- The five pens are five bands of the screen. A band needs its animal, the keeper when he is in it, a fence that shows its wear, and a loose animal on the path.
-- The gate money needs two multiplies and two shifts, once a week. They can be spread over several ticks.
-- State: five pens of about eight bytes, and the accounts. It fits the console's own memory; the Superchip is spare.
+- **The picture.** Each pen is a band of 28 lines. A band draws the pen's animal with one sprite, twice as wide as it is stored, and the keeper or an animal on the path with the other; when both are in one band they take turns, a frame each. The background is written twice a line, so the gate post and the fence can differ. Its colour is the fence's state. A hungry animal is drawn grey, a starving one dark grey, and a sick one blinks.
+- **The queue.** Below the pens, one to six visitors stand at the gate, by last week's crowd. There are none when the path is cleared. This is for show: the rules do not use it.
+- **The rules** run in slices over the four frames of a tick, one before the picture and one after it in each frame: the keeper; the path, scares and the week's gate money; the week's other sums; the loose animals and the wardens; the clock and the season's account; the money for the top line; and the stick.
+- **The pages.** Left at a gate opens that pen's page; the books are reached from it. An escape opens the alarm page by itself. Time stops while a page is open.
+- **Memory.** The pens' state and the accounts are in the console's own memory. The Superchip holds each band's plan for the picture, the fences' grades, sickness, and where a loose animal is.
+- **Banks:** 0 the park's picture, 1 the rules, 2 the top line, 3 the title and the end screen, 5 the pages. Banks 4, 6 and 7 are empty.
+
+Rough edges: the animals stand still; there is no music; the rank and badges on the end screen are worked out by the cartridge alone and are outside the comparison; one frame is a line too long when the end screen is left.
 
 ## Not decided
 
