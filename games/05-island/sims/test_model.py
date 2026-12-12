@@ -1,0 +1,185 @@
+"""Checks on the rules. Run: python3 test_model.py"""
+from bots import *
+
+CAREFUL = dict(pause=(22, 35))
+
+
+def run(g, ticks, stick=NONE, fire=False):
+    for _ in range(ticks):
+        g.step(stick, fire)
+
+
+def clear(g):
+    """No weather, so a check can make its own."""
+    g._weather = lambda: None
+    return g
+
+
+def test_same_seed_same_game():
+    a, b = play(Governor(**CAREFUL), 7), play(Governor(**CAREFUL), 7)
+    assert a.log == b.log and a.rand == b.rand
+    assert play(Governor(**CAREFUL), 8).log != a.log
+
+
+def test_pages():
+    g = Island(1)
+    assert not g.build(START_FARM, FARM), "the square is taken"
+    assert not g.build(16, CLINIC), "not enough money"
+    g.cash = 20000
+    assert not g.build(16, WORKSHOP), "not on sale until 1721"
+    assert not g.build(16, BOAT) and not g.build(12, FARM), "boats on the shore, farms inland"
+    assert g.build(16, FARM) and g.cash == 19200
+    assert g.build(12, BOAT)
+    assert g.set_hand(16, True) and g.set_hand(12, True), "sixteen people, two hands"
+    assert not g.set_hand(START_FARM, True), "no third hand"
+    assert not g.set_hand(START_HOUSES, True), "nothing to gather at the houses"
+    assert g.pull_down(16) and g.kind[16] == NO_KIND and not g.hand[16] and g.cash == 19000
+    g.cash, g.debt = 0, 0
+    g.borrow(99999)
+    assert g.debt == g.L["credit"]
+    g.repay(500)
+    assert g.debt == g.L["credit"] - 500
+    g.set_tax(9)
+    assert g.tax == 3
+
+
+def test_gather_and_spoil():
+    g = clear(Island(1))
+    run(g, 5 * 63)
+    assert g.grow[START_FARM] == 63 and g.work_here() is None
+    assert g.step(NONE, True) is False, "nothing to do yet: fire would open the page"
+    run(g, 4)
+    assert g.grow[START_FARM] == READY and g.work_here() == "gather"
+    food = g.food
+    run(g, 1, fire=True)
+    run(g, GATHER_TICKS)
+    assert g.food > food and g.grow[START_FARM] < 3
+    g = clear(Island(1))
+    g.grow[START_FARM] = READY
+    run(g, 5 * (SPOIL - READY))
+    assert g.grow[START_FARM] == 0 and g.spoiled == 1, "left too long, it is lost"
+    g = clear(Island(1))
+    g.set_hand(START_FARM, True)
+    g.grow[START_FARM] = READY
+    food = g.food
+    run(g, 5)
+    assert g.food == food + 20, "a hand gathers it"
+    g.mood, g.grow[START_FARM] = RESTLESS - 1, READY
+    run(g, 5)
+    assert g.grow[START_FARM] == READY + 1, "restless hands do not work"
+
+
+def test_winter_and_dry_years():
+    g = clear(Island(1))
+    g.season = 3
+    run(g, 60)
+    assert g.grow[START_FARM] == 0, "no farming in winter"
+    g.cash = 5000
+    g.build(12, BOAT)
+    run(g, 60)
+    assert g.grow[12] == 12, "the boats go out all year"
+    wet, dry = clear(Island(1)), clear(Island(1))
+    dry.L = dict(dry.L, rain=[2] * 10)
+    wet.L = dict(wet.L, rain=[4] * 10)
+    run(wet, 200)
+    run(dry, 200)
+    assert dry.grow[START_FARM] * 2 == wet.grow[START_FARM], "a dry year halves the farms"
+
+
+def test_weather():
+    g = clear(Island(1))
+    g.cloud, g.cloud_row, g.cloud_col, g.cloud_dir, g.cloud_ticks = 1, 2, 1, 1, 1
+    g.step()
+    assert g.cloud_col == 2 and g.grow[START_FARM] <= 1
+    run(g, CLOUD_TICKS)
+    assert g.cloud_col == 3 and g.grow[START_FARM] >= RAIN, "rain brings a farm on"
+    run(g, 3 * CLOUD_TICKS)
+    assert g.cloud == 0, "and it passes"
+    # a storm from the west: the wall stops it and is broken
+    g = clear(Island(1))
+    g.cash = 9000
+    g.season = 4
+    assert g.build(12, WALL) and g.build(17, BOAT)
+    g.cloud, g.cloud_row, g.cloud_col, g.cloud_dir, g.cloud_ticks = 2, 2, -1, 1, 1
+    g.step()
+    assert g.broken[12] and g.cloud == 0 and not g.broken[START_FARM]
+    # a storm from the east: the boat is lost
+    g.cloud, g.cloud_row, g.cloud_col, g.cloud_dir, g.cloud_ticks = 2, 2, 6, -1, 1
+    g.step()
+    assert g.broken[17] and g.cloud == 2
+    assert g.count(BOAT) == 0
+
+
+def test_mend():
+    g = clear(Island(1))
+    g.broken[START_FARM] = True
+    g.cash = 0
+    debt = g.debt
+    assert g.work_here() == "mend"
+    run(g, 1, fire=True)
+    assert g.debt == debt + mend_cost(FARM), "mending goes on the debt when the till is empty"
+    run(g, MEND_TICKS)
+    assert not g.broken[START_FARM]
+
+
+def test_people():
+    g = clear(Island(1))
+    g.food = 0
+    people = g.people
+    run(g, TICKS_PER_WEEK)
+    assert g.people == people - 1 and g.mood == START_MOOD - HUNGRY_MOOD and g.hungry
+    g = clear(Island(1))
+    g.food = 400
+    g.broken[START_HOUSES] = True
+    run(g, TICKS_PER_WEEK)
+    assert g.people == 16 and g.mood == START_MOOD - 1, "crowded: sixteen people and room for twelve"
+    g = clear(Island(1))
+    g.food, g.mood = 0, 3
+    run(g, TICKS_PER_WEEK)
+    assert g.over == "sent home"
+
+
+def test_season_end():
+    g = clear(Island(1))
+    g.food = 400
+    cash, debt = g.cash, g.debt
+    run(g, TICKS_PER_WEEK * WEEKS)
+    assert g.season == 1
+    row = g.log[0]
+    assert g.cash - cash == row[1] - row[2] or g.debt > debt
+    g = clear(Island(1))
+    g.food, g.debt, g.cash = 400, g.L["credit"], 0
+    g.set_tax(0)
+    run(g, TICKS_PER_WEEK * WEEKS)
+    assert g.over == "recalled" and g.rank() == 5
+
+
+def test_ranks():
+    g = Island(1)
+    g.over, g.debt, g.cash, g.people = "survived", 0, 100, 80
+    assert g.rank() == 4 and "DEBT FREE" in g.badges()
+    g.over = "resigned"
+    assert g.rank() == 3, "FREE PORT is kept for ten years served"
+    g.debt = 500
+    assert g.rank() == 0
+
+
+def test_balance():
+    """The numbers make a game that can be won and lost."""
+    seeds = range(1, 7)
+    idle = [play(Governor(fires=False, expand=False, hands=False), s) for s in seeds]
+    assert all(g.over in ("recalled", "sent home") for g in idle), "doing nothing must fail"
+    careful = [play(Governor(**CAREFUL), s) for s in seeds]
+    assert sum(g.over == "survived" for g in careful) >= 5, "care must pay"
+    assert all(play(Governor(tax=3, **CAREFUL), s).over == "sent home" for s in seeds), "a high tax for ever must fail"
+    hard = [play(Governor(**CAREFUL), s, 2) for s in seeds]
+    easy = [play(Governor(**CAREFUL), s, 0) for s in seeds]
+    assert sum(g.people for g in easy) > sum(g.people for g in hard)
+
+
+if __name__ == "__main__":
+    tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_")]
+    for name, fn in tests:
+        fn()
+        print("ok  ", name)
+    print(len(tests), "checks pass")

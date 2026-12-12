@@ -101,3 +101,18 @@ Written before Michael had seen them, so each is a proposal until he agrees.
 | The keeper serves the car at the door, and restocks. A hired hand serves but does not restock | A car that waits four seconds is the clock. It makes the walk matter, as the breakdowns, the trains and the fences do in the other games |
 | A served car may make one second stop, next door or across the road | The brief's "a diner beside a motel does better". It makes where a thing is built a choice |
 | Left out for now: night and day, houses, the rival town, the flood | A first cartridge with enough to do |
+
+## Island walks, 2026-12-13
+
+The brief described a game played in turns with a pointer. Michael chose, before the rules were written, that time runs on its own and the governor walks the island, as in the other four games.
+
+The rest was written before he had seen it, so each is a proposal until he agrees.
+
+| Choice | Why |
+| --- | --- |
+| Five rows of six squares, the two ends of each row shore. One player, one fixed island | The series' rule of a small world seen whole. Six things in a row is what the arcade's and Roadside's cartridges already draw |
+| 1720 to 1729. Dry years and storms from 1726 to 1728 | Good years, lean years and debt, as in the other games |
+| Farms, boats and workshops count up, are gathered by hand, and spoil if left | It makes the walk matter. A hired hand gathers, and only the governor mends |
+| One cloud at a time, along one row. A sea wall stops a storm and is broken by it | A cloud the player can see coming, and one sprite to draw it with |
+| Two ways to lose: debt, and the people's mood | The brief's "the governor is removed" |
+| Left out for now: school, watchtower, raids, two players | A first cartridge with enough to do |

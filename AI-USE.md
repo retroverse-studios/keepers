@@ -6,8 +6,8 @@ Keepers is made with the help of generative AI models. This page says what they 
 
 Working under Michael Borck's direction, generative AI models helped with:
 
-- **The briefs and specs.** The six game briefs and the rules of the arcade, the railway, the dinosaur park and the highway town, drafted from his ideas and revised with him.
-- **The code.** The 6502 assembly of the arcade, railway, dinosaur park and highway town cartridges, and the Python versions of their rules.
+- **The briefs and specs.** The six game briefs and the rules of the arcade, the railway, the dinosaur park, the highway town and the island, drafted from his ideas and revised with him.
+- **The code.** The 6502 assembly of the arcade, railway, dinosaur park and highway town cartridges, and the Python versions of their rules. The island has its rules in Python and no cartridge yet.
 - **The tests.** The code players, the balance runs, and the tool that runs the cartridge beside the Python version.
 - **The art.** The arcade's machines, attendant and children, the railway's engines, stations and stationmaster, the park's six dinosaurs, keeper and visitors, the town's six buildings and cars, and the lettering, drawn as small grids in the build tools. The painting at the top of the site was made with a generative image model run on his own machine; `art/README.md` has the prompt and the seed. There is no box art yet.
 - **The sound.** The four cartridges' sound effects.
@@ -31,7 +31,7 @@ Michael plays every game in Stella, in the browser, and from a Harmony cartridge
 
 The programs, which each of the four built games has in its own folder:
 
-1. `make test` checks the Python rules: eight checks for the arcade and ten each for the railway, the park and the highway town, among them that the same seed gives the same game and that the numbers make a game that can be won and lost.
+1. `make test` checks the Python rules: eight checks for the arcade and ten each for the railway, the park, the highway town and the island, among them that the same seed gives the same game and that the numbers make a game that can be won and lost.
 2. `make balance` plays whole games with each of several code players, careful to lazy, and reports how many stay open.
 3. `make check` runs the cartridge in an emulator and counts the lines of every frame. An NTSC frame must be 262 lines.
 4. `make compare` plays the Python version with a code player that walks, does the jobs and uses the menus. It feeds the same stick pushes and button presses to the cartridge in an emulator, and compares the cartridge's memory with the Python version after every step of the rules. Any difference fails.
@@ -40,7 +40,7 @@ The railway's cartridge has been compared with its Python version over a whole g
 
 The dinosaur park's cartridge has been compared with its Python version over whole games played to their end on its current build, on all three levels and with each of the three answers to the alarm: games of ten years, games the bank closed, and games where the park was sold early, with several hundred choices made on the pages in a game. Its numbers were first tuned with code players only. Michael then played it and found it too tight, and they were retuned with code players. He played it again as it changed, and the later changes were his ideas or answers to what he found: the stalls, the walking animals, the new push for the pen's page, selling the park. Its end screen's rank and badges are worked out by the cartridge alone and are not part of the comparison; the end screens were checked by eye on test copies. In all three games the books can sell the place and end the game early; a sale is part of each game's comparison.
 
-The highway town's cartridge has been compared with its Python version over a whole game of ten years on the normal level, with 59 visits to a page, every frame 262 lines. Its numbers have been tuned with code players only, so expect them to change with play. Its end screen's rank and badges are worked out by the cartridge alone and are not part of the comparison; one end screen was checked by eye on a test copy.
+The highway town's cartridge has been compared with its Python version over whole games played to their end: ten years on each of the three levels, a game the bank closed, and a town sold early, with about 60 visits to a page in a long game and every frame 262 lines. Its numbers have been tuned with code players only, so expect them to change with play. Its end screen's rank and badges are worked out by the cartridge alone and are not part of the comparison; one end screen was checked by eye on a test copy.
 
 These checks show the cartridge follows its rules and keeps time. They cannot show the game is fun. That judgement is the author's.
 

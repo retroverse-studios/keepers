@@ -2,7 +2,7 @@
 
 A management game for the Atari 2600. You govern a colony on a small island, a season at a time: plant, build, feed the people and get through the storms. "Island" is a working title.
 
-**Status, 2026-12-12:** this brief and nothing else. Fifth in the series; not started until the arcade plays.
+**Status, 2026-12-13:** the rules are written in Python and tuned with code players ([`docs/01-spec.md`](docs/01-spec.md)). There is no cartridge yet. The rules differ from this brief: time runs on its own and the governor walks the island, as in the other Keepers games.
 
 The series rules are in [`../../docs/decisions.md`](../../docs/decisions.md). Everything here is a proposal.
 

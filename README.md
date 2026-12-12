@@ -4,7 +4,7 @@ Six management games for the Atari 2600. In each one you keep something going: a
 
 **[The site](https://keepers.retroverse.studio/)** has a page for each game, and **[Arcade](https://keepers.retroverse.studio/arcade/)**, **[Junction](https://keepers.retroverse.studio/junction/)**, **[Paddock](https://keepers.retroverse.studio/paddock/)** and **[Roadside](https://keepers.retroverse.studio/roadside/)** can be played there in the browser.
 
-**Status, 2026-12-13:** six briefs. The arcade, first to be built, is a whole game on a cartridge, in an early build: title, shop, rules and sound. The railway, second, is also a whole game on a cartridge, in an early build: title, office, rules and sound. The dinosaur park, third, is finished: title, pages, rules and sound, with numbers tuned by code players and then changed after Michael played it. The railway's numbers have been tuned with code players only. The highway town, fourth, is a whole game on a cartridge, in an early build: title, pages, rules and sound, with numbers tuned by code players only and first-draft pictures. The other two are briefs only.
+**Status, 2026-12-13:** six briefs. The arcade, first to be built, is a whole game on a cartridge, in an early build: title, shop, rules and sound. The railway, second, is also a whole game on a cartridge, in an early build: title, office, rules and sound. The dinosaur park, third, is finished: title, pages, rules and sound, with numbers tuned by code players and then changed after Michael played it. The railway's numbers have been tuned with code players only. The highway town, fourth, is a whole game on a cartridge, in an early build: title, pages, rules and sound, with numbers tuned by code players only and first-draft pictures. The island, fifth, has its rules in Python and no cartridge yet. The airfield is a brief only.
 
 | # | Folder | You run | Brief |
 | --- | --- | --- | --- |
@@ -12,7 +12,7 @@ Six management games for the Atari 2600. In each one you keep something going: a
 | 2 | `games/02-junction` | A country railway, 1890 to 1899 | [brief](games/02-junction/BRIEF.md), [rules](games/02-junction/docs/01-spec.md), [manual](games/02-junction/MANUAL.md) |
 | 3 | `games/03-paddock` | A dinosaur park, 1925 to 1934 | [brief](games/03-paddock/BRIEF.md), [rules](games/03-paddock/docs/01-spec.md), [manual](games/03-paddock/MANUAL.md) |
 | 4 | `games/04-roadside` | A highway town, 1950 to 1959 | [brief](games/04-roadside/BRIEF.md), [rules](games/04-roadside/docs/01-spec.md), [manual](games/04-roadside/MANUAL.md) |
-| 5 | `games/05-island` | An island colony | [brief](games/05-island/BRIEF.md) |
+| 5 | `games/05-island` | An island colony, 1720 to 1729 | [brief](games/05-island/BRIEF.md), [rules](games/05-island/docs/01-spec.md) |
 | 6 | `games/06-airfield` | A country airstrip | [brief](games/06-airfield/BRIEF.md) |
 
 The series exists to show that the 2600 can run this kind of game. The six share code and a way of playing, and no story: each is a game on its own.
