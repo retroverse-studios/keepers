@@ -43,6 +43,8 @@
 <h2>THE FIELD</h2>
 <p>From the top of the screen: the sky, the runway, the apron with its parking places, and the path where you walk.</p>
 <p>The top line shows the season, the year and the cash in the till. The bottom line shows the boxes of parts in the shed, the field's name among pilots, and the fuel in the tank: <code>P02 N128 F24</code> is 2 boxes of parts, a name of 128 and 24 units of fuel.</p>
+<p><strong>The stores, drawn.</strong> Just above the bottom line the same two stores are drawn, so you can see them without reading. On the left, a grey dot for each box of parts. On the right, an orange bar for the fuel: a full bar is a full tank, whatever size the tank is. Under each, a thinner, darker line shows what is on order and has not come yet. <strong>When a store is low and nothing is on order, it flashes:</strong> the fuel at half a tank or less, the parts at one box or none. That is the time to open the shed.</p>
+<p>The small building at the left end of the path is the shed. It is there to look at; you can open it from anywhere on the field.</p>
 <table>
 <thead>
 <tr>
@@ -153,7 +155,8 @@
 </tbody>
 </table>
 <p><strong>Every plane wants fuel.</strong> About one in six comes in with trouble, shown as smoke over its nose. That one must be mended first, then fuelled.</p>
-<p><strong>A plane stays two weeks, about eight seconds, whatever you do.</strong> The bar under it shows how much of its stay is left. While the bar blinks, the plane still wants something. A plane that has what it came for sits out its stay and leaves. If it stood in a hangar, it pays for that as it goes.</p>
+<p><strong>A yellow sign over a plane shows what it still wants:</strong> a drop for fuel, a spanner for mending. A plane with no sign has what it came for.</p>
+<p><strong>A plane stays two weeks, about eight seconds, whatever you do.</strong> The bar under it shows how much of its stay is left. A plane that has what it came for sits out its stay and leaves. If it stood in a hangar, it pays for that as it goes.</p>
 <p><strong>A plane that leaves without what it came for costs the field's name 4</strong>, and a low falling note sounds.</p>
 <p>Because a place is taken for two weeks, two places can serve one plane a week. A plane that finds every place taken flies on, and you lose only its money.</p>
 <p><strong>How many come</strong> depends on the season, the year and the name. Summer has twice spring's flying and winter a third. The name runs from 0 to 255 and starts at 128. It rises by 1 in a week when a plane was seen to and none was let down.</p>
@@ -404,7 +407,7 @@
 <p>The Atari 2600 was built in 1977 to play bat-and-ball and tank games. It has 128 bytes of memory, no picture memory at all, and two sprites. A management game wants many things on screen, pages of numbers and a lot of sums.</p>
 <p><strong>The sky and the runway.</strong> The console draws the picture a line at a time as the TV's beam crosses the screen. In the top part of the picture one sprite is the plane coming in and the other is the keeper, when he is out on the runway. The runway itself is only the background colour, changed from line to line, so it costs nothing to draw and can show how long the grass is.</p>
 <p><strong>Six planes from two sprites.</strong> Lower down, the same two sprites become the six parking places. Each is set to be drawn three times across the line, and each is given a new shape in the moment after the beam has drawn one copy and before it reaches the next.</p>
-<p><strong>The bars.</strong> The bars under the planes are drawn with the background's second layer, which is 40 blocks wide. A parking place is four blocks, so a bar has four steps. The console repeats the left half of that layer on the right, so the program changes it half-way across each line.</p>
+<p><strong>The bars.</strong> The bars under the planes are drawn with the background's second layer, which is 40 blocks wide. A parking place is four blocks, so a bar has four steps. The console repeats the left half of that layer on the right, so the program changes it half-way across each line. The dots and the bar for the stores are drawn the same way. There the console is also told to colour the left half of that layer like one player and the right half like the other, which is how parts and fuel get a colour each on the same line.</p>
 <p><strong>Words and numbers.</strong> The console has no letters. The two status lines and the pages use a well-known method that draws the two sprites three times each, close together, and changes their shapes as the beam passes, to make a line of twelve characters.</p>
 <p><strong>Memory.</strong> The cartridge holds a Superchip, a part Atari used in some of its own later cartridges, which adds 128 bytes.</p>
 <p><strong>Sums.</strong> The rules are done a slice at a time in the gaps before and after each picture: the keeper, then the six parking places, then the sky and the week, then the season's account. The picture never has to wait.</p>

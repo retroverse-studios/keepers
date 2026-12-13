@@ -146,3 +146,17 @@ Michael said the tweak was to check the formulas for fairness and difficulty. Tw
 | A high tax for ever ended every game in 1721, which looked like a trap | Nothing in the rules. A new code player taxes high while the mood is 80 or more and low under 50; it keeps the island and ends about $20,000 richer | The tax already worked as a store of goodwill. The first players only ever held one rate, so the table did not show it |
 
 A low tax of $35 a head was tried and made the low rate safe on normal, but the cartridge keeps money in tens of dollars and an odd number of people at $35 does not come to a whole ten. The low rate stays at $30: it is for getting the mood back, and held for ever it runs out of money.
+
+## Airfield: signs, a shed and the stores drawn, 2026-12-13
+
+Michael played Airfield and could not tell what he was managing: what a plane wanted, what the blank part of the path did, or how much fuel and parts he had or had ordered. He asked for signs, a shed, and a bar or dots for each store, to cut the risk of running out and losing the field's name.
+
+| Added | Why |
+| --- | --- |
+| A yellow sign over each parked plane: a drop for fuel, a spanner for mending | The want was shown only by a blinking bar, which did not say which want |
+| The bar under a plane no longer blinks | The sign now says it; the bar means only the time left |
+| A shed drawn at the left end of the path | So there is something on the field that the shed's page belongs to. The rules are unchanged: it still opens anywhere with no work |
+| Parts as dots and fuel as a bar above the bottom line, with a thinner line under each for what is on order | The numbers were there but had to be read |
+| A store flashes when it is low and nothing is on order | Fuel takes two weeks to come and parts three, so the warning has to come before the store is empty |
+
+Only the picture changed. The rules and the Python version are as they were.

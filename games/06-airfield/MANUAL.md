@@ -38,6 +38,10 @@ From the top of the screen: the sky, the runway, the apron with its parking plac
 
 The top line shows the season, the year and the cash in the till. The bottom line shows the boxes of parts in the shed, the field's name among pilots, and the fuel in the tank: `P02 N128 F24` is 2 boxes of parts, a name of 128 and 24 units of fuel.
 
+**The stores, drawn.** Just above the bottom line the same two stores are drawn, so you can see them without reading. On the left, a grey dot for each box of parts. On the right, an orange bar for the fuel: a full bar is a full tank, whatever size the tank is. Under each, a thinner, darker line shows what is on order and has not come yet. **When a store is low and nothing is on order, it flashes:** the fuel at half a tank or less, the parts at one box or none. That is the time to open the shed.
+
+The small building at the left end of the path is the shed. It is there to look at; you can open it from anywhere on the field.
+
 | Stick | What you do |
 | --- | --- |
 | Left, right | Walk along |
@@ -68,7 +72,9 @@ One plane at a time comes in. It crosses the sky, lands, pays its landing fee an
 
 **Every plane wants fuel.** About one in six comes in with trouble, shown as smoke over its nose. That one must be mended first, then fuelled.
 
-**A plane stays two weeks, about eight seconds, whatever you do.** The bar under it shows how much of its stay is left. While the bar blinks, the plane still wants something. A plane that has what it came for sits out its stay and leaves. If it stood in a hangar, it pays for that as it goes.
+**A yellow sign over a plane shows what it still wants:** a drop for fuel, a spanner for mending. A plane with no sign has what it came for.
+
+**A plane stays two weeks, about eight seconds, whatever you do.** The bar under it shows how much of its stay is left. A plane that has what it came for sits out its stay and leaves. If it stood in a hangar, it pays for that as it goes.
 
 **A plane that leaves without what it came for costs the field's name 4**, and a low falling note sounds.
 
@@ -213,7 +219,7 @@ The Atari 2600 was built in 1977 to play bat-and-ball and tank games. It has 128
 
 **Six planes from two sprites.** Lower down, the same two sprites become the six parking places. Each is set to be drawn three times across the line, and each is given a new shape in the moment after the beam has drawn one copy and before it reaches the next.
 
-**The bars.** The bars under the planes are drawn with the background's second layer, which is 40 blocks wide. A parking place is four blocks, so a bar has four steps. The console repeats the left half of that layer on the right, so the program changes it half-way across each line.
+**The bars.** The bars under the planes are drawn with the background's second layer, which is 40 blocks wide. A parking place is four blocks, so a bar has four steps. The console repeats the left half of that layer on the right, so the program changes it half-way across each line. The dots and the bar for the stores are drawn the same way. There the console is also told to colour the left half of that layer like one player and the right half like the other, which is how parts and fuel get a colour each on the same line.
 
 **Words and numbers.** The console has no letters. The two status lines and the pages use a well-known method that draws the two sprites three times each, close together, and changes their shapes as the beam passes, to make a line of twelve characters.
 

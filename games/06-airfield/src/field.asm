@@ -30,6 +30,7 @@ PPLANE          = 0             ; 6: the kind of plane at each parking place, or
 PWANT           = 6             ; 6: bit 0 it wants fuel, bit 1 it must be mended first
 PWAIT           = 12            ; 6: ticks of its visit left
 SPIC            = 18            ; 6: for the kernel: the low byte of the place's picture
+SSIGN           = 29            ; 6: and of the sign over it
 FuelDue         = 24            ; weeks until the fuel ordered comes; 0, none is ordered
 PartsDue        = 25
 FuelComing      = 26            ; how much fuel is on its way
@@ -40,6 +41,12 @@ COL_SQ          = $0E
 COL_LAND        = $C4
 COL_PATH        = $F2
 COL_GAUGE       = $1E
+COL_SIGN        = $1E           ; what a plane wants, over it
+COL_PARTS       = $0C           ; the stores: parts in stock, and on order
+COL_PARTS_DUE   = $06
+COL_FUEL        = $3A           ; fuel in the tank, and on order
+COL_FUEL_DUE    = $34
+SHED_X          = 8
 COL_RAIN        = $9E           ; the title's second colour
 COL_SKY         = $98
 COL_FOG         = $08
@@ -134,6 +141,8 @@ TPrev           = Week
 TFrames         = TickNo
 ; The pages borrow memory the picture uses. It is worked out again on the
 ; way back (Plan).
+Stock           = Gauge+4       ; five playfield bytes: parts (two), then fuel (three)
+OnOrder         = Gauge+9       ; and five for what is on order
 ShNum           = Gauge         ; 15: five numbers as the strip shows them, three bytes each
 ShSel           = Gauge+15      ; the menu line chosen
 ShAct           = Gauge+16      ; what to do this frame: see ShopOp
@@ -174,6 +183,50 @@ T48_NO_PREP     = 1
         sta HMOVE               ; 3
         lda #COL_LAND           ; 5
         sta COLUBK              ; 8
+        ; ---- first the signs: the same loop, with a sign for each place
+.S      SET 0
+        REPEAT 6
+        lda SC_R+SSIGN+.S       ; 4 each
+        sta MPtr+.S*2           ; 3
+.S      SET .S+1
+        REPEND                  ; 50
+        ldy #SIGN_H-1           ; 52
+        jmp .sgo                ; 55
+        ALIGN 64
+.sgo    bit Temp                ; 58
+        bit Temp                ; 61
+.sline  lda (MPtr+8),y
+        sta TmpC0
+        lda (MPtr+10),y
+        sta TmpC1
+        lda (MPtr),y
+        sta GRP0
+        lda (MPtr+2),y
+        sta GRP1
+        lda (MPtr+6),y
+        tax
+        lda (MPtr+4),y
+        nop
+        nop
+        nop
+        bit Temp
+        sta GRP0                ; 41
+        stx GRP1                ; 44
+        lda TmpC0
+        sta GRP0                ; 50
+        lda TmpC1
+        sta GRP1                ; 56
+        dey
+        bpl .sline
+        IF ((.sgo) / 256) != ((. ) / 256)
+            ECHO "the signs' loop crosses a page"
+            ERR
+        ENDIF
+        ; ---- then the planes. A sign's last line is empty, so nothing shows on this one
+        sta WSYNC
+        lda #COL_SQ             ; 2
+        sta COLUP0              ; 5
+        sta COLUP1              ; 8
 .S      SET 0
         REPEAT 6
         lda SC_R+SPIC+0+.S  ; 4 each
@@ -248,6 +301,9 @@ T48_NO_PREP     = 1
         dex                     ; 68
         bne .g                  ; 71
         ; ---- the path
+        lda #SHED_X
+        ldx #1
+        jsr PosObject
         lda AttX
         ldx #0
         jsr PosObject
@@ -257,12 +313,18 @@ T48_NO_PREP     = 1
         sta COLUBK              ; 8
         lda #0
         sta NUSIZ0
+        lda #5                  ; the shed is drawn twice as wide
+        sta NUSIZ1
         ldy #AISLE_H-1
 .aisle  sta WSYNC
+        lda ShedGfx,y           ; the shed first: it is at the left edge
+        sta GRP1                ; 7
+        lda ShedCol,y
+        sta COLUP1              ; 14
         lda (C0),y
-        sta COLUP0
+        sta COLUP0              ; 22
         lda (G0),y
-        sta GRP0
+        sta GRP0                ; 30: he is never further left than cycle 32
         dey
         bpl .aisle
         sta WSYNC               ; the last line of every path picture is empty
@@ -458,20 +520,101 @@ SBack
         lda #6                  ; three copies of each player, 32 pixels apart
         sta NUSIZ0
         sta NUSIZ1
-        lda #COL_SQ
+        lda #COL_SIGN
         sta COLUP0
         sta COLUP1
-        ldx #5
-.gap    sta WSYNC
-        dex
-        bne .gap
+        sta WSYNC
 
         APRON
 
-        ldx #6
-.gap2   sta WSYNC
-        dex
-        bne .gap2
+        ; ---- the stores: parts in stock as dots on the left, fuel as a bar on
+        ; the right, and under each a thinner line for what is on order. The
+        ; left half of the playfield takes player 0's colour and the right
+        ; half player 1's.
+        lda #0
+        sta GRP1
+        lda #2
+        sta CTRLPF
+        lda #COL_PARTS
+        sta COLUP0
+        lda #COL_FUEL
+        sta COLUP1
+        sta WSYNC
+        ldx #3
+.st     sta WSYNC
+        lda #0                  ; 2
+        sta PF0                 ; 5
+        lda Stock               ; 8
+        sta PF1                 ; 11  parts
+        lda Stock+1             ; 14
+        sta PF2                 ; 17
+        lda Stock+2             ; 20
+        nop
+        nop
+        nop
+        nop                     ; 28
+        sta PF0                 ; 31  fuel: after the left PF0, before the right
+        lda Stock+3             ; 34
+        nop
+        nop                     ; 38
+        sta PF1                 ; 41
+        lda Stock+4             ; 44
+        nop
+        nop
+        nop                     ; 50
+        sta PF2                 ; 53
+        lda #0                  ; 55
+        sta PF0                 ; 58  after the right PF0
+        nop
+        nop
+        nop                     ; 64
+        sta PF1                 ; 67  after the right PF1
+        dex                     ; 69
+        bne .st                 ; 72
+        sta WSYNC
+        lda #0
+        sta PF2
+        lda #COL_PARTS_DUE
+        sta COLUP0
+        lda #COL_FUEL_DUE
+        sta COLUP1
+        ldx #2
+.du     sta WSYNC
+        lda #0                  ; 2
+        sta PF0                 ; 5
+        lda OnOrder             ; 8
+        sta PF1                 ; 11
+        lda OnOrder+1           ; 14
+        sta PF2                 ; 17
+        lda OnOrder+2           ; 20
+        nop
+        nop
+        nop
+        nop                     ; 28
+        sta PF0                 ; 31
+        lda OnOrder+3           ; 34
+        nop
+        nop                     ; 38
+        sta PF1                 ; 41
+        lda OnOrder+4           ; 44
+        nop
+        nop
+        nop                     ; 50
+        sta PF2                 ; 53
+        lda #0                  ; 55
+        sta PF0                 ; 58
+        nop
+        nop
+        nop                     ; 64
+        sta PF1                 ; 67
+        dex                     ; 69
+        bne .du                 ; 72
+        sta WSYNC
+        lda #0
+        sta PF2
+        sta CTRLPF
+        sta WSYNC
+        sta WSYNC
         inc StripNo
         jmp CallS               ; the strip at the bottom
 
@@ -678,6 +821,7 @@ Plan
         sta Gauge+1
         lda M1
         sta Gauge
+
         rts
 
 ; PlPlan: choose place X's picture, and leave in Y how much of its visit the
@@ -696,6 +840,8 @@ PlPlan
         bcs .none
         lda #<SqHANGAR
 .none   sta SC_W+SPIC,x
+        lda #<SgNONE
+        sta SC_W+SSIGN,x
         ldy #0
         rts
 .plane  tya
@@ -711,14 +857,17 @@ PlPlan
 .open   tay
         lda PicLo,y
         sta SC_W+SPIC,x
-        lda SC_R+PWANT,x        ; still wanting something: its gauge blinks
-        beq .steady
+        ldy SC_R+PWANT,x        ; the sign over it: what it still wants
+        cpy #3
+        bne .sign
+        ldy #2                  ; both: mending comes first, and the drop shows now and then
         lda Frame
-        and #$10
-        beq .steady
-        ldy #0
-        rts
-.steady lda SC_R+PWAIT,x
+        and #$30
+        bne .sign
+        dey
+.sign   lda SignLo,y
+        sta SC_W+SSIGN,x
+        lda SC_R+PWAIT,x
         clc
         adc #31
         lsr
@@ -1567,6 +1716,7 @@ OLogic
 .o2     cmp #2
         bne .o3
         jsr StatDisp
+        jsr Stores
         jmp OEnd
 .o3     cmp #3
         beq .stick
@@ -2031,6 +2181,102 @@ EndSums
         lda #3
 .ranked sta ERank
         jmp CallEnd
+
+
+; Stores: the parts and the fuel as the playfield shows them, under the apron.
+        SUBROUTINE
+Stores
+        lda ShopOpen            ; a page has borrowed this memory
+        beq .go
+        rts
+.go       ; parts: a dot each. Fuel: a bar of sixteen for a full tank
+        ldx Parts
+        cpx #7
+        bcc .parts
+        ldx #6
+.parts  lda PaA,x
+        sta Stock
+        lda PaB,x
+        sta Stock+1
+        cpx #2                  ; one or none and none ordered: the row shimmers
+        bcs .pOk
+        lda SC_R+PartsDue
+        bne .pOk
+        lda Frame
+        and #$10
+        beq .pOk
+        lda #$05
+        sta Stock
+        lda #$AA
+        sta Stock+1
+.pOk    lda #0
+        tay
+        ldx SC_R+PartsDue
+        beq .pDue
+        lda PaA+4               ; a lot of four is coming
+        ldy PaB+4
+.pDue   sta OnOrder
+        sty OnOrder+1
+        lda Fuel
+        jsr FuelDots
+        cpx #9                  ; half a tank or less and none ordered: the whole tank flashes, in dashes
+        bcs .fOk
+        lda SC_R+FuelDue
+        bne .fOk
+        lda Frame
+        and #$10
+        beq .fOk
+        lda #$50
+        sta Stock+2
+        lda #$AA
+        sta Stock+3
+        lda #$05
+        sta Stock+4
+        bne .fDue               ; always
+.fOk    lda FuA,x
+        sta Stock+2
+        lda FuB,x
+        sta Stock+3
+        lda FuC,x
+        sta Stock+4
+.fDue   ldx #0
+        lda SC_R+FuelDue
+        beq .none
+        lda SC_R+FuelComing
+        jsr FuelDots
+.none   lda FuA,x               ; what is coming: the same length, in dashes
+        and #$50
+        sta OnOrder+2
+        lda FuB,x
+        and #$AA
+        sta OnOrder+3
+        lda FuC,x
+        and #$05
+        sta OnOrder+4
+        rts
+
+; FuelDots: X = how many of the bar's sixteen dots A units of fuel light, for
+; the tank there is now. A tank holds 24, 48 or 96.
+        SUBROUTINE
+FuelDots
+        ldy Tank
+.scale  cpy #2
+        bcs .six
+        asl
+        iny
+        bne .scale              ; always
+.six    clc
+        adc #5                  ; any fuel at all lights a dot
+        ldx #0
+.div    cmp #6
+        bcc .done
+        sbc #6
+        inx
+        bne .div                ; always
+.done   cpx #17
+        bcc .ok
+        ldx #16
+.ok     rts
 
         INCLUDE "gen/tables1.inc"
 

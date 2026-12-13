@@ -114,6 +114,26 @@ XXXXXXXX
 ........
 """]
 
+# ---- what a parked plane wants, drawn over it: a drop of fuel, a spanner
+SIGN_H = 7
+SIGNS = {"NONE": ["........"] * 7,
+         "FUEL": ["...X....", "...X....", "..XXX...", ".XXXXX..", ".XXXXX..", "..XXX...", "........"],
+         "MEND": ["....X.X.", "....XXX.", "...XXX..", "..XXX...", ".XXX....", ".XX.....", "........"]}
+
+# ---- the shed, at the left end of the path. Drawn twice as wide.
+SHED = """
+...XX... 36
+..XXXX.. 36
+.XXXXXX. 36
+XXXXXXXX 34
+.XXXXXX. 0C
+.XX..XX. 0C
+.XX..XX. 0C
+.XX..XX. 0C
+.XX..XX. 0C
+........ 00
+"""
+
 GOVERNOR = """
 ..XXX... F4
 ..XXX... 3C
@@ -291,6 +311,7 @@ def main():
 
     with open(os.path.join(out, "tables0.inc"), "w") as f:
         f.write("; Made by tools/make_tables.py. Do not edit.\n\n")
+        f.write(f"SIGN_H = {SIGN_H}\n")
         f.write(f"MX = {MX}\nROW_H = {ROW_H}\nAISLE_H = {AISLE_H}\nFIELD_H = {FIELD_H}\nRW_H = {RW_H}\n")
         f.write(f"KEEP_B = {KEEP_B}\nKPAD = {FIELD_H}\nNO_PLANE0 = {R.NO_PLANE}\nAPPROACH0 = {R.APPROACH}\n")
         f.write(f"PLACES0 = {R.PLACES}\nROUGH_MAX0 = {R.ROUGH_MAX}\nMOW0 = {R.MOW}\n\n")
@@ -306,8 +327,9 @@ def main():
         emit(f, "SqPLACE", parked("PLACE"), ROW_H)
         emit(f, "SqHANGAR", parked("BLANK", hangar=True), ROW_H)
         emit(f, "SqBLANK", parked("BLANK"), ROW_H)
-        assert 15 * ROW_H <= 256
-        f.write("PicLo   ; by kind * 4 + 2 for trouble + 1 for a hangar\n        .byte " + ", ".join(f"<{n}" for n in names) + "\n")
+        for k in ("NONE", "FUEL", "MEND"):
+            emit(f, "Sg" + k, SIGNS[k], SIGN_H)
+        assert 15 * ROW_H + 3 * SIGN_H <= 256
         f.write("\n        ALIGN 256\nAisleGfx\n")
         emit(f, "GfxNone", ["........"] * AISLE_H, AISLE_H)
         emit(f, "GfxGov", rows(GOVERNOR), AISLE_H)
@@ -321,12 +343,19 @@ def main():
         f.write("RwLo    ; by the runway * 3 + how long the grass is\n        .byte "
                 + ", ".join(f"<Rw{i}" for i in (0, 1, 2, 3, 4, 5, 6, 6, 6)) + "\n")
         f.write("        IF (>AisleGfx) != (>(. - 1))\n            ECHO \"the path's pictures and the runway's colours must share a page\"\n            ERR\n        ENDIF\n")
+        padded(f, "KGovPage", rows(GOVERNOR))
+        # small tables go in the room left in that page
+        f.write("ShedPics\n")
+        emit(f, "ShedGfx", rows(SHED), AISLE_H)
+        emit(f, "ShedCol", cols(SHED), AISLE_H, True)
+        f.write("        IF (>ShedPics) != (>(. - 1))\n            ECHO \"the shed's picture crosses a page\"\n            ERR\n        ENDIF\n")
         table(f, "GM", [0, 8, 12, 14, 15], "a gauge in the low half of a byte, lit from its high bit down")
         table(f, "GMH", [0, 0x80, 0xC0, 0xE0, 0xF0], "and in the high half")
         table(f, "GL", [0, 1, 3, 7, 15], "lit from its low bit up")
         table(f, "GLH", [0, 0x10, 0x30, 0x70, 0xF0])
-        padded(f, "KGovPage", rows(GOVERNOR))
         padded(f, "KWorkPage", rows(WORKING))
+        f.write("SignLo  ; by what the plane wants: nothing, fuel, mending\n        .byte <SgNONE, <SgFUEL, <SgMEND\n")
+        f.write("PicLo   ; by kind * 4 + 2 for trouble + 1 for a hangar\n        .byte " + ", ".join(f"<{n}" for n in names) + "\n")
         padded(f, "KColPage", cols(GOVERNOR), True)
         for k in range(3):
             lines = AIR[k].strip().splitlines()
@@ -336,6 +365,13 @@ def main():
 
     with open(os.path.join(out, "tables1.inc"), "w") as f:
         f.write("; Made by tools/make_tables.py. Do not edit. The rules' tables, bank 1.\n\n")
+        # the stores, as playfield: parts are dots with a gap between, fuel is a bar of sixteen
+        table(f, "PaA", [sum(0x08 >> (2 * i) for i in range(min(n, 2))) for n in range(7)], "parts in stock, the first two")
+        table(f, "PaB", [sum(1 << (2 * i) for i in range(max(0, n - 2))) for n in range(7)], "the other four")
+        bar = lambda n, lo, hi: [i for i in range(lo, hi) if i < n]
+        table(f, "FuA", [sum(0x10 << i for i in bar(n, 0, 4)) for n in range(17)], "the fuel bar's first four dots")
+        table(f, "FuB", [sum(0x80 >> (i - 4) for i in bar(n, 4, 12)) for n in range(17)], "the next eight")
+        table(f, "FuC", [sum(1 << (i - 12) for i in bar(n, 12, 16)) for n in range(17)], "the last four")
         c = {"NO_PLANE": R.NO_PLANE, "WANT_FUEL": R.WANT_FUEL, "WANT_MEND": R.WANT_MEND, "PLACES": R.PLACES,
              "LENGTH": R.LENGTH, "START_PLACES": R.START_PLACES, "STAY": R.STAY, "HAND_TICKS": R.HAND_TICKS,
              "APPROACH": R.APPROACH, "ROW_TICKS": R.ROW_TICKS, "MOW": R.MOW, "ROUGH_MAX": R.ROUGH_MAX,
