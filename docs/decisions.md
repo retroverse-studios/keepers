@@ -160,3 +160,15 @@ Michael played Airfield and could not tell what he was managing: what a plane wa
 | A store flashes when it is low and nothing is on order | Fuel takes two weeks to come and parts three, so the warning has to come before the store is empty |
 
 Only the picture changed. The rules and the Python version are as they were.
+
+## Paddock: health dashes on each pen, 2026-12-13
+
+Michael asked for a health sign on each pen: four dots or dashes at the top, green, turning red when the animal is sick, counting down the four weeks there are to call the vet.
+
+| Added | Why |
+| --- | --- |
+| Four dashes at the gate end of each pen's top edge, green for a well animal | A sick animal only blinked, which said nothing about how long was left |
+| Red when sick, with one fewer each week: four, three, two, one | The rules give four weeks before it dies, so each dash is a week |
+| No dashes for an empty pen or an animal that is out | There is nothing in the pen to be well or sick |
+
+Only the picture changed. The dashes are drawn with the background's second layer on two lines each pen already had, so the frame is no longer than before.

@@ -43,6 +43,8 @@ KPF             = 55            ; and the colour of the gate and the fence
 KRAIL           = 60            ; the fence's rails: a table in RailPage
 K0R             = 70            ; REFP0: which way the animal faces
 K0N             = 65            ; NUSIZ0
+KHC             = 76            ; the health dashes at the top of the pen: their colour,
+KHD             = 81            ; and which of the four are lit
 ARMED           = 75            ; not 0: sell the park has been chosen once, and waits for a second fire: the gate post is wide for a fed animal, thin for a hungry one
 
 COL_STRIP       = $0E
@@ -224,39 +226,56 @@ RetEnd          = $FFA6         ; which leaves for the title
         sta ENAM0
         lda SC_R+K0R+{1}
         sta REFP0
+        lda SC_R+K1N+{1}
+        sta NUSIZ1
+        lda SC_R+K0N+{1}
+        sta NUSIZ0
         lda SC_R+K0X+{1}
         ldx #0
         jsr PosObject           ; a line: the pen's animal
         lda SC_R+K1X+{1}
         ldx #1
         jsr PosObject           ; a line: the keeper, or an animal on the path
+        ; ---- the animal's health: four dashes at the gate end, on this line
+        ; and the next. The playfield is mirrored, so the dashes are taken
+        ; away again before the beam reaches the other side.
         sta WSYNC
-        sta HMOVE
+        sta HMOVE               ; 3
+        lda SC_R+KHC+{1}        ; 7
+        sta COLUPF              ; 10
+        lda SC_R+KHD+{1}        ; 14
+        sta PF1                 ; 17  before dot 16
         lda SC_R+K0G+{1}
-        sta G0
+        sta G0                  ; 24
         lda SC_R+K1G+{1}
-        sta G1
+        sta G1                  ; 31
         lda SC_R+K1C+{1}
-        sta C1                  ; its colours, line by line
-        lda SC_R+K1N+{1}
-        sta NUSIZ1
-        lda SC_R+K0N+{1}
-        sta NUSIZ0
+        sta C1                  ; 38  its colours, line by line
+        lda #0                  ; 40
+        sta PF1                 ; 43  after dot 47, before dot 112
         lda SC_R+KRAIL+{1}
-        sta T48Ptr              ; the fence's rails (the words' pointers are free here)
+        sta T48Ptr              ; 50  the fence's rails (the words' pointers are free here)
         lda SC_R+K0C+{1}
-        sta COLUP0
-        lda SC_R+KPF+{1}
-        sta COLUPF
-        lda #{2}
+        sta COLUP0              ; 57
+        lda #{2}                ; 59
         sta WSYNC
-        sta COLUBK              ; the band's top line: bare ground
-        ldx #2
-        stx ENAM0               ; the gate post, in the animal's colour
-        ldy #BAND_H-2
-        lda (G1),y
-        tax
-        lda (G0),y
+        sta COLUBK              ; 3   the band's top line: bare ground
+        lda SC_R+KHD+{1}        ; 7
+        sta PF1                 ; 10
+        ldx #2                  ; 12
+        stx ENAM0               ; 15  the gate post, in the animal's colour
+        ldy #BAND_H-2           ; 17
+        lda (G1),y              ; 22
+        tax                     ; 24
+        pha
+        pla
+        pha
+        pla                     ; 38
+        lda #0                  ; 40
+        sta PF1                 ; 43
+        lda SC_R+KPF+{1}        ; 47
+        sta COLUPF              ; 50  the fence's colour, for the lines below
+        lda (G0),y              ; 55
 .line   sta WSYNC
         sta GRP0
         stx GRP1
@@ -441,6 +460,8 @@ SBack
         sta NUSIZ1
         jmp Bottom
 PacePhase .byte 0, 23, 41, 12, 52  ; so the five do not walk in step
+HealthDots .byte $AA, $AA, $A8, $A0, $80   ; by the weeks it has been sick
+HealthCol  .byte $C8, $48, $48, $48, $48
 ; by how many are queueing, 0 to 6: one, two or three of each player
 QCopies0 .byte 0, 0, 1, 3, 3, 3, 3
 QCopies1 .byte 0, 0, 0, 0, 0, 1, 3
@@ -624,6 +645,22 @@ Plan
         bne .set0
 .well   lda AnimLo,y
 .set0   sta SC_W+K0G,x
+        ; ---- its health: four green dashes when it is well. Sick, they are red,
+        ; and one goes each week until the vet comes or it dies
+        lda #0
+        ldy PKind,x
+        cpy #NO_KIND
+        beq .dash
+        ldy PState,x
+        bne .dash               ; out of its pen
+        ldy SC_R+PSICK,x
+        cpy #5
+        bcc .weeks
+        ldy #4
+.weeks  lda HealthCol,y
+        sta SC_W+KHC,x
+        lda HealthDots,y
+.dash   sta SC_W+KHD,x
         ; ---- the keeper, an animal on the path, or the two turn about
         jsr LooseHere
         cpx Row

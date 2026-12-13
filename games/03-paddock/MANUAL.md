@@ -56,7 +56,8 @@ The two ends of a pen tell you two different things.
 - **The gate post, on the left, is about the animal.** It is a gauge of how full the animal is: a fat post for a full animal, thinner as it gets hungrier, and a thin line when it is starving. It is the animal's own colour, and when the animal is hungry both turn grey: feed it at the gate.
 - **The animal shows it too.** A fed animal walks up and down its pen. A hungry one stands at the gate and waits for you. When the fence may give way, the animal is at the fence, pushing, and that is where it will come out. A sick animal stands where it is and blinks, and a low falling note sounds when one falls sick.
 - **The fence, on the right, is about the fence.** A sound fence has four rails, and it loses them one by one as it wears. It is the colour of straw when it is sound and orange when it is wearing thin. A bare post that flashes red and white may give way this week: walk to it and mend it.
-- **An animal that blinks** is sick. Call the vet from its pen's page.
+- **The four dashes at the top of the pen are the animal's health.** Four green dashes: it is well. When it falls sick they turn red, and one goes out each week: four, three, two, one. After the last one the animal dies. Call the vet from its pen's page and they are green again.
+- **An animal that blinks** is sick.
 
 **The top line helps.** It shows the season, the year and the cash, and, turn about, what the pen you are standing in needs: FEED AT GATE, MEND FENCE, SICK GET VET, IT IS LOOSE or ALL IS WELL. When you press fire it says what happened: FED, MENDED, DARTED, or why nothing did: NOT HUNGRY, FENCE IS OK, GO TO AN END.
 
