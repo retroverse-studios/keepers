@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Keepers</title>
-<meta name="description" content="Six management games for the Atari 2600. In each you keep something going: an arcade, a railway, a park, a town, a colony, an airfield. The first five, Arcade, Junction, Paddock, Roadside and Island, play in the browser.">
+<meta name="description" content="Six management games for the Atari 2600. In each you keep something going: an arcade, a railway, a park, a town, a colony, an airfield. All six play in the browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%230c0a10%27/%3E%3Crect x=%274%27 y=%272%27 width=%278%27 height=%2712%27 fill=%27%23e8904c%27/%3E%3Crect x=%275%27 y=%274%27 width=%276%27 height=%274%27 fill=%27%230c0a10%27/%3E%3Crect x=%277%27 y=%2710%27 width=%272%27 height=%272%27 fill=%27%23fcd84c%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -46,7 +46,7 @@
 
 <section id="games">
   <h2>Six games</h2>
-  <p>Each game stands on its own. They share a way of playing and no story. Arcade, Junction, Paddock, Roadside and Island can be played now. Paddock is finished; the other four are early builds. The name of the last may change.</p>
+  <p>Each game stands on its own. They share a way of playing and no story. All six can be played now. Paddock is finished; the other five are early builds.</p>
   <ol class="games">
     <li class="live">
       <a class="card-pic" href="arcade/"><img src="arcade/pictures/floor.png" width="640" height="424" alt="The arcade floor"></a>
@@ -108,12 +108,17 @@
         <a class="btn" href="island/#download">Download</a>
       </div>
     </li>
-    <li class="later">
-      <div class="soon" aria-hidden="true">Coming soon</div>
-      <span class="no">06 · Coming soon</span>
-      <h3>Airfield</h3>
-      <span class="what">A country airstrip</span>
-      <p>Planes land. You walk out to fuel and mend them, and the fees buy a hangar, a tank, a longer runway.</p>
+    <li class="live">
+      <a class="card-pic" href="airfield/"><img src="airfield/pictures/field.png" width="640" height="424" alt="The airfield, with a plane coming in over the runway and planes and hangars on the apron"></a>
+      <span class="no">06 · Early build</span>
+      <h3><a href="airfield/">Airfield</a></h3>
+      <span class="what">A country airstrip · 1946 to 1955</span>
+      <p><b>Fuel them, mend them, and keep the grass down.</b> Planes land and stay two weeks. Walk out to fuel and mend them, mow the runway, and build hangars and a longer strip before the flying falls away.</p>
+      <div class="buttons">
+        <a class="btn primary" href="airfield/#play">Play in the browser</a>
+        <a class="btn" href="airfield/manual.html">Manual</a>
+        <a class="btn" href="airfield/#download">Download</a>
+      </div>
     </li>
   </ol>
 </section>
@@ -164,7 +169,9 @@
     { href: 'roadside/', name: 'Roadside', src: 'roadside/pictures/street.png',
       alt: 'Roadside on the 2600: buildings on both sides of a highway, cars pulled in on the roadside and the keeper beside one' },
     { href: 'island/', name: 'Island', src: 'island/pictures/island.png',
-      alt: 'Island on the 2600: five rows of squares with farms, houses and boats, the governor on a path and a rain cloud crossing' }
+      alt: 'Island on the 2600: five rows of squares with farms, houses and boats, the governor on a path and a rain cloud crossing' },
+    { href: 'airfield/', name: 'Airfield', src: 'airfield/pictures/field.png',
+      alt: 'Airfield on the 2600: a plane coming in over the runway, planes and hangars on the apron and the keeper below them' }
   ];
   var lucky = document.getElementById('lucky');
   lucky.addEventListener('click', function (e) {

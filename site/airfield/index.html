@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airfield · Keepers</title>
+<meta name="description" content="Airfield, game 6 of Keepers: keep a country airstrip from 1946 to 1955 on an Atari 2600. Fuel and mend the planes that land, mow the runway, build hangars and a longer strip, and last through the lean years. Play it in the browser or download the cartridge.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%230c0a10%27/%3E%3Crect x=%274%27 y=%272%27 width=%278%27 height=%2712%27 fill=%27%23e8904c%27/%3E%3Crect x=%275%27 y=%274%27 width=%276%27 height=%274%27 fill=%27%230c0a10%27/%3E%3Crect x=%277%27 y=%2710%27 width=%272%27 height=%272%27 fill=%27%23fcd84c%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="../">Keepers</a>
+  <nav>
+    <a href="#play" aria-current="page">Play</a>
+    <a href="#rules">How to play</a>
+    <a href="manual.html">Manual</a>
+    <a href="#download">Download</a>
+    <a href="../#games">The series</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+
+<section class="hero">
+  <div>
+    <p class="over">Keepers · Game 6 of 6 · Early build</p>
+    <h1>Airfield</h1>
+    <p class="lede">Fuel them, mend them, and keep the grass down.</p>
+    <p>Spring 1946. You have the lease on a country airstrip: a grass runway, two places to park, a small fuel tank, a shed and a debt. Planes land and park. You walk to each one, fuel it, and mend it if it came in with trouble.</p>
+    <p>A plane stays two weeks and then leaves, satisfied or not. The grass keeps growing, and planes will not land on a rough strip. Add parking places, a longer runway and hangars while the flying is good. From 1951 it falls away. Still hold the lease at the end of 1955.</p>
+    <div class="buttons">
+      <a class="btn primary" href="#play">Play in the browser</a>
+      <a class="btn" href="manual.html">Read the manual</a>
+      <a class="btn" href="#download">Download</a>
+    </div>
+  </div>
+  <img class="shot" src="pictures/field.png" width="640" height="424" alt="The field: a plane coming in over the runway, six parking places with planes and hangars, and the keeper on the path below them">
+</section>
+
+<section id="play">
+  <h2>Play in the browser</h2>
+  <p>The whole game is here, in an early build: the pictures are first drafts and the numbers will change. It has no music. It was last changed on 13 December 2026.</p>
+  <div class="player">
+    <div class="screen" id="screen" tabindex="0" aria-label="The game screen. Click it, then use the arrow keys and Space.">
+      <canvas id="tv"></canvas>
+      <div class="cover" id="cover">
+        <img src="pictures/title.png" width="640" height="424" alt="">
+        <button class="btn primary" id="power" type="button">Switch on</button>
+        <span class="keys" id="status">The cartridge runs in a 2600 emulator in your browser.</span>
+      </div>
+    </div>
+    <div class="side">
+      <h3>Controls</h3>
+      <table class="controls">
+        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Walk along</td></tr>
+        <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Walk out to the runway, and back to the apron</td></tr>
+        <tr><td><kbd>Space</kbd> below a plane</td><td>Mend it if it came in with trouble, or fuel it</td></tr>
+        <tr><td><kbd>Space</kbd> on the runway</td><td>Mow</td></tr>
+        <tr><td><kbd>Space</kbd> pressed afresh, with no work waiting</td><td>Open the shed</td></tr>
+        <tr><td>On a page</td><td><kbd>↑</kbd> <kbd>↓</kbd> choose a line, <kbd>Space</kbd> does it</td></tr>
+        <tr><td>On the title</td><td><kbd>↑</kbd> <kbd>↓</kbd> choose level or sound, <kbd>←</kbd> <kbd>→</kbd> change it, <kbd>Space</kbd> starts</td></tr>
+      </table>
+      <p class="keys">Click the screen first, so the keys go to the game. A gamepad works too.</p>
+      <h3>Console</h3>
+      <div class="switches" role="group" aria-label="Console switches">
+        <button class="btn" id="select" type="button" disabled>SELECT</button>
+        <button class="btn" id="reset" type="button" disabled>RESET</button>
+      </div>
+      <p class="keys">RESET goes back to the title. On the title, SELECT changes the level.</p>
+    </div>
+  </div>
+</section>
+
+<section id="rules">
+  <h2>How to play</h2>
+  <p>The <a href="manual.html">manual</a> has the whole of it, with the planes' table, tips, the years the game is set in and how a 2600 runs a game like this. In short: stand below a parked plane and press fire to fuel it. Smoke over a plane means it must be mended first. Push up to walk out to the runway and press fire to mow. Press fire where there is no work to open the shed, where fuel and parts are ordered and things are built.</p>
+  <div class="shots">
+    <figure><img src="pictures/title.png" width="640" height="424" alt="The title screen, with a row of planes, the keeper walking below them, the level set to normal and the sound on"><figcaption>Three levels. Easy starts you with more cash.</figcaption></figure>
+    <figure><img src="pictures/shed.png" width="640" height="424" alt="The shed's page, in brown: cash, fuel and parts, and lines to fill the tank, order parts, hire a hand, build, see the books and go back to work"><figcaption>The shed: fuel, parts and the hired hand.</figcaption></figure>
+    <figure><img src="pictures/build.png" width="640" height="424" alt="The list of things to build, in green: a new parking place, what it costs and how many there are"><figcaption>Building: places, hangars, a bigger tank, a longer runway.</figcaption></figure>
+    <figure><img src="pictures/books.png" width="640" height="424" alt="The books, in purple: cash, debt, the season's costs, what has been taken and what the field is worth, with lines to borrow, repay and sell the lease"><figcaption>The books, with the loan.</figcaption></figure>
+    <figure><img src="pictures/end.png" width="640" height="424" alt="The end screen, in green: the year, the parking places, what the field is worth, a rank and badges"><figcaption>The end: a rank from what the field is worth, and badges.</figcaption></figure>
+  </div>
+  <ul class="facts">
+    <li><b>Planes</b>One comes in at a time, pays a landing fee and parks. Every plane wants fuel. About one in six must be mended first.</li>
+    <li><b>Two weeks</b>A plane stays two weeks whatever you do. The bar under it runs down, and blinks while the plane still wants something.</li>
+    <li><b>The name</b>A plane that leaves unserved costs the field's name. Fewer planes come to a field with a poor name.</li>
+    <li><b>The grass</b>It grows every week. Too long, and planes are turned away. Mowing is a walk out to the runway.</li>
+    <li><b>Fuel and parts</b>Both are ordered from the shed and take two or three weeks to come.</li>
+    <li><b>The hand</b>A hired hand fuels planes for you. Mending and mowing stay yours.</li>
+    <li><b>Parking places</b>Two at the start, six at most. Each can serve a plane every two weeks.</li>
+    <li><b>Runways</b>Long grass brings twins, which pay about twice as much. A paved runway brings liners and ends the mowing, and costs a great deal to keep.</li>
+    <li><b>Hangars</b>A plane parked in one pays for its stay.</li>
+    <li><b>The end</b>Lose the field to the bank, sell the lease, or reach the end of 1955, and you get a rank from what the field is worth, from IN THE RED up to AIRPORT, and badges: DEBT FREE, NEVER SHORT, FULL APRON, PAVED.</li>
+  </ul>
+</section>
+
+<section id="download">
+  <h2>Download</h2>
+  <p>The cartridge file runs in a 2600 emulator such as Stella, or on a real console through a flash cartridge such as a Harmony. It is a 32K cartridge with a Superchip (type F4SC), for NTSC consoles.</p>
+  <div class="buttons">
+    <a class="btn primary" href="field.bin" download>Cartridge file <small>field.bin · 32 KB</small></a>
+    <a class="btn" href="https://github.com/retroverse-studios/keepers/tree/main/games/06-airfield">Source <small>MIT</small></a>
+    <a class="btn" href="manual.html">Manual</a>
+    <a class="btn" href="https://github.com/retroverse-studios/keepers/blob/main/games/06-airfield/docs/01-spec.md">The rules in full</a>
+  </div>
+  <p class="keys">In Stella: the arrow keys walk, <kbd>Space</kbd> is fire, <kbd>F1</kbd> is SELECT and <kbd>F2</kbd> is RESET. If Stella does not pick the cartridge type itself, set it to F4SC in the game's properties.</p>
+  <div class="buttons">
+    <a class="btn" href="../">See the whole series</a>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  <p>The series idea and the game ideas are Michael Borck's. The specs, the code, the pictures, the sound, the test tools and these pages were developed with the help of generative AI models, working under his direction. He reviewed, edited and approved the work. <a href="https://github.com/retroverse-studios/keepers/blob/main/AI-USE.md">How AI is used</a>.</p>
+  <p>Code under the MIT licence. Text © Michael Borck, CC BY-NC 4.0. The browser player is <a href="https://github.com/6502ts/6502.ts">6502.ts</a> by Christian Speckner, MIT licence. Atari and Atari 2600 are trademarks of Atari Interactive, Inc. This is an independent project, not made or endorsed by Atari.</p>
+  <p><a href="https://retroverse.studio">RetroVerse Studios</a> · <a href="https://2600.retroverse.studio/">More 2600 games</a> · <a href="https://worlds.retroverse.studio/">Cartridge Worlds</a></p>
+</div></footer>
+
+<script src="../player/player.js"></script>
+<script>
+(function () {
+  var screen = document.getElementById('screen');
+  var cover = document.getElementById('cover');
+  var power = document.getElementById('power');
+  var status = document.getElementById('status');
+  var reset = document.getElementById('reset');
+  var select = document.getElementById('select');
+  if (!window.KeepersPlayer) {            // the player's script did not arrive
+    power.disabled = true;
+    status.textContent = 'The player did not load. Reload the page to try again.';
+    return;
+  }
+  var player = window.KeepersPlayer.mount({
+    canvas: document.getElementById('tv'),
+    rom: 'field.bin',
+    worker: '../player/worker.js',
+    keys: screen
+  });
+
+  power.addEventListener('click', function () {
+    power.disabled = true;
+    status.textContent = 'Loading...';
+    player.start().then(function () {
+      cover.hidden = true;
+      [reset, select].forEach(function (b) { b.disabled = false; });
+      screen.focus();
+    }).catch(function (e) {
+      power.disabled = false;
+      status.textContent = 'The emulator could not start: ' + e.message;
+    });
+  });
+
+  // RESET and SELECT are held while the button is down, as on the console,
+  // and for a tenth of a second at least: the game reads them once a frame.
+  function hold(button, set) {
+    var since = 0, isDown = false;
+    function down(e) { e.preventDefault(); if (!isDown) { isDown = true; since = Date.now(); set(true); } }
+    function up() {
+      if (!isDown) return;
+      isDown = false;
+      setTimeout(function () { set(false); }, Math.max(0, 100 - (Date.now() - since)));
+      screen.focus();
+    }
+    button.addEventListener('pointerdown', down);
+    button.addEventListener('pointerup', up);
+    button.addEventListener('pointerleave', up);
+    button.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') down(e); });
+    button.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') up(); });
+  }
+  hold(reset, player.reset);
+  hold(select, player.select);
+
+  // Keep the arrow keys and Space for the game while the screen has focus.
+  screen.addEventListener('keydown', function (e) {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].indexOf(e.key) >= 0) e.preventDefault();
+  });
+  screen.addEventListener('click', function () { screen.focus(); });
+  window.addEventListener('resize', function () { player.resize(); });
+})();
+</script>
+</body>
+</html>

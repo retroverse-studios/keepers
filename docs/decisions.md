@@ -124,3 +124,13 @@ Michael asked for game 6 to be started. The brief's three open questions were an
 One rule is not in the brief. A plane stays two weeks whatever is done for it. Without that, a keeper who fuels quickly never needs more than two parking places, and there is nothing to build towards.
 
 The second draw of the random number that picks a plane's kind followed the first too closely, and no big plane ever came. The kind is now taken from the generator's other byte. The same fault could be in the other games wherever two draws are made in a row; it has not been looked for.
+
+## Airfield's cartridge, 2026-12-13
+
+Michael said Island needed a little tweak but would do as it was, and asked for game 6. He did not say what the tweak is.
+
+The picture is three bands. The sky and the runway are one band, where one sprite is the plane coming in and the other is the keeper when he is out mowing. The runway is the background colour, changed line by line, and its colour shows how long the grass is. The apron is the row of six from the other games, with a bar under each plane for how much of its stay is left.
+
+There is one way into the pages: a new press of the button where there is no work opens the shed. The shed leads to the list of things to build and to the books. The other games open a page for the thing the keeper stands at; here the field is built up as a whole, so there is nothing to stand at.
+
+A plane that leaves is not shown taking off.

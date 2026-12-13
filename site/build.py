@@ -21,7 +21,8 @@ GAMES = {"arcade": ("games/01-arcade", "Arcade"),      # site folder: (game fold
          "junction": ("games/02-junction", "Junction"),
          "paddock": ("games/03-paddock", "Paddock"),
          "roadside": ("games/04-roadside", "Roadside"),
-         "island": ("games/05-island", "Island")}
+         "island": ("games/05-island", "Island"),
+         "airfield": ("games/06-airfield", "Airfield")}
 
 PAGE = """<!doctype html>
 <html lang="en">

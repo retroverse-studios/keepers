@@ -1,17 +1,19 @@
 # Airfield: the rules
 
-**Status, 2026-12-13:** rules in Python and nothing else. There is no cartridge yet. The rules were written and tuned with code players only. Every number here is a starting point.
+**Status, 2026-12-13:** a whole game on a cartridge, `src/field.asm`, in an early build, held to this file's rules. The rules were written and tuned with code players only. Every number here is a starting point.
 
-The rules are `sims/field_model.py`. That file is the authority: where this page and the file differ, the file is right. The cartridge will be held to it step by step, as the other Keepers cartridges are held to theirs.
+The rules are `sims/field_model.py`. That file is the authority: where this page and the file differ, the file is right. The cartridge is held to it step by step, as the other Keepers cartridges are held to theirs.
 
 ```
 make test       fourteen checks on the rules
 make balance    how seventeen kinds of code player get on
+make run        the cartridge, in Stella
+make compare    the cartridge beside the Python rules, tick by tick
 ```
 
 ## The game in one paragraph
 
-It is the spring of 1946. You have taken the lease on a country airstrip: a grass runway, two parking places, a small fuel tank and a debt of $3,000. Planes land and park. You walk to each one, fuel it, and mend it if it came in with trouble. You walk out and mow the runway. With the money you add parking places, a bigger tank, a longer runway and hangars. Flying is busy until 1950. From 1951 to 1953 fewer planes come and the bills stay the same. Still hold the lease at the end of 1955.
+It is the spring of 1946. You have taken the lease on a country airstrip: a grass runway, two parking places, a small fuel tank and a debt of $3,000. Planes land and park. You walk to each one, fuel it, and mend it if it came in with trouble. You walk out and mow the runway. With the money you add parking places, a bigger tank, a longer runway and hangars. Flying is busy until 1950. From 1951 it falls away, to about a third by 1953, and recovers only a little. The bills stay the same. Still hold the lease at the end of 1955.
 
 Nobody gives orders to planes in the air. The work is on the ground.
 
@@ -26,7 +28,7 @@ One runway and an apron of up to six parking places in a row. You walk along the
 | Fire, at a plane that needs mending | Mend it: 40 ticks, one box of parts, and it pays |
 | Fire, at a plane that wants fuel | Fuel it: 10 ticks |
 | Fire, on the runway | Mow: 24 ticks |
-| Fire, with no work there | Open the books |
+| Fire, pressed afresh, with no work there | Open the shed, which leads to the list of things to build and to the books |
 
 A tick is 4 frames. A week is 64 ticks, about 4 seconds. A season is 13 weeks and the game is 40 seasons, about 37 minutes.
 
@@ -58,9 +60,9 @@ Grass grows every week: fastest in summer, not at all in winter. A storm adds mo
 
 Fog closes the field for a week: seldom in spring, never in summer, about one week in five in winter. In summer, about one week in thirteen is an air show, and twice as many planes come.
 
-## The books
+## The shed, the list and the books
 
-Time stops in the books.
+Time stops on a page.
 
 | Line | What it does |
 | --- | --- |
@@ -139,7 +141,7 @@ What this says, and what is still wrong:
 
 - Events from the brief: a jump in the fuel price, the council's threat, a mail contract.
 - A soft runway in winter.
-- Any picture or sound.
+- Finished pictures. The planes, the runway and the keeper are first drafts. A plane that leaves is not seen taking off.
 
 ## Choices made here
 

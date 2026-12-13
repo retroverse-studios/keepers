@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airfield manual · Keepers</title>
+<meta name="description" content="The instruction booklet for Airfield, an Atari 2600 game in Keepers.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%230c0a10%27/%3E%3Crect x=%274%27 y=%272%27 width=%278%27 height=%2712%27 fill=%27%23e8904c%27/%3E%3Crect x=%275%27 y=%274%27 width=%276%27 height=%274%27 fill=%27%230c0a10%27/%3E%3Crect x=%277%27 y=%2710%27 width=%272%27 height=%272%27 fill=%27%23fcd84c%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="../">Keepers</a>
+  <nav>
+    <a href="./#play">Play</a>
+    <a href="manual.html" aria-current="page">Manual</a>
+    <a href="./#download">Download</a>
+    <a href="../#games">The series</a>
+  </nav>
+</div></header>
+<main class="manual">
+<h1>AIRFIELD</h1>
+<h3>Keepers, game 6 · Game Program Instructions · RetroVerse Studios · For the Atari 2600</h3>
+<p><img alt="The field: a plane coming in over the runway, six parking places with planes and hangars, and the keeper on the path below" src="pictures/field.png"></p>
+<p><em>Fuel them, mend them, and keep the grass down.</em></p>
+<hr>
+<h2>THE STORY</h2>
+<p>It is the spring of 1946. You have taken the lease on a country airstrip: a grass runway, two places to park a plane, a small fuel tank, a shed and a debt of $3,000.</p>
+<p>Planes land and park. You walk to each one, fuel it, and mend it if it came in with trouble. Every few weeks you walk out and mow the runway. With the money you add parking places, a bigger tank, a longer runway and hangars.</p>
+<p>Flying is busy until 1950. From 1951 it falls away: by 1953 about a third as many planes come, and the last two years are little better. The bills stay the same.</p>
+<p>Your job is to still hold the lease on the last day of 1955.</p>
+<p>Nobody gives orders to planes in the air. The work is on the ground.</p>
+<h2>GETTING STARTED</h2>
+<ol>
+<li>Put the cartridge in and switch on. On a flash cartridge or in an emulator, the file is <code>field.bin</code>. It is a 32K cartridge with a Superchip (type F4SC) for NTSC consoles.</li>
+<li>Plug a joystick into the left port.</li>
+<li>On the title screen, push the stick <strong>up or down</strong> to choose a line and <strong>left or right</strong> to change it:</li>
+<li><strong>LEVEL</strong>: easy, normal or hard. SELECT also changes it.</li>
+<li><strong>SOUND</strong>: on or off.</li>
+<li>Press the <strong>fire button</strong> to start.</li>
+</ol>
+<p><img alt="The title screen" src="pictures/title.png"></p>
+<h2>THE FIELD</h2>
+<p>From the top of the screen: the sky, the runway, the apron with its parking places, and the path where you walk.</p>
+<p>The top line shows the season, the year and the cash in the till. The bottom line shows the boxes of parts in the shed, the field's name among pilots, and the fuel in the tank: <code>P02 N128 F24</code> is 2 boxes of parts, a name of 128 and 24 units of fuel.</p>
+<table>
+<thead>
+<tr>
+<th>Stick</th>
+<th>What you do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Left, right</td>
+<td>Walk along</td>
+</tr>
+<tr>
+<td>Up</td>
+<td>Walk out to the runway</td>
+</tr>
+<tr>
+<td>Down</td>
+<td>Walk back to the apron</td>
+</tr>
+<tr>
+<td>Fire, below a plane that came in with trouble</td>
+<td>Mend it</td>
+</tr>
+<tr>
+<td>Fire, below a plane that wants fuel</td>
+<td>Fuel it</td>
+</tr>
+<tr>
+<td>Fire, on the runway</td>
+<td>Mow</td>
+</tr>
+<tr>
+<td>Fire, pressed afresh, where there is no work to do</td>
+<td>Open the shed</td>
+</tr>
+</tbody>
+</table>
+<p>You do one job at a time and cannot stop one once it has begun.</p>
+<table>
+<thead>
+<tr>
+<th>Job</th>
+<th>Takes</th>
+<th>Uses</th>
+<th>Pays</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fuel</td>
+<td>Under a second</td>
+<td>Fuel from the tank</td>
+<td>$30 a unit</td>
+</tr>
+<tr>
+<td>Mend</td>
+<td>Nearly three seconds</td>
+<td>One box of parts</td>
+<td>See the planes' table</td>
+</tr>
+<tr>
+<td>Mow</td>
+<td>A second and a half</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2>PLANES</h2>
+<p>One plane at a time comes in. It crosses the sky, lands, pays its landing fee and parks at a free place.</p>
+<table>
+<thead>
+<tr>
+<th>Plane</th>
+<th>Needs</th>
+<th>Landing fee</th>
+<th>Fuel it takes</th>
+<th>A repair pays</th>
+<th>A stay in a hangar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Light</td>
+<td>Any runway</td>
+<td>$30</td>
+<td>4</td>
+<td>$150</td>
+<td>$50</td>
+</tr>
+<tr>
+<td>Twin</td>
+<td>Long grass</td>
+<td>$60</td>
+<td>8</td>
+<td>$200</td>
+<td>$80</td>
+</tr>
+<tr>
+<td>Liner</td>
+<td>Paved</td>
+<td>$120</td>
+<td>12</td>
+<td>$350</td>
+<td>$140</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Every plane wants fuel.</strong> About one in six comes in with trouble, shown as smoke over its nose. That one must be mended first, then fuelled.</p>
+<p><strong>A plane stays two weeks, about eight seconds, whatever you do.</strong> The bar under it shows how much of its stay is left. While the bar blinks, the plane still wants something. A plane that has what it came for sits out its stay and leaves. If it stood in a hangar, it pays for that as it goes.</p>
+<p><strong>A plane that leaves without what it came for costs the field's name 4</strong>, and a low falling note sounds.</p>
+<p>Because a place is taken for two weeks, two places can serve one plane a week. A plane that finds every place taken flies on, and you lose only its money.</p>
+<p><strong>How many come</strong> depends on the season, the year and the name. Summer has twice spring's flying and winter a third. The name runs from 0 to 255 and starts at 128. It rises by 1 in a week when a plane was seen to and none was let down.</p>
+<p><strong>Which kind comes</strong> depends on the runway. On the first runway all are light. On long grass, six in sixteen are twins. On a paved runway, six in sixteen are twins and four are liners.</p>
+<h2>THE RUNWAY</h2>
+<p>The grass grows every week: fastest in summer, not at all in winter. A storm leaves it rougher still. The runway is drawn pale when it is mown, greener when it has grown, and <strong>dark and blinking when it is too long</strong>. Then planes are turned away, and each one costs the name 2.</p>
+<p>One mowing takes off about two weeks of summer growth. A paved runway never needs mowing.</p>
+<p><strong>Fog</strong> closes the field for a week, and the sky turns grey. It comes seldom in spring, never in summer, now and then in autumn, and about one week in five in winter.</p>
+<p><strong>An air show</strong> comes about one summer week in thirteen, and brings twice the planes.</p>
+<h2>THE SHED</h2>
+<p>Press fire afresh where there is no work, and the shed opens. Time stops while a page is open. Up and down choose a line and fire does it.</p>
+<p><img alt="The shed" src="pictures/shed.png"></p>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FILL</td>
+<td>Orders enough fuel to fill the tank, at $10 a unit, paid for now. The tanker comes in two weeks. The line then reads FUEL ON WAY</td>
+</tr>
+<tr>
+<td>PARTS $200</td>
+<td>Orders four boxes of parts. They come in three weeks</td>
+</tr>
+<tr>
+<td>HIRE A HAND</td>
+<td>$250 a season. He fuels any plane that needs only fuel, a second and a half after it parks. He does not mend or mow. The line becomes LET HAND GO</td>
+</tr>
+<tr>
+<td>BUILD</td>
+<td>The list of things to build</td>
+</tr>
+<tr>
+<td>SEE BOOKS</td>
+<td>The books</td>
+</tr>
+<tr>
+<td>BACK TO WORK</td>
+<td>Closes the page</td>
+</tr>
+</tbody>
+</table>
+<h2>BUILDING</h2>
+<p><img alt="The list of things to build" src="pictures/build.png"></p>
+<p>The page shows one thing at a time, what it costs and how much of it you have. Left and right, or NEXT KIND, turn to the next.</p>
+<table>
+<thead>
+<tr>
+<th>Thing</th>
+<th>Costs</th>
+<th>What it does</th>
+<th>Upkeep, a season</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New place</td>
+<td>$1,500</td>
+<td>One more parking place, up to six</td>
+<td>$100</td>
+</tr>
+<tr>
+<td>Hangar</td>
+<td>$2,000</td>
+<td>Goes over the next place from the left. A plane parked there pays for its stay</td>
+<td>$200</td>
+</tr>
+<tr>
+<td>Bigger tank</td>
+<td>$2,000, then $4,000</td>
+<td>The tank holds 24 units, then 48, then 96</td>
+<td>$100 a size</td>
+</tr>
+<tr>
+<td>Long runway</td>
+<td>$4,000</td>
+<td>Twins can land</td>
+<td>$300</td>
+</tr>
+<tr>
+<td>Paved runway</td>
+<td>$9,000</td>
+<td>Liners can land, and no more mowing</td>
+<td>$1,000</td>
+</tr>
+</tbody>
+</table>
+<p>Things must be paid for from the till, so to build on credit you borrow first.</p>
+<h2>THE BOOKS</h2>
+<p><img alt="The books" src="pictures/books.png"></p>
+<p>The books show the cash, the debt, what this season will cost, what has been taken this season, and what the field is worth.</p>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BORROW $500</td>
+<td>Up to the credit limit</td>
+</tr>
+<tr>
+<td>REPAY $500</td>
+<td></td>
+</tr>
+<tr>
+<td>GO BACK</td>
+<td>Back to the shed</td>
+</tr>
+<tr>
+<td>SELL LEASE</td>
+<td>Gives up the field and ends the game. Choose it twice: the first time the line turns orange</td>
+</tr>
+</tbody>
+</table>
+<h2>MONEY</h2>
+<p>At the end of each season the costs go out:</p>
+<ul>
+<li>the lease, $300 a season in 1946, rising by $100 a year to $800;</li>
+<li>the upkeep of everything built;</li>
+<li>the hand's wages;</li>
+<li>interest of about 3% on the debt.</li>
+</ul>
+<p>What the till cannot pay goes on the debt. <strong>If the debt is then over the credit limit, the bank takes the field.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Cash at the start</th>
+<th>Credit limit</th>
+<th>The lean years</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Easy</td>
+<td>$2,500</td>
+<td>$12,000</td>
+<td>Flying falls by about a half</td>
+</tr>
+<tr>
+<td>Normal</td>
+<td>$1,500</td>
+<td>$12,000</td>
+<td>Flying falls to about a third</td>
+</tr>
+<tr>
+<td>Hard</td>
+<td>$1,500</td>
+<td>$10,000</td>
+<td>Less flying all through, and a deeper fall</td>
+</tr>
+</tbody>
+</table>
+<h2>THE END</h2>
+<p>The game ends when the bank takes the field, when you sell the lease, or when 1955 is out.</p>
+<p><img alt="The end screen" src="pictures/end.png"></p>
+<p>The field's worth is the cash, less the debt, plus half of what was spent on building.</p>
+<table>
+<thead>
+<tr>
+<th>Still holding the lease, and worth</th>
+<th>Rank</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>less than nothing</td>
+<td>IN THE RED</td>
+</tr>
+<tr>
+<td>something</td>
+<td>GETTING BY</td>
+</tr>
+<tr>
+<td>$10,000</td>
+<td>FLYING CLUB</td>
+</tr>
+<tr>
+<td>$18,000</td>
+<td>AIR PARK</td>
+</tr>
+<tr>
+<td>$30,000</td>
+<td>AIRPORT</td>
+</tr>
+</tbody>
+</table>
+<p>A keeper who sold the lease is ranked the same way, on the day, but cannot be AIRPORT: that is kept for ten years served.</p>
+<table>
+<thead>
+<tr>
+<th>Badge</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DEBT FREE</td>
+<td>Nothing owed at the end</td>
+</tr>
+<tr>
+<td>NEVER SHORT</td>
+<td>The till always paid the season's costs</td>
+</tr>
+<tr>
+<td>FULL APRON</td>
+<td>Six parking places</td>
+</tr>
+<tr>
+<td>PAVED</td>
+<td>A paved runway</td>
+</tr>
+</tbody>
+</table>
+<p>Press fire on the end screen to go back to the title.</p>
+<h2>CONSOLE SWITCHES</h2>
+<ul>
+<li><strong>RESET</strong> goes back to the title screen.</li>
+<li><strong>SELECT</strong>, on the title screen, changes the level.</li>
+<li>The difficulty and TV-type switches are not used.</li>
+</ul>
+<h2>TIPS</h2>
+<ol>
+<li>Order fuel before the tank is empty. It takes two weeks to come, and a plane only stays two.</li>
+<li>Keep a box of parts in the shed. A plane with trouble that cannot be mended leaves unhappy, and takes its fuel money with it.</li>
+<li>Mend first. A mended plane still has to be fuelled before its stay runs out.</li>
+<li>Mow when no plane is waiting. In summer that means every two or three weeks.</li>
+<li>Build parking places before anything else. A long runway with two places to park earns little.</li>
+<li>Hire the hand when you have four places or more. You cannot reach six planes and the runway on your own.</li>
+<li>Hangars pay only when planes park in them, and planes park from the left. Build them once the apron is busy.</li>
+<li>Keep a season's costs in the till before you build. The costs come whether planes do or not.</li>
+<li>Stop building in 1950 and pay the debt down. The lean years are at their worst in 1953, and the flying never comes all the way back.</li>
+<li>A paved runway costs $1,000 a season to keep. In a lean year the liners may not cover it.</li>
+</ol>
+<h2>SMALL FIELDS AFTER THE WAR</h2>
+<p>The field, its keeper and its pilots are invented. The years are not.</p>
+<p>When the Second World War ended, a great many people had learned to fly, and the factories that had built trainers by the thousand turned to small planes for private owners. War-surplus aircraft were sold off cheaply. For a year or two it looked as if a plane might become something a family owned, as it owned a car, and small grass fields opened to serve them: a strip, a fuel pump, a shed, and someone who could mend an engine.</p>
+<p>It did not last. Flying cost more and took more skill than the advertisements said, and the sales of light planes fell away within a few years of the peak. Many small fields closed or went back to farmland. The ones that lasted had a flying club, a crop-spraying business, a mechanic with a good name, or a lease they could afford.</p>
+<p>The game puts the lean years from 1951, later than the real fall. The lesson is the one in the other five games: the fields that came through owed least when the flying fell off.</p>
+<h2>A FIELD ON THE 2600</h2>
+<p>The Atari 2600 was built in 1977 to play bat-and-ball and tank games. It has 128 bytes of memory, no picture memory at all, and two sprites. A management game wants many things on screen, pages of numbers and a lot of sums.</p>
+<p><strong>The sky and the runway.</strong> The console draws the picture a line at a time as the TV's beam crosses the screen. In the top part of the picture one sprite is the plane coming in and the other is the keeper, when he is out on the runway. The runway itself is only the background colour, changed from line to line, so it costs nothing to draw and can show how long the grass is.</p>
+<p><strong>Six planes from two sprites.</strong> Lower down, the same two sprites become the six parking places. Each is set to be drawn three times across the line, and each is given a new shape in the moment after the beam has drawn one copy and before it reaches the next.</p>
+<p><strong>The bars.</strong> The bars under the planes are drawn with the background's second layer, which is 40 blocks wide. A parking place is four blocks, so a bar has four steps. The console repeats the left half of that layer on the right, so the program changes it half-way across each line.</p>
+<p><strong>Words and numbers.</strong> The console has no letters. The two status lines and the pages use a well-known method that draws the two sprites three times each, close together, and changes their shapes as the beam passes, to make a line of twelve characters.</p>
+<p><strong>Memory.</strong> The cartridge holds a Superchip, a part Atari used in some of its own later cartridges, which adds 128 bytes.</p>
+<p><strong>Sums.</strong> The rules are done a slice at a time in the gaps before and after each picture: the keeper, then the six parking places, then the sky and the week, then the season's account. The picture never has to wait.</p>
+<p>None of these methods is new. They were worked out and written up over many years by the people who program the 2600, then and now, and this cartridge leans on what they published.</p>
+<h2>ABOUT THIS CARTRIDGE</h2>
+<p>Airfield is the sixth and last of the Keepers games, six management games for the Atari 2600. In each you keep something going. The series is at <a href="https://keepers.retroverse.studio/">keepers.retroverse.studio</a>.</p>
+<p>The series idea and the game ideas are Michael Borck's. The rules, the code, the pictures, the sound, the test tools and this manual were developed with the help of generative AI models, working under his direction. The full account is in <a href="https://github.com/retroverse-studios/keepers/blob/main/AI-USE.md">AI-USE.md</a>.</p>
+<p>This is an early build. The numbers were tuned with code players, and will change with play.</p>
+<p>The people who know the 2600 are the ones who have programmed it for decades and written down how. Michael is a long-time watcher of that scene who makes things with AI. More of his 2600 work is at <a href="https://2600.retroverse.studio/">2600.retroverse.studio</a> and <a href="https://worlds.retroverse.studio/">worlds.retroverse.studio</a>, and the method is described in the book <a href="https://michael-borck.github.io/design-the-game-direct-ai/"><em>Design the Game, Direct the AI</em></a>.</p>
+<p>Code under the MIT licence. Text © Michael Borck, CC BY-NC 4.0. Atari and Atari 2600 are trademarks of Atari Interactive, Inc. This is an independent project, not made or endorsed by Atari.</p>
+</main>
+<footer><div class="wrap">
+  <p>The series idea and the game ideas are Michael Borck's. The specs, the code, the sound, the test tools and these pages were developed with the help of generative AI models, working under his direction. He reviewed, edited and approved the work. <a href="https://github.com/retroverse-studios/keepers/blob/main/AI-USE.md">How AI is used</a>.</p>
+  <p>Code under the MIT licence. Text © Michael Borck, CC BY-NC 4.0. The browser player is <a href="https://github.com/6502ts/6502.ts">6502.ts</a> by Christian Speckner, MIT licence. Atari and Atari 2600 are trademarks of Atari Interactive, Inc. This is an independent project, not made or endorsed by Atari.</p>
+  <p><a href="https://retroverse.studio">RetroVerse Studios</a> · <a href="https://2600.retroverse.studio/">More 2600 games</a> · <a href="https://worlds.retroverse.studio/">Cartridge Worlds</a></p>
+</div></footer>
+</body>
+</html>

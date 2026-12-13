@@ -53,9 +53,11 @@ class Keeper:
             keep = self.reserve + sum(g.costs()) + TANKS[g.tank] * FUEL_BUY      # the season's bill and a tank of fuel
             if g.cash + max(0, min(self.max_debt, g.L["credit"]) - g.debt) < cost + keep:
                 break
-            while g.cash < cost:
+            while g.cash < cost and g.debt + 500 <= g.L["credit"]:
                 g.borrow(500)
                 done.append("borrow")
+            if g.cash < cost:                   # the bank will lend no more
+                break
             self.DO[what](g)
             done.append(what)
             self.plan.pop(0)
@@ -107,3 +109,79 @@ def play(bot, seed=1, level=1):
     while not g.over:
         g.step(*bot.act(g))
     return g
+
+
+class Pages:
+    """The shed's page, the list of things to build and the books, as the
+    cartridge has them: which line the bar is on, and the buttons that move it.
+    `keys` is what was pressed: U, D, L, R and F for fire."""
+    KINDS = ["place", "hangar", "tank", "runway"]
+
+    def __init__(self):
+        self.keys, self.menu, self.sel, self.kind = "", "shed", 0, 0
+
+    def fire(self, line):
+        self.keys += ("D" if line > self.sel else "U") * abs(line - self.sel) + "F"
+        self.sel = line
+
+    def shed(self):
+        if self.menu != "shed":
+            self.fire(2)                    # go back, on the list and in the books
+            self.menu, self.sel = "shed", 0
+
+    def do(self, op):
+        if op in ("fuel", "parts", "hand"):
+            self.shed()
+            self.fire(("fuel", "parts", "hand").index(op))
+        elif op in self.KINDS:
+            if self.menu != "list":
+                self.shed()
+                self.fire(3)
+                self.menu, self.sel, self.kind = "list", 0, 0
+            while self.KINDS[self.kind] != op:
+                self.keys += "R"
+                self.kind = (self.kind + 1) % 4
+            self.fire(0)
+        else:
+            if self.menu != "books":
+                self.shed()
+                self.fire(4)
+                self.menu, self.sel = "books", 0
+            if op == "sell":
+                self.fire(3)
+                self.keys += "F"            # chosen twice; the page then shuts itself
+            else:
+                self.fire(("borrow", "repay").index(op))
+
+    def close(self):
+        self.shed()
+        self.fire(5)
+        return self.keys
+
+
+class Walker(Keeper):
+    """A keeper for the cartridge: he does the books on the shed's page, which
+    opens on a new press of the button where there is no work."""
+
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.due = False
+
+    def act(self, g):
+        if g.tick == 5 and g.week % 2 == 0:
+            self.due = True
+        return self.move(g)
+
+    def visit(self, g):
+        """Called when the page can open. Does the books on the rules and
+        returns the buttons pressed, or "" if there was nothing to do."""
+        if not self.due:
+            return ""
+        self.due = False
+        done = self.books(g)
+        if not done:
+            return ""
+        p = Pages()
+        for op in done:
+            p.do(op)
+        return p.keys if g.over else p.close()

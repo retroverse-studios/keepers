@@ -2,7 +2,7 @@
 
 A management game for the Atari 2600. You keep a small country airstrip: planes land, you walk out to fuel and mend them, and the fees pay for a better field. "Airfield" is a working title.
 
-**Status, 2026-12-13:** the rules are written in Python and tuned with code players ([`docs/01-spec.md`](docs/01-spec.md)). There is no cartridge yet. The rules differ from this brief in places: a plane stays two weeks whatever is done for it, which is what makes the apron's size matter, and the events are not written. Sixth in the series, added at Michael's request.
+**Status, 2026-12-13:** a whole game on a cartridge, in an early build. The rules are in Python and tuned with code players ([`docs/01-spec.md`](docs/01-spec.md)), and the [manual](MANUAL.md) says how it plays. The rules differ from this brief in places: a plane stays two weeks whatever is done for it, which is what makes the apron's size matter, and the events are not written. Sixth in the series, added at Michael's request.
 
 The series rules are in [`../../docs/decisions.md`](../../docs/decisions.md). Everything here is a proposal.
 
