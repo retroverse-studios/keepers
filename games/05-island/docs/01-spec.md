@@ -88,7 +88,7 @@ The mood runs from 0 to 99 and starts at 60. **At 0 the people send the governor
 
 At the end of each season the tax comes in, and then the costs go out:
 
-- the Company's due: $200 a season in 1720, rising by $100 a year to $600;
+- the Company's due: $200 a season in 1720, rising by $100 a year to $600 (hard: $300 rising to $700);
 - the hands' wages;
 - upkeep on every building, broken or not;
 - interest of about 3% on the debt.
@@ -99,7 +99,7 @@ What the till cannot pay goes on the debt. **If the debt is then over the credit
 | --- | --- | --- | --- | --- |
 | Easy | $2,500 | $12,000 | Farms at three-quarters, then half for 1727 | Twice as many in the bad years |
 | Normal | $1,500 | $12,000 | Farms at half, 1726 to 1728 | Two and a half to three times |
-| Hard | $1,500 | $10,000 | Three-quarters from 1725, a quarter in 1727 | Three to three and a half times |
+| Hard | $1,000 | $6,000 | Three-quarters from 1725, a quarter in 1727 | Three to three and a half times |
 
 ## The end
 
@@ -108,8 +108,10 @@ What the till cannot pay goes on the debt. **If the debt is then over the credit
 | owing more than the till holds | IN THE RED |
 | fewer than 30 people | OUTPOST |
 | 30 or more | VILLAGE |
-| 50 or more | TOWN |
-| 75 or more | FREE PORT |
+| 50 or more, and worth $15,000 | TOWN |
+| 75 or more, and worth $30,000 | FREE PORT |
+
+A rank needs both marks. Worth is the cash, less the debt, plus half the cost of each unbroken building.
 
 A governor who resigned is ranked the same way but cannot be FREE PORT. One the Company recalled is RECALLED, and one the people removed is SENT HOME.
 
@@ -117,31 +119,35 @@ Badges: DEBT FREE; NEVER HUNGRY (the stores never ran short); CONTENT (mood 75 o
 
 ## What the code players found
 
-Eight games each, on the normal level. "In place" means still governor at the end of 1729.
+Twenty games each. "In place" means still governor at the end of 1729. The rank is the average of the games that lasted, from 0 (IN THE RED) to 4 (FREE PORT).
 
-| Player | In place |
-| --- | --- |
-| Does nothing | 0 of 8, recalled |
-| Stands at the farm and gathers | 3 of 8 |
-| Builds nothing, hires hands | 4 of 8 |
-| Four buildings, no hands | 7 of 8 |
-| Eight buildings, hands | 6 of 8 |
-| Careful: builds as money allows, only food from 1725 | 8 of 8, with 75 to 95 people |
-| Careful, stops at sixteen buildings | 8 of 8, with 38 to 57 people |
-| Careful, never mends | 3 of 8 |
-| Careful, no hands | 8 of 8, with 73 to 90 people |
-| Careful, low tax all through | 5 of 8 |
-| Careful, high tax all through | 0 of 8, sent home |
-| Careful, no tax | 0 of 8, recalled |
-| Greedy: borrows to the limit | 7 of 8 |
-| Timid: borrows nothing more | 8 of 8, with 58 to 89 people |
+| Player | Easy | Normal | Hard |
+| --- | --- | --- | --- |
+| Does nothing | 0 | 0 | 0 |
+| Stands at the farm and gathers | 13 | 8 | 0 |
+| Builds nothing, hires hands | 20 | 9 | 0 |
+| Four buildings, no hands | 20, rank 1.1 | 15, rank 1.2 | 6, rank 0.0 |
+| Eight buildings, hands | 19, rank 1.9 | 16, rank 1.6 | 14, rank 1.4 |
+| Careful: builds as money allows, only food from 1725 | 20, rank 4.0 | 20, rank 3.6 | 14, rank 2.1 |
+| Careful, stops at sixteen buildings | 20, rank 2.3 | 20, rank 2.2 | 12, rank 2.4 |
+| Careful, never mends | 12 | 6 | 0 |
+| Careful, no hands | 20, rank 3.8 | 20, rank 3.7 | 17, rank 3.4 |
+| Careful, low tax all through | 19, rank 2.0 | 10, rank 0.0 | 0 |
+| Careful, high tax all through | 0, sent home | 0, sent home | 0, sent home |
+| Careful, high tax while the mood is 80 or more, low under 50 | 20, rank 4.0 | 20, rank 4.0 | 19, rank 3.8 |
+| Careful, no tax | 0 | 0 | 0 |
+| Workshops before food | 20, rank 4.0 | 20, rank 3.9 | 6, rank 3.5 |
+| Greedy: borrows to the limit | 20, rank 4.0 | 18, rank 3.5 | 4, rank 2.0 |
+| Timid: borrows nothing more | 20, rank 3.5 | 20, rank 3.0 | 1 |
 
 What this says, and what is still wrong:
 
 - Doing nothing loses and care wins. An island that never grows past its first farm is a coin toss in the dry years.
-- The mood sits at 99 for most of a careful game. It matters only when food runs out. It needs more to pull it down.
-- A code player with no hands does nearly as well as one with them, because it never tires of walking. A person will not keep thirty squares gathered.
-- Borrowing to the limit is hardly punished on the normal level.
+- The tax is a store of goodwill. A high tax for ever ends the game and a low one for ever runs out of money, but a governor who taxes high while the people are content and eases off when they are not ends about $20,000 richer than one who leaves it at fair. On the hard level that is the difference between 14 games in 20 and 19.
+- The top rank needs worth as well as people, so borrowing to the limit or never borrowing both cost a rank on the normal level.
+- The hard level starts with less, lends half as much and asks a higher due. A careful governor who leaves the tax alone loses about one game in three.
+- A code player with no hands does as well as one with them, because it never tires of walking. A person will not keep thirty squares gathered.
+- On the easy level nearly every plan that builds reaches the top rank.
 
 ## Left out for now
 

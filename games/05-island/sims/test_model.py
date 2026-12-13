@@ -157,10 +157,15 @@ def test_season_end():
 def test_ranks():
     g = Island(1)
     g.over, g.debt, g.cash, g.people = "survived", 0, 100, 80
+    assert g.rank() == 2, "many people on a poor island: a rank needs worth as well"
+    g.cash = 30000
     assert g.rank() == 4 and "DEBT FREE" in g.badges()
+    g.people = 40
+    assert g.rank() == 2, "a rich island with few people"
+    g.people = 80
     g.over = "resigned"
     assert g.rank() == 3, "FREE PORT is kept for ten years served"
-    g.debt = 500
+    g.debt = g.cash + 500
     assert g.rank() == 0
 
 
@@ -172,6 +177,9 @@ def test_balance():
     careful = [play(Governor(**CAREFUL), s) for s in seeds]
     assert sum(g.over == "survived" for g in careful) >= 5, "care must pay"
     assert all(play(Governor(tax=3, **CAREFUL), s).over == "sent home" for s in seeds), "a high tax for ever must fail"
+    moody = [play(Governor(tax_plan="mood", **CAREFUL), s) for s in seeds]
+    assert all(g.over == "survived" for g in moody), "a high tax while the people are content must be safe"
+    assert sum(g.worth() for g in moody) > sum(g.worth() for g in careful), "and it must pay"
     hard = [play(Governor(**CAREFUL), s, 2) for s in seeds]
     easy = [play(Governor(**CAREFUL), s, 0) for s in seeds]
     assert sum(g.people for g in easy) > sum(g.people for g in hard)

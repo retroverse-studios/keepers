@@ -2126,8 +2126,7 @@ EndSums
         sta T0
         lda M2
         sta T1
-        ldx #ShNum+12
-        jsr NumDisp
+        ; the rank first: showing the number uses M1 and M2
         lda #5                  ; recalled by the Company
         ldy Over
         cpy #1
@@ -2145,6 +2144,11 @@ EndSums
 .rank   lda People
         cmp RankPeople-1,x
         bcc .got
+        lda M1                  ; and what the island is worth: a rank needs both
+        cmp RankWorthLo-1,x
+        lda M2
+        sbc RankWorthHi-1,x
+        bcc .got
         inx
         cpx #4
         bne .rank
@@ -2154,7 +2158,11 @@ EndSums
         cmp #4
         bcc .ranked
         lda #3
-.ranked sta ERank
+.ranked pha
+        ldx #ShNum+12
+        jsr NumDisp
+        pla
+        sta ERank
         jmp CallEnd
 
         INCLUDE "gen/tables1.inc"

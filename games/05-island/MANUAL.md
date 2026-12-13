@@ -150,7 +150,7 @@ Under a mood of 25 the hired hands stop work. **At 0 the people send you home, a
 
 At the end of each season the tax comes in, and then the costs go out:
 
-- the Company's due, $200 a season in 1720, rising to $600 by 1724;
+- the Company's due, $200 a season in 1720, rising to $600 by 1724 (on the hard level, $300 rising to $700);
 - the wages of each hand;
 - the upkeep of each building, broken or not;
 - interest of about 3% on the debt.
@@ -163,7 +163,7 @@ Buildings must be paid for from the till, so to build on credit you borrow first
 | --- | --- | --- | --- |
 | Easy | $2,500 | $12,000 | Farms at three-quarters for two years and half for one; twice the storms |
 | Normal | $1,500 | $12,000 | Farms at half for three years; two and a half to three times the storms |
-| Hard | $1,500 | $10,000 | Farms slow from 1725, and at a quarter in 1727; three times the storms and more |
+| Hard | $1,000 | $6,000 | Farms slow from 1725, and at a quarter in 1727; three times the storms and more |
 
 ## THE END
 
@@ -176,8 +176,10 @@ The game ends when the Company recalls you, when the people send you home, when 
 | owing more than the till holds | IN THE RED |
 | fewer than 30 people | OUTPOST |
 | 30 people or more | VILLAGE |
-| 50 or more | TOWN |
-| 75 or more | FREE PORT |
+| 50 people or more, and an island worth $15,000 | TOWN |
+| 75 people or more, and an island worth $30,000 | FREE PORT |
+
+A rank needs both the people and the worth. Eighty people on an island worth $10,000 is a VILLAGE. What the island is worth is on the books: the cash, less the debt, plus half the cost of every building that is not broken.
 
 A governor the Company recalled is ranked RECALLED, and one the people removed SENT HOME.
 

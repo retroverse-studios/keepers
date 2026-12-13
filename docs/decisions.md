@@ -134,3 +134,15 @@ The picture is three bands. The sky and the runway are one band, where one sprit
 There is one way into the pages: a new press of the button where there is no work opens the shed. The shed leads to the list of things to build and to the books. The other games open a page for the thing the keeper stands at; here the field is built up as a whole, so there is nothing to stand at.
 
 A plane that leaves is not shown taking off.
+
+## Island's ranks and hard level, 2026-12-13
+
+Michael said the tweak was to check the formulas for fairness and difficulty. Twenty games on each level by each code player showed two things, and he agreed to the changes.
+
+| Found | Changed | Why |
+| --- | --- | --- |
+| Every plan that kept building reached the top rank, and a workshop island worth $15,000 more ranked the same as a farm island | TOWN needs $15,000 of worth and FREE PORT $30,000, as well as the people | So that how the money was handled shows in the rank |
+| A careful player kept the hard island 20 times in 20 | Hard starts with $1,000, a credit limit of $6,000 and a due of $300 rising to $700 | A careful player who leaves the tax alone now keeps it 14 times in 20 |
+| A high tax for ever ended every game in 1721, which looked like a trap | Nothing in the rules. A new code player taxes high while the mood is 80 or more and low under 50; it keeps the island and ends about $20,000 richer | The tax already worked as a store of goodwill. The first players only ever held one rate, so the table did not show it |
+
+A low tax of $35 a head was tried and made the low rate safe on normal, but the cartridge keeps money in tens of dollars and an odd number of people at $35 does not come to a whole ten. The low rate stays at $30: it is for getting the mood back, and held for ever it runs out of money.

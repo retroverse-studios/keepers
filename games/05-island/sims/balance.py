@@ -16,6 +16,8 @@ BOTS = {
     "careful, no hands": lambda: Governor(hands=False, **CAREFUL),
     "careful, low tax": lambda: Governor(tax=1, **CAREFUL),
     "careful, high tax": lambda: Governor(tax=3, **CAREFUL),
+    "careful, taxes by the mood": lambda: Governor(tax_plan="mood", **CAREFUL),
+    "careful, low tax for three years": lambda: Governor(tax_plan="grow", **CAREFUL),
     "careful, no tax": lambda: Governor(tax=0, **CAREFUL),
     "workshops before food": lambda: Governor(food_first=False, plan=[(16, WORKSHOP), (9, WORKSHOP), (21, WORKSHOP)] + PLAN, **CAREFUL),
     "greedy (builds all the time)": lambda: Governor(max_debt=11500),

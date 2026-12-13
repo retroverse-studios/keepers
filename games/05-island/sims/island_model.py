@@ -65,7 +65,8 @@ START_TAX = 2
 
 START_DEBT = 3000
 MONEY_MAX = 99990
-RANK_PEOPLE = [0, 30, 50, 75]       # still governor: the rank by the number of people
+RANK_PEOPLE = [0, 30, 50, 75]       # still governor: the rank by the number of people...
+RANK_WORTH = [0, 0, 15000, 30000]   # ...and by what the island is worth: a rank needs both
 RANKS = ["IN THE RED", "OUTPOST", "VILLAGE", "TOWN", "FREE PORT"]
 CONTENT = 75                # the mood for the CONTENT badge
 
@@ -78,8 +79,8 @@ LEVELS = [
          rain=[4, 4, 4, 4, 4, 4, 3, 2, 3, 4], due=[200, 300, 400, 500, 600, 600, 600, 600, 600, 600]),
     dict(name="NORMAL", cash=1500, credit=12000, storm=[4, 4, 4, 4, 4, 5, 10, 12, 10, 6],
          rain=[4, 4, 4, 4, 4, 4, 2, 2, 2, 4], due=[200, 300, 400, 500, 600, 600, 600, 600, 600, 600]),
-    dict(name="HARD", cash=1500, credit=10000, storm=[4, 4, 5, 5, 5, 6, 12, 14, 12, 8],
-         rain=[4, 4, 4, 4, 4, 3, 2, 1, 2, 3], due=[200, 300, 400, 500, 600, 600, 600, 600, 600, 600]),
+    dict(name="HARD", cash=1000, credit=6000, storm=[4, 4, 5, 5, 5, 6, 12, 14, 12, 8],
+         rain=[4, 4, 4, 4, 4, 3, 2, 1, 2, 3], due=[300, 400, 500, 600, 700, 700, 700, 700, 700, 700]),
 ]
 LEVEL_NAMES = [l["name"] for l in LEVELS]
 
@@ -232,7 +233,7 @@ class Island:
             return 6
         if self.debt > self.cash:
             return 0
-        r = sum(1 for mark in RANK_PEOPLE if self.people >= mark)
+        r = sum(1 for p, w in zip(RANK_PEOPLE, RANK_WORTH) if self.people >= p and self.worth() >= w)
         if self.over == "resigned":
             r = min(r, 3)                       # FREE PORT is kept for ten years served
         return r

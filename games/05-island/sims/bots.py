@@ -17,13 +17,14 @@ def dist(a, b):
 class Governor:
     def __init__(self, walks=True, fires=True, expand=True, most=SQUARES, hands=True, mends=True,
                  tax=START_TAX, max_debt=6000, reserve=300, pause=None, plan=None, food_first=True,
-                 resign_at=None, larder=30):
+                 resign_at=None, larder=30, tax_plan=None):
         self.walks, self.fires, self.expand, self.most = walks, fires, expand, most
         self.hands, self.mends, self.tax = hands, mends, tax
         self.max_debt, self.reserve, self.pause = max_debt, reserve, pause
         self.plan = list(plan if plan is not None else PLAN)
         self.fed_at = -99999
         self.food_first, self.resign_at, self.larder = food_first, resign_at, larder
+        self.tax_plan = tax_plan
 
     def now(self, g):
         return (g.season * WEEKS + g.week) * TICKS_PER_WEEK + g.tick
@@ -50,11 +51,25 @@ class Governor:
             return sq, kind
         return None
 
+    def set_rate(self, g):
+        """The tax he wants now. A plan of "mood" taxes high while the people are
+        content and low when they are not; "grow" taxes low until the island is full."""
+        if self.tax_plan == "mood":
+            if g.mood >= 80:
+                self.tax = 3
+            elif g.mood < 50:
+                self.tax = 1
+            elif self.tax == 1 and g.mood >= 65:
+                self.tax = 2
+        elif self.tax_plan == "grow":
+            self.tax = 1 if g.season < 12 else 2
+
     def can_fund(self, g, cost):
         return g.cash + max(0, min(self.max_debt, g.L["credit"]) - g.debt) >= cost + self.reserve
 
     def page(self, g):
         """Everything he does on the pages, wherever he stands (pages stop time)."""
+        self.set_rate(g)
         g.set_tax(self.tax)
         if self.resign_at is not None and g.season >= self.resign_at:
             g.resign()
@@ -224,6 +239,7 @@ class Walker(Governor):
         """Called when a press of fire would open the page of the square he
         stands at. Returns the buttons pressed there, or "" to leave it shut."""
         p = Pages(g, g.sq)
+        self.set_rate(g)
         if self.resign_at is not None and g.season >= self.resign_at:
             p.resign()
             return p.leave()

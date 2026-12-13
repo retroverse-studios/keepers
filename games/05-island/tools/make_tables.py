@@ -495,6 +495,9 @@ def main():
         table(f, "ColOf1", [s % COLS for s in range(SQUARES)])
         assert R.RANK_PEOPLE[0] == 0 and len(R.RANKS) == 5
         table(f, "RankPeople", R.RANK_PEOPLE[1:])
+        assert R.RANK_WORTH[0] == 0 and R.RANK_WORTH == sorted(R.RANK_WORTH)
+        table(f, "RankWorthLo", [T(w) & 255 for w in R.RANK_WORTH[1:]])
+        table(f, "RankWorthHi", [T(w) >> 8 for w in R.RANK_WORTH[1:]])
 
     with open(os.path.join(out, "tables2.inc"), "w") as f:
         f.write("; Made by tools/make_tables.py. Do not edit. Words and numbers, bank 2.\n")

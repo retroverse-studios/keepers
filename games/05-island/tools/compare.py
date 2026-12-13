@@ -48,6 +48,7 @@ def main():
     ap.add_argument("--greedy", action="store_true", help="he builds without stopping, and the bank closes him")
     ap.add_argument("--sellat", type=int, default=None, help="resign in this season or after")
     ap.add_argument("--hightax", action="store_true", help="a high tax all through: the people send him home")
+    ap.add_argument("--moodtax", action="store_true", help="a high tax while the people are content, a low one when they are not")
     args = ap.parse_args()
     sym = symbols()
 
@@ -69,6 +70,8 @@ def main():
         bot = Walker(max_debt=11500, reserve=0, food_first=False, pulls=True)
     elif args.hightax:
         bot = Walker(pause=(22, 35), tax=3)
+    elif args.moodtax:
+        bot = Walker(pause=(22, 35), tax_plan="mood", pulls=True)
     else:
         bot = Walker(pause=(22, 35), resign_at=args.sellat, pulls=True)
     pages = 0
