@@ -116,3 +116,11 @@ The rest was written before he had seen it, so each is a proposal until he agree
 | One cloud at a time, along one row. A sea wall stops a storm and is broken by it | A cloud the player can see coming, and one sprite to draw it with |
 | Two ways to lose: debt, and the people's mood | The brief's "the governor is removed" |
 | Left out for now: school, watchtower, raids, two players | A first cartridge with enough to do |
+
+## Airfield's first rules, 2026-12-13
+
+Michael asked for game 6 to be started. The brief's three open questions were answered as proposals: 1946 to 1955, one plane in the air at a time, and a hand who fuels and does nothing else.
+
+One rule is not in the brief. A plane stays two weeks whatever is done for it. Without that, a keeper who fuels quickly never needs more than two parking places, and there is nothing to build towards.
+
+The second draw of the random number that picks a plane's kind followed the first too closely, and no big plane ever came. The kind is now taken from the generator's other byte. The same fault could be in the other games wherever two draws are made in a row; it has not been looked for.

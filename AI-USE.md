@@ -6,8 +6,8 @@ Keepers is made with the help of generative AI models. This page says what they 
 
 Working under Michael Borck's direction, generative AI models helped with:
 
-- **The briefs and specs.** The six game briefs and the rules of the arcade, the railway, the dinosaur park, the highway town and the island, drafted from his ideas and revised with him.
-- **The code.** The 6502 assembly of the arcade, railway, dinosaur park, highway town and island cartridges, and the Python versions of their rules.
+- **The briefs and specs.** The six game briefs and the rules of the arcade, the railway, the dinosaur park, the highway town, the island and the airfield, drafted from his ideas and revised with him.
+- **The code.** The 6502 assembly of the arcade, railway, dinosaur park, highway town and island cartridges, and the Python versions of their rules. The airfield has its rules in Python and no cartridge yet.
 - **The tests.** The code players, the balance runs, and the tool that runs the cartridge beside the Python version.
 - **The art.** The arcade's machines, attendant and children, the railway's engines, stations and stationmaster, the park's six dinosaurs, keeper and visitors, the town's six buildings and cars, the island's buildings, governor and clouds, and the lettering, drawn as small grids in the build tools. The painting at the top of the site was made with a generative image model run on his own machine; `art/README.md` has the prompt and the seed. There is no box art yet.
 - **The sound.** The five cartridges' sound effects.
@@ -31,7 +31,7 @@ Michael plays every game in Stella, in the browser, and from a Harmony cartridge
 
 The programs, which each of the five built games has in its own folder:
 
-1. `make test` checks the Python rules: eight checks for the arcade and ten each for the railway, the park, the highway town and the island, among them that the same seed gives the same game and that the numbers make a game that can be won and lost.
+1. `make test` checks the Python rules: eight checks for the arcade and ten each for the railway, the park, the highway town and the island, and fourteen for the airfield, among them that the same seed gives the same game and that the numbers make a game that can be won and lost.
 2. `make balance` plays whole games with each of several code players, careful to lazy, and reports how many stay open.
 3. `make check` runs the cartridge in an emulator and counts the lines of every frame. An NTSC frame must be 262 lines.
 4. `make compare` plays the Python version with a code player that walks, does the jobs and uses the menus. It feeds the same stick pushes and button presses to the cartridge in an emulator, and compares the cartridge's memory with the Python version after every step of the rules. Any difference fails.

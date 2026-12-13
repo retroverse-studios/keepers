@@ -1,0 +1,109 @@
+"""Code players for the airfield. They walk, fuel, mend, mow and use the books."""
+from field_model import *
+
+PLAN = ["place", "place", "tank", "runway", "place", "place", "hangar", "hangar", "tank", "runway",
+        "hangar", "hangar", "hangar", "hangar"]
+
+
+class Keeper:
+    def __init__(self, walks=True, fires=True, mows=True, mends=True, orders=True, expand=True, hand_from=3,
+                 max_debt=6000, reserve=500, pause=None, plan=None, mow_at=80, sell_at=None, lets_go=False):
+        self.walks, self.fires, self.mows, self.mends, self.orders = walks, fires, mows, mends, orders
+        self.expand, self.hand_from, self.max_debt, self.reserve, self.pause = expand, hand_from, max_debt, reserve, pause
+        self.plan = list(plan if plan is not None else PLAN)
+        self.mow_at, self.sell_at, self.lets_go = mow_at, sell_at, lets_go
+
+    COST = {"place": lambda g: PLACE_COST, "hangar": lambda g: HANGAR_COST,
+            "tank": lambda g: TANK_COST[min(2, g.tank + 1)], "runway": lambda g: RUNWAY_COST[min(2, g.runway + 1)]}
+    DO = {"place": Field.build_place, "hangar": Field.build_hangar, "tank": Field.build_tank,
+          "runway": Field.build_runway}
+
+    def can(self, g, what):
+        return {"place": g.places < PLACES, "hangar": g.hangars < g.places, "tank": g.tank < 2,
+                "runway": g.runway < 2}[what]
+
+    def books(self, g):
+        """Everything he does in the books. Returns the list of things done, for the walker."""
+        done = []
+        if self.sell_at is not None and g.season >= self.sell_at:
+            g.sell_up()
+            return ["sell"]
+        if self.orders:
+            if g.fuel * 2 <= TANKS[g.tank] and not g.fuel_due:
+                need = (TANKS[g.tank] - g.fuel) * FUEL_BUY
+                while g.cash < need and g.debt + 500 <= g.L["credit"]:
+                    g.borrow(500)
+                    done.append("borrow")
+                if g.order_fuel():
+                    done.append("fuel")
+            if self.mends and g.parts <= 1 and not g.parts_due and g.cash >= PARTS_COST + 100:
+                if g.order_parts():
+                    done.append("parts")
+        want_hand = g.places >= self.hand_from and not (self.lets_go and g.season >= 20)
+        if want_hand != g.hand:
+            g.set_hand(want_hand)
+            done.append("hand")
+        paused = self.pause and self.pause[0] <= g.season <= self.pause[1]
+        while self.expand and not paused and self.plan:
+            what = self.plan[0]
+            if not self.can(g, what):
+                self.plan.pop(0)
+                continue
+            cost = self.COST[what](g)
+            keep = self.reserve + sum(g.costs()) + TANKS[g.tank] * FUEL_BUY      # the season's bill and a tank of fuel
+            if g.cash + max(0, min(self.max_debt, g.L["credit"]) - g.debt) < cost + keep:
+                break
+            while g.cash < cost:
+                g.borrow(500)
+                done.append("borrow")
+            self.DO[what](g)
+            done.append(what)
+            self.plan.pop(0)
+        while g.cash > 2500 and g.debt and (paused or not self.plan or not self.expand):
+            g.repay(500)
+            done.append("repay")
+        return done
+
+    def target(self, g):
+        """The place he should walk to, or None."""
+        best = None
+        for i in range(g.places):
+            if g.plane[i] == NO_PLANE:
+                continue
+            w = g.want[i]
+            can = (w & WANT_MEND and self.mends and g.parts) or (
+                not w & WANT_MEND and w & WANT_FUEL and g.fuel >= PLANES[g.plane[i]][3]
+                and not (g.hand and g.wait[i] > STAY - HAND_TICKS - 8))
+            if can and (best is None or g.wait[i] < g.wait[best]):
+                best = i
+        return best
+
+    def act(self, g):
+        if g.tick == 5 and g.week % 2 == 0:
+            self.books(g)
+        return self.move(g)
+
+    def move(self, g):
+        if g.busy or not self.fires:
+            return NONE, False
+        t = self.target(g)
+        if g.side == RUNWAY:
+            if g.work_here() == "mow" and (t is None or g.rough >= ROUGH_MAX - 30) and g.rough >= MOW // 2:
+                return NONE, True
+            return DOWN, False
+        if t is None:
+            if self.mows and self.walks and g.runway < 2 and g.rough >= self.mow_at:
+                return UP, False
+            return NONE, False
+        if g.place_here() == t:
+            return (NONE, True) if g.work_here() else (NONE, False)
+        if not self.walks:
+            return NONE, False
+        return (RIGHT if t > g.place_here() else LEFT), False
+
+
+def play(bot, seed=1, level=1):
+    g = Field(seed, level)
+    while not g.over:
+        g.step(*bot.act(g))
+    return g
