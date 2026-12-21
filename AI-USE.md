@@ -23,6 +23,10 @@ He is a long-time watcher of the 2600 scene who makes things with AI. He is not 
 
 The songs on the games' pages, *Three on a Saturday* for Keepers: Arcade, *Turn Her Round* for Keepers: Junction, *Feed 'Em and Fence 'Em* for Keepers: Paddock, *Four Seconds* for Keepers: Roadside, *Shore to Shore* for Keepers: Island and *Keep the Grass Down* for Keepers: Airfield, are not in the cartridges. Generative AI models wrote their words, each from its game's own documents, and made their music and singing. Michael Borck picked each one by ear from three takes. [How the songs were made](https://third-voice.retroverse.studio/making-of.html) is told in the Third Voice project, which keeps a song for each game.
 
+## The trailers
+
+The trailers at the top of the games' pages were made with [Trailerwright](https://github.com/retroverse-studios/trailerwright). The gameplay in them is recorded from the cartridges, played by a program. Generative AI models wrote the narration and made the paintings, the music and the voice. Michael Borck chose the style, watched the first versions of the studio's trailers and asked for changes. [How the trailers are made](https://trailerwright.retroverse.studio/making-trailers.html).
+
 ## What AI did not make
 
 - The tools: the dasm assembler, the Stella emulator, and 6502.ts by Christian Speckner, which runs the cartridge in the browser and in the tests.
