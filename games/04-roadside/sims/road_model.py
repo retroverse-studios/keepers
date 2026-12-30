@@ -313,6 +313,12 @@ class Town:
                 d[f"LSEC+{i}"] = int(self.second[i])
         return d
 
+    def _gave_up(self, lot):
+        """The car at this lot was not served in time and drove off."""
+        self._lose_name(LOST_NAME)
+        self.week_lost += 1
+        self.lost += 1
+
     # ---- one tick
     def step(self, stick=NONE, fire=False):
         if self.over:
@@ -326,9 +332,7 @@ class Town:
             if self.hand[lot] and self.wait[lot] <= PATIENCE - HAND_TICKS:
                 self._served(lot)
             elif not self.wait[lot]:
-                self._lose_name(LOST_NAME)       # it gave up and drove off
-                self.week_lost += 1
-                self.lost += 1
+                self._gave_up(lot)
         if self.rand8() < self.stop_chance():
             self._arrive()
         self.tick_no += 1
