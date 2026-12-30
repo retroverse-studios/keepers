@@ -16,4 +16,22 @@ Publish *Eight Lines* with it. Michael has said yes to the guide: `python3 -B to
 
 ## Roadside, when its guide and report code are ready
 
-Wrong in MANUAL.md by the simulations: tip 2 (diners and motels count, the garage and the curios hardly matter), tip 8 (spring is no better than building as soon as you can pay), tip 11 (with a full street and the exit sign, keep the hands after the bypass), and the exit sign in the table of THE BOOKS (it keeps about a third of the traffic that would be lost, not half). The figures are in the reports repo's JOURNAL.md.
+The guide is *Eight Towns*: `python3 -B tools/eighttowns.py publish` in the reports repo. These parts of MANUAL.md are wrong by the simulations. New words:
+
+- **EXIT in the table of THE BOOKS:** "The town's sign on the bypass, $4,000. On sale from 1955. It does nothing until the bypass opens in 1957. From then on the road is about twice as busy as it would be without it."
+- **2:** "Fill the street. Twelve buildings make the best town, and the last four bring more cars for all the others. Gas stations, diners and motels are what most cars want: have two or three of each."
+- **6:** "From the fourth building, put a hand at every door, the garage and the curios shop too. A door without one keeps you from the shelves."
+- **8:** "Build as soon as you can pay for it and still have about $1,500 in the till. Waiting for spring gains nothing, and waiting for summer loses."
+- **9:** "Have the street full and the loan paid before 1957. Whatever you still owe then, you pay back from half the trade, or a quarter without the sign."
+- **11:** "After the bypass, keep your hands if you have the exit sign and a full street. Without the sign, on normal and hard, let the hands go at the garage, the curios shops and the drive-in."
+- **"Selling in 1956" under THE END:** "Selling in 1956, before the bypass, is right if you cannot buy the exit sign. With the sign, staying is worth more."
+
+## Island, when the mended storms are approved
+
+The test cartridge is `games/05-island/build/island-storms-test.bin`. `make site` there puts it on the page, and the reports repo's edition 2 of Island goes up with it. New words for MANUAL.md:
+
+- **WEATHER, after "crosses one row":** "Any row is as likely as another."
+- **6:** "A boat will be wrecked sooner or later, whichever shore it is on. A wall at the other end of its row protects it from one side only."
+- **7:** "Hire hands only for squares more than two steps from the middle, and gather the near ones yourself."
+- **9:** "Ask for the high tax whenever the mood is 80 or more." It is worth about $1,500 more than waiting for six weeks' food as well, and loses 2 or 3 games in 100 on normal and hard.
+- **11, add:** "It costs about what it brings in."
