@@ -69,12 +69,12 @@ Feeding and mending are never refused for want of money. If the till is empty th
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Iguanodon | 1925 | $1,500 | 28 | $30 | A little | Plants | $200 |
 | Stegosaur | 1925 | $2,500 | 18 | $50 | A little | Plants | $400 |
-| Triceratops | 1925 | $4,000 | 20 | $80 | Some | Plants | $800 |
-| Brachiosaur | 1926 | $6,000 | 22 | $200 | Some | Plants | $1,400 |
-| Allosaur | 1926 | $8,000 | 26 | $150 | Very | Meat | $1,800 |
-| Tyrannosaur | 1928 | $12,000 | 30 | $250 | Very | Meat | $2,600 |
+| Triceratops | 1925 | $3,500 | 17 | $80 | Some | Plants | $600 |
+| Brachiosaur | 1926 | $5,000 | 22 | $200 | Some | Plants | $800 |
+| Allosaur | 1926 | $7,000 | 28 | $150 | Very | Meat | $1,100 |
+| Tyrannosaur | 1928 | $12,000 | 44 | $250 | Very | Meat | $2,000 |
 
-A pen holds one animal, and the park has one of each kind at most. **Draw** is how many people the animal brings in.
+A pen holds one animal, and the park has one of each kind at most. **Draw** is how many people the animal brings in. There are six kinds and five pens, so a full park leaves one out.
 
 **Hunger.** An animal gets hungry in six to ten weeks. A hungry animal hides at the back of its pen, so it draws a quarter fewer people, and it wears its fence at twice the rate. While any animal is hungry the park's name stops growing. A starving one is likely to fall sick. An animal that has just eaten will not eat again.
 
@@ -104,7 +104,7 @@ If the till cannot pay for an animal, a fence or a pen, the top of the page says
 
 Cash, debt, the costs due at the season's end, all the money taken this season, how much of that came from the stalls, what the park is worth, and the park's good name as a number up to 99.
 
-- **TICKET** changes the price of a ticket, $1 to $4. **FAIR** is the price the visitors think fair for what there is to see.
+- **TICKET** changes the price of a ticket, $1 to $4. **FAIR** is the price the visitors think fair for what there is to see: $1 at first, $2 when the animals' draws add up to 64, and $3 at 128. The three cheapest animals come to 63. A fourth earns the $2 ticket, and a full park with the tyrannosaur in it earns the $3 one.
 - **BORROW** and **REPAY** move $500 at a time.
 - **SELL PARK** ends the game: you sell up and take the score card for the park as it stands. It must be chosen twice. The first press of fire turns the line orange, and the second sells. Move the bar away and it is forgotten.
 
@@ -185,7 +185,7 @@ The game ends when the park closes, when the county shuts it, when you sell it, 
 | $0 or more | GETTING BY |
 | $10,000 or more | FINE PARK |
 | $30,000 or more | COUNTY PRIDE |
-| $60,000 or more | WORLD FAMOUS |
+| $60,000 or more, with an animal in all five pens | WORLD FAMOUS |
 
 A park that closed or was shut is ranked by its last year: GONE IN 1925 to GONE IN 1934.
 
@@ -208,15 +208,15 @@ Press fire on the end screen to go back to the title.
 
 ## TIPS
 
-1. One iguanodon pays its way and little more. Borrow early, build the second pen and fill it while the crowds are growing.
+1. One iguanodon pays its way and little more. Fill the park: borrow early, build the next pen and put the cheapest animal you do not have in it, while the crowds are growing.
 2. Feed on your way past. An animal will eat as soon as it is a little hungry, and a fed animal is easy on its fence.
 3. Mend before the fence flashes. Once it flashes you are betting on the week.
 4. When you are at the fences, do them all. The walk out is what costs.
 5. After a storm, look at every fence.
 6. Keep the ticket at the fair price. A dearer ticket pays this week and costs the park's name every week.
-7. Buy in spring, with summer's crowds ahead, never in autumn. And buy nothing big from the middle of 1929: a park that goes into 1930 with a new loan seldom comes out.
-8. In the slump, sell an animal before the till runs short. Half its price is in the till, its wages stop, and the pen can be filled again when the crowds come back.
-9. The tyrannosaur draws little more than the iguanodon and costs thirteen times the wages. It earns its keep at the stalls, as one more animal to see, and only in a good summer.
+7. Borrow a part of what the bank allows, never all of it. Half the limit fills a park. A park that borrows to the limit has nothing left for a thin winter, and nearly always closes.
+8. Keep the park full through the slump. Fewer people come, but they still pay the dearer ticket and still spend at the stalls. A park that sells down to three animals in 1929 ends up worth much less than one that keeps five.
+9. When all five pens have an animal and you can find the money, sell the stegosaur and buy the tyrannosaur. It draws half as many again as any other animal, and it brings the $3 ticket. It is also the hardest on fences: on the hard level, a keeper who falls behind does better without it.
 10. If a meat-eater is out and you are far away, clear the path. A lost week of gate money is cheaper than a visitor hurt.
 11. The wardens cost $400. They are worth it when two animals are out, or when the one that is out is faster than you.
 

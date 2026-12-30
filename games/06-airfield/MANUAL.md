@@ -104,7 +104,8 @@ Press fire afresh where there is no work, and the shed opens. Time stops while a
 | --- | --- |
 | FILL | Orders enough fuel to fill the tank, at $10 a unit, paid for now. The tanker comes in two weeks. The line then reads FUEL ON WAY |
 | PARTS $200 | Orders four boxes of parts. They come in three weeks |
-| HIRE A HAND | $250 a season. He fuels any plane that needs only fuel, a second and a half after it parks. He does not mend or mow. The line becomes LET HAND GO |
+| HIRE $250 | Hires a hand. You pay for this season now, and for the next one as each season ends. He fuels any plane that needs only fuel, a second and a half after it parks. He does not mend or mow. The line becomes LET HAND GO |
+| LET HAND GO | He works to the end of the season he is paid for, and then leaves. Until then the line reads KEEP HAND ON, which costs nothing |
 | BUILD | The list of things to build |
 | SEE BOOKS | The books |
 | BACK TO WORK | Closes the page |
@@ -144,7 +145,7 @@ At the end of each season the costs go out:
 
 - the lease, $300 a season in 1946, rising by $100 a year to $800;
 - the upkeep of everything built;
-- the hand's wages;
+- the hand's wages for the season to come, if you are keeping him;
 - interest of about 3% on the debt.
 
 What the till cannot pay goes on the debt. **If the debt is then over the credit limit, the bank takes the field.**
@@ -171,7 +172,7 @@ The field's worth is the cash, less the debt, plus half of what was spent on bui
 | $18,000 | AIR PARK |
 | $30,000 | AIRPORT |
 
-A keeper who sold the lease is ranked the same way, on the day, but cannot be AIRPORT: that is kept for ten years served.
+A keeper who sold the lease is ranked the same way, on the day, but no higher than FLYING CLUB. AIR PARK and AIRPORT are kept for ten years served.
 
 | Badge | For |
 | --- | --- |
@@ -195,11 +196,11 @@ Press fire on the end screen to go back to the title.
 3. Mend first. A mended plane still has to be fuelled before its stay runs out.
 4. Mow when no plane is waiting. In summer that means every two or three weeks.
 5. Build parking places before anything else. A long runway with two places to park earns little.
-6. Hire the hand when you have four places or more. You cannot reach six planes and the runway on your own.
+6. Hire the hand when you have four places or more. You cannot reach six planes and the runway on your own. Hire early in a season, because you pay for all of it, and let him go in autumn if winter looks quiet.
 7. Hangars pay only when planes park in them, and planes park from the left. Build them once the apron is busy.
 8. Keep a season's costs in the till before you build. The costs come whether planes do or not.
 9. Stop building in 1950 and pay the debt down. The lean years are at their worst in 1953, and the flying never comes all the way back.
-10. A paved runway costs $1,000 a season to keep. In a lean year the liners may not cover it.
+10. A paved runway costs $1,000 a season to keep. On easy and normal it pays once the places and the bigger tank are there. On hard, paving with a big loan often loses the field.
 
 ## SMALL FIELDS AFTER THE WAR
 
