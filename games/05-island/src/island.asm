@@ -720,6 +720,13 @@ SndMode .byte 0,  0,  0,  1,  1,  2,  0,  2
 ; ------------------------------------------------------------ the rules
 ; Each routine is the Python method named beside it.
 
+; Fresh8: a random number that owes nothing to the last one: seven
+; steps of the generator (FRESH). One step only moves the bits along.
+; Keeps X and Y.                                              (fresh8)
+Fresh8
+        REPEAT FRESH-1
+        jsr Rand8
+        REPEND
 ; Rand8: the next random number in A. Keeps X and Y.          (rand8)
 Rand8
         lsr Rand+1
@@ -1093,7 +1100,7 @@ Under
         jmp Sfx
 .hit    cpy #BOAT
         beq .wreck              ; a boat is always lost to it
-        jsr Rand8
+        jsr Fresh8
         cmp #STORM_HIT
         bcs .rts
 .wreck  lda SC_R+SFLAG,x
@@ -1114,7 +1121,7 @@ Weather
         clc
         adc Season
         tax
-        jsr Rand8
+        jsr Fresh8
         cmp StormTab,x
         bcs .rain
         lda #2
@@ -1123,7 +1130,7 @@ Weather
         bcs .rts
         lda #1
 .make   sta Cloud
-        jsr Rand8
+        jsr Fresh8
         sta T0
         and #$7F
         ldy #ROWS

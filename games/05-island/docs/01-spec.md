@@ -1,11 +1,11 @@
 # Island: the rules
 
-**Status, 2026-12-30:** a whole game on a cartridge, `src/island.asm`, in an early build, held to this file's rules. The rules were written and tuned with code players only, and changed on 2026-12-30 to take out two tricks ([below](#two-tricks-taken-out-2026-12-30)). Every number here is a starting point.
+**Status, 2026-12-30:** a whole game on a cartridge, `src/island.asm`, in an early build, held to this file's rules. The rules were written and tuned with code players only, and changed on 2026-12-30 to take out two tricks ([below](#two-tricks-taken-out-2026-12-30)) and to let the storms reach every row ([below](#storms-that-missed-two-rows-2026-12-30)). The storms' new cartridge is a test, and the game's page has the one before it. Every number here is a starting point.
 
 The rules are `sims/island_model.py`. That file is the authority: where this page and the file differ, the file is right. The cartridge is held to it step by step, as the other Keepers cartridges are held to theirs.
 
 ```
-make test       twelve checks on the rules
+make test       thirteen checks on the rules
 make balance    how nineteen kinds of code player get on
 make run        the cartridge, in Stella
 make compare    the cartridge beside the Python rules, tick by tick
@@ -51,12 +51,12 @@ On the cartridge, fire does the work that is waiting at the square, mending firs
 
 ## Weather
 
-One cloud at a time. Each week, if the sky is clear, a cloud may come. It crosses one row from one shore to the other, from either side, 16 ticks over each square.
+One cloud at a time. Each week, if the sky is clear, a cloud may come. It crosses one row from one shore to the other, 16 ticks over each square. Any of the five rows is as likely as another, and so is either side.
 
 | | Spring | Summer | Autumn | Winter |
 | --- | --- | --- | --- | --- |
 | Chance of rain in a week, of 256 | 112 | 64 | 96 | 64 |
-| Chance of a storm in a week, of 256 | 4 | 8 | 24 | 16 |
+| Chance of a storm in a week, of 256 | 4 | 7 | 20 | 14 |
 
 Both chances are multiplied by the year's figure for the level, in quarters. On the normal level the storms are 4, 4, 4, 4, 4, 5, 10, 12, 10, 6 for the ten years, and the rain is 4, 4, 4, 4, 4, 4, 2, 2, 2, 4.
 
@@ -73,7 +73,7 @@ Once a week:
 1. The people eat a quarter of their number in food. If the stores are short, the stores are emptied, the mood falls by 4 and one person leaves.
 2. If there are more people than room, the mood falls by 1. There is room for 12 in the camp and 12 more in each block of houses, to 99.
 3. The mood rises by 1 in a week when the people are fed and housed, by 1 more if there is a clinic, and moves with the tax.
-4. If the people are fed, there is room, and the mood is 40 or more, one more person may come: a chance of 1 in 4.
+4. If the people are fed, there is room, and the mood is 40 or more, one more person may come: a chance of about 1 in 6. (`GROW_CHANCE` says 1 in 4. [Why it is less](#storms-that-missed-two-rows-2026-12-30).)
 
 | Tax | A head, a season | Mood each week |
 | --- | --- | --- |
@@ -126,21 +126,21 @@ Twenty games each. "In place" means still governor at the end of 1729. The rank 
 | Player | Easy | Normal | Hard |
 | --- | --- | --- | --- |
 | Does nothing | 0 | 0 | 0 |
-| Stands at the farm and gathers | 13, rank 0.1 | 13, rank 0.0 | 0 |
-| Builds nothing, hires hands | 20, rank 0.0 | 18, rank 0.0 | 0 |
-| Four buildings, no hands | 20, rank 1.1 | 15, rank 1.3 | 19, rank 0.2 |
-| Eight buildings, hands | 20, rank 1.9 | 16, rank 1.7 | 12, rank 1.7 |
-| Careful: builds as money allows, only food from 1725, fair tax | 20, rank 3.8 | 20, rank 3.2 | 19, rank 1.8 |
-| Careful, stops at sixteen buildings | 20, rank 2.8 | 20, rank 2.5 | 9, rank 2.4 |
-| Careful, never mends | 9, rank 1.2 | 6, rank 0.0 | 0 |
-| Careful, no hands | 20, rank 3.8 | 20, rank 3.8 | 20, rank 3.1 |
-| Careful, low tax all through | 20, rank 0.0 | 20, rank 0.0 | 0 |
+| Stands at the farm and gathers | 17, rank 0.4 | 17, rank 0.0 | 0 |
+| Builds nothing, hires hands | 20, rank 0.0 | 20, rank 0.0 | 0 |
+| Four buildings, no hands | 18, rank 1.2 | 9, rank 1.3 | 14, rank 0.8 |
+| Eight buildings, hands | 20, rank 1.9 | 15, rank 1.9 | 7, rank 1.7 |
+| Careful: builds as money allows, only food from 1725, fair tax | 20, rank 3.4 | 20, rank 3.1 | 19, rank 1.3 |
+| Careful, stops at sixteen buildings | 20, rank 2.9 | 20, rank 2.6 | 16, rank 2.1 |
+| Careful, never mends | 6, rank 1.5 | 3, rank 0.0 | 0 |
+| Careful, no hands | 20, rank 3.8 | 20, rank 3.7 | 20, rank 2.7 |
+| Careful, low tax all through | 20, rank 0.1 | 18, rank 0.0 | 0 |
 | Careful, high tax all through | 0 | 0 | 0 |
-| Careful, asks for a high tax at a mood of 80, low under 50 | 20, rank 4.0 | 20, rank 4.0 | 19, rank 3.6 |
+| Careful, asks for a high tax at a mood of 80, low under 50 | 20, rank 4.0 | 19, rank 3.9 | 19, rank 3.4 |
 | Careful, no tax | 0 | 0 | 0 |
-| Workshops before food | 20, rank 3.9 | 20, rank 3.0 | 16, rank 0.9 |
-| Greedy: borrows nearly to $12,000 | 20, rank 3.9 | 20, rank 3.2 | 5, rank 1.8 |
-| Timid: borrows nothing more | 20, rank 3.5 | 20, rank 2.7 | 14, rank 0.3 |
+| Workshops before food | 20, rank 3.6 | 20, rank 3.4 | 19, rank 1.2 |
+| Greedy: borrows nearly to $12,000 | 20, rank 3.8 | 19, rank 3.4 | 9, rank 2.3 |
+| Timid: borrows nothing more | 20, rank 3.6 | 20, rank 3.2 | 15, rank 0.3 |
 
 What this says:
 
@@ -175,7 +175,7 @@ What changed:
 
 The hand's first wage goes on the debt if the till is empty, as mending does. The houses and the hard level's loan are there to give back some of what the workshops lost, so that an honest player keeps most of what they had before. The ranks are as they were.
 
-The middle worth of the games kept, and how many of twelve were kept, for players in `plans.py`. They walk to every page, as a person must:
+The middle worth of the games kept, and how many of twelve were kept, for players in `plans.py`. These are from before the storms were mended ([the next section](#storms-that-missed-two-rows-2026-12-30)). They walk to every page, as a person must:
 
 | Player | Easy, before | Easy, now | Normal, before | Normal, now | Hard, before | Hard, now |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -203,10 +203,64 @@ A varied island is now the best way to play: farms, boats, houses, a few worksho
 
 What is still open:
 
-- Four sea walls built in 1724 or 1725 pay for themselves on normal, and cost about $1,000 more than they save on hard. Built in 1721, when money is short, they are a loss of $3,000 to $7,000. They stop about one wreck in five.
+- (Before the storms were mended. See the next section for walls now.) Four sea walls built in 1724 or 1725 pay for themselves on normal, and cost about $1,000 more than they save on hard. Built in 1721, when money is short, they are a loss of $3,000 to $7,000. They stop about one wreck in five.
 - A clinic is worth a few thousand dollars at most.
 - A very slow player lost 3 games in 12 on normal, where none were lost before. With a high tax set and the stores empty, the mood can fall from 80 to 0 inside a season, and the tax cannot be cut until the next. A very slow player who never asks for a high tax with less than six weeks' food in the stores kept all of 40 games on normal, against 34 of 40 for one who looks only at the mood.
 - Pulling buildings down in the last weeks saves the last season's upkeep, a thousand dollars or so, and costs the EVERY KIND badge.
+
+## Storms that missed two rows, 2026-12-30
+
+Found while the game's report page was being made: in 600 games no storm crossed the fourth row or the fifth, and hardly any rain did. A sea wall there never met a storm, and a boat there was safe.
+
+The random numbers come from a shift register, and a number drawn straight after another is mostly the same bits moved along by one. A cloud comes when the number is low, so the next number, which says which row it crosses, was low too. *Airfield* had the same fault. The cure is the same: `fresh8` steps the register seven times before each of the weather's three numbers, which are whether a cloud comes, its row and side, and whether it breaks what it is over.
+
+What the draws gave in a hundred games a level, with a governor who builds every kind:
+
+| | Meant | Before | Now |
+| --- | --- | --- | --- |
+| Storms along each of the five rows, normal | 20 in 100 | 51, 21, 28, 0, 0 | 21, 20, 20, 22, 17 |
+| Rain along each of the five rows, normal | 20 in 100 | 39, 49, 12, 0, 0 | 20, 21, 19, 20, 20 |
+| Clouds from the west | 50 in 100 | 51 | 50 |
+| Broken when a storm passes over, not boats | 37.5 in 100 | 34 | 37 |
+| The same, on the first and the third square of land it comes to, normal | 37.5 in 100 | 43 and 23 | 39 and 38 |
+| Storms a game: easy, normal, hard | as the table says | 22, 28, 35, where the table meant 26, 32, 38 | 23, 27, 33, as the table says |
+
+**The storms' chances were turned down a little to match**, from 4, 8, 24 and 16 to 4, 7, 20 and 14 of 256. With the old chances and the fault mended there were between a tenth and a fifth more storms than in the game that had been played, and every island ended $2,000 to $4,500 poorer. The table had always asked for that many, and the fault had kept some of them away. Now there are about as many as there were. No other number was changed.
+
+**One draw was left as it is.** Whether somebody comes to live on the island is also drawn one step after the last number. In a week with a clear sky the last number was high, so this one is likely to be. `GROW_CHANCE` says 1 in 4, and it comes out at 17.5 in 100, about 1 in 6. Mended, there are about 80 people on the island after five years and not 62, and it ends worth $14,000 to $17,000 more on every level. That is another game. To tidy it without changing the game, draw it with `fresh8` and make `GROW_CHANCE` 45.
+
+The middle worth in a hundred games of each plan, and how many of the hundred were kept. The games are the same hundred seeds on every row, and the plans are those of `plans.py`:
+
+| Plan | Easy, before | Easy, now | Normal, before | Normal, now | Hard, before | Hard, now |
+| --- | --- | --- | --- | --- | --- | --- |
+| A varied island, tax by the mood | $52,020 (100) | $53,300 (100) | $44,380 (96) | $46,720 (98) | $30,180 (93) | $31,320 (97) |
+| The same, and never a high tax with under six weeks' food | $52,340 (100) | $52,200 (100) | $44,160 (100) | $45,860 (100) | $27,300 (100) | $32,480 (100) |
+| Varied, slow | $51,550 (100) | $52,770 (99) | $41,970 (95) | $45,020 (97) | $23,390 (93) | $25,080 (92) |
+| Varied, fair tax all through | $31,040 (100) | $32,960 (100) | $24,320 (100) | $26,700 (100) | $10,910 (86) | $12,960 (88) |
+| Varied, no hands | $59,160 (100) | $60,140 (100) | $51,660 (96) | $52,860 (96) | $33,820 (96) | $35,930 (90) |
+| Number 72 of the hunt | $55,980 (100) | $58,220 (99) | $42,160 (98) | $48,000 (98) | $27,840 (90) | $32,360 (98) |
+| Number 143 of the hunt | $50,350 (91) | $54,200 (93) | $38,580 (94) | $42,460 (93) | $25,120 (80) | $30,300 (82) |
+| Varied, no sea walls | $53,920 (100) | $52,760 (100) | $44,250 (97) | $44,700 (99) | $29,520 (95) | $28,910 (96) |
+| Farms, houses, boats and workshops, and four walls | $55,500 (100) | $59,240 (99) | $41,020 (97) | $44,490 (99) | $16,440 (88) | $21,310 (95) |
+| Farms, houses and workshops, and ten walls | $57,420 (100) | $58,760 (100) | $41,000 (97) | $44,320 (93) | $18,240 (83) | $21,620 (85) |
+| Varied, no boats | $53,360 (85) | $52,420 (88) | $41,640 (77) | $44,120 (88) | $19,850 (93) | $21,480 (80) |
+| Houses and workshops, boats for food | $44,460 (100) | $46,760 (99) | $34,090 (97) | $38,280 (98) | $16,330 (97) | $21,620 (98) |
+| Houses and workshops, farms for food | $52,590 (96) | $55,430 (91) | $37,260 (99) | $41,440 (93) | $15,800 (85) | $18,250 (81) |
+| Ten boats, houses and eleven workshops | $47,240 (99) | $51,980 (100) | $37,580 (98) | $42,940 (99) | $20,100 (98) | $25,330 (99) |
+| Varied, but one farm | $39,190 (99) | $40,900 (98) | $31,820 (99) | $33,020 (100) | $17,290 (99) | $21,400 (96) |
+| Varied, no workshops | $40,890 (100) | $43,160 (100) | $34,090 (99) | $36,000 (96) | $21,400 (97) | $26,550 (99) |
+| Varied, no clinic | $49,540 (100) | $50,260 (100) | $41,090 (98) | $44,000 (99) | $28,420 (96) | $30,410 (98) |
+| Workshops first, nine of them | $32,440 (100) | $33,580 (100) | $24,410 (100) | $25,350 (100) | $9,080 (96) | $10,620 (99) |
+| Varied, mood and stores, never mends | $20,960 (81) | $8,810 (77) | $10,800 (65) | $2,400 (45) | $2,540 (17) | $1,840 (6) |
+
+What this says:
+
+- **The game is worth what it was.** Five hundred games a level of the plan in the second row came to $53,840, $45,545 and $29,900 before, and to $52,240, $44,960 and $31,225 now. Buildings broken went from 29, 37 and 52 a game to 27, 35 and 43.
+- **A varied island is still the best way to play.** Of 200 made-up plans on each level, played twice, the best four were played on twelve new games, and the best two of those on the hundred games above. Number 72 is a varied island too: seven farms, six boats, six blocks of houses, six workshops, two walls and a clinic. It has no hands, and belongs beside the varied island without hands.
+- **Farms, boats, houses, a few workshops and a clinic** is still the shape of the best island with hands. On easy three simpler plans are worth $2,000 to $6,000 more than the first row: the ones with four walls, with ten walls, and with farms only for food. They were before, too. On normal and hard none of them is.
+- **Sea walls pay a little now.** Four of them cost $1,600 and stopped nothing in the two lower rows before. Left out of the good governor's island, in sixty games a level with the same weather, that came to $470 more on easy, $120 less on normal and $2,900 less on hard. Before it was $440 more, $1,060 more and $430 less.
+- **Boats still have their use.** Without them the varied island is worth about the same on easy, $2,600 to $3,500 less on normal and about $10,000 less on hard. A boat is no longer safe on any shore.
+- **Leaving things broken costs more than it did**, because every row is hit now. The varied governor who never mends lasted in 65 games of a hundred on normal, and now in 45.
 
 ## Left out for now
 

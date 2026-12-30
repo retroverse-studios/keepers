@@ -70,9 +70,11 @@ RANK_WORTH = [0, 0, 15000, 30000]   # ...and by what the island is worth: a rank
 RANKS = ["IN THE RED", "OUTPOST", "VILLAGE", "TOWN", "FREE PORT"]
 CONTENT = 75                # the mood for the CONTENT badge
 
+FRESH = 7                   # steps of the generator to a draw that must owe nothing to the last
+
 # Rain and storms by season, as chances of 256 each week that the sky is clear.
 RAIN_CHANCE = [112, 64, 96, 64]
-STORM_CHANCE = [4, 8, 24, 16]
+STORM_CHANCE = [4, 7, 20, 14]
 LEVELS = [
     #        cash   credit   the storms each year, in quarters      the rain, in quarters          the Company's due
     dict(name="EASY", cash=2500, credit=12000, storm=[3, 3, 4, 4, 4, 4, 8, 9, 8, 5],
@@ -135,6 +137,13 @@ class Island:
         r = (r >> 1) ^ (0xB400 if r & 1 else 0)
         self.rand = r
         return (r ^ (r >> 8)) & 0xFF
+
+    def fresh8(self):
+        """A number that owes nothing to the one before it. One step only moves the bits along, so after a low
+        number (a storm is coming) the next is low too: with single steps no storm ever crossed the last two rows."""
+        for _ in range(FRESH - 1):
+            self.rand8()
+        return self.rand8()
 
     def _pay(self, amount):
         """Running costs come from the till, and go on the debt when it is empty."""
@@ -410,7 +419,7 @@ class Island:
             self.broken[sq] = True
             self.cloud = 0
             return
-        if k == BOAT or self.rand8() < STORM_HIT:    # a boat is always lost to it
+        if k == BOAT or self.fresh8() < STORM_HIT:    # a boat is always lost to it
             self.broken[sq] = True
             self.grow[sq] = 0
             self.wrecks += 1
@@ -422,14 +431,14 @@ class Island:
         year, s = self.season // 4, self.season % 4
         storm = min(255, STORM_CHANCE[s] * self.L["storm"][year] // 4)
         rain = RAIN_CHANCE[s] * self.L["rain"][year] // 4
-        r = self.rand8()
+        r = self.fresh8()
         if r < storm:
             self.cloud = 2
         elif r < storm + rain:
             self.cloud = 1
         else:
             return
-        r = self.rand8()
+        r = self.fresh8()
         self.cloud_row = (r & 0x7F) * ROWS >> 7
         self.cloud_dir = 1 if r & 0x80 else -1
         self.cloud_col = 0 if self.cloud_dir == 1 else COLS - 1
@@ -454,6 +463,8 @@ class Island:
         self._mood(TAX_MOOD[self.tax] + (1 if fed and not crowded else 0)
                    + (1 if self.count(CLINIC) else 0))
         if fed and self.people < self.room() and self.mood >= GROW_MOOD:
+            # Not a fresh number, so the chance is not GROW_CHANCE's 1 in 4 but about 1 in 6: after a week with no
+            # cloud the last number was high, and this one is likely to be. The game was tuned and played with it so.
             if self.rand8() < GROW_CHANCE:
                 self.people += 1
         if self.mood == 0:

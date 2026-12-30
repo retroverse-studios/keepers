@@ -95,8 +95,8 @@ import island_model as F        # noqa: E402
 GAME, MOST = "I", 183
 LETTERS = "0123456789ABCDEFGHIJKLMNOPQRSTUV"
 ENDS = {"recalled": 0, "survived": 1, "resigned": 2, "sent home": 3}
-EDITION = 1
-EDITIONS = {1: "26714dda2de65cb0"}
+EDITION = 2             # 2 since 30 December 2026: storms cross every row, and their chances are a little less
+EDITIONS = {1: "26714dda2de65cb0", 2: "dec01755d07fe35e"}
 MAKERS = (F.FARM, F.BOAT, F.WORKSHOP)
 LAND, SHORE = (F.FARM, F.HOUSES, F.WORKSHOP, F.CLINIC), (F.BOAT, F.WALL)
 

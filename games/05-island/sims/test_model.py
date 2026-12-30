@@ -110,6 +110,32 @@ def test_weather():
     assert g.count(BOAT) == 0
 
 
+def test_storms_go_everywhere():
+    """Clouds of both kinds cross every row, from both sides, as often as each other, and as often as they are meant to."""
+    g, seen, hits = Island(1), {}, [0, 0]
+    g.season, weeks = 6, 40000                                  # an autumn on the normal level
+    for _ in range(weeks):
+        g.kind = [NO_KIND] * SQUARES
+        g.cloud = 0
+        g._weather()
+        if g.cloud:
+            at = g.cloud, g.cloud_row, g.cloud_dir
+            seen[at] = seen.get(at, 0) + 1
+        if g.cloud == 2:                                        # a farm on every square of land, and no walls
+            g.kind, g.broken = [FARM] * SQUARES, [False] * SQUARES
+            while g.cloud:
+                g._cloud()
+            row = g.broken[at[1] * COLS:at[1] * COLS + COLS]
+            hits = [hits[0] + sum(row), hits[1] + COLS - 1]     # the first square was bare when it came
+    for cloud, chance in ((1, RAIN_CHANCE[2]), (2, STORM_CHANCE[2])):
+        n = sum(v for k, v in seen.items() if k[0] == cloud)
+        assert abs(n / weeks * 256 / chance - 1) < .05, "as often as the table says"
+        for row in range(ROWS):
+            assert abs(sum(seen[cloud, row, d] for d in (1, -1)) / n - 1 / ROWS) < .03, "every row alike"
+        assert abs(sum(seen[cloud, row, 1] for row in range(ROWS)) / n - .5) < .03, "both sides alike"
+    assert abs(hits[0] / hits[1] - STORM_HIT / 256) < .02, "and three things in eight are broken"
+
+
 def test_mend():
     g = clear(Island(1))
     g.broken[START_FARM] = True
