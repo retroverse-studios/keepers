@@ -118,7 +118,7 @@ Under the menu is the rate of tax you have chosen. **A new rate starts with the 
 
 ## WEATHER
 
-There is one cloud at a time. It comes in from either shore and crosses one row, a square at a time. A short note sounds when one arrives.
+There is one cloud at a time. It comes in from either shore and crosses one row, a square at a time. Any row is as likely as another. A short note sounds when one arrives.
 
 - **Rain** helps the farms it passes over and does nothing else.
 - **A storm** breaks what it passes over: a boat always, anything else about three times in eight. A broken farm, boat or workshop also loses what it had made.
@@ -209,12 +209,12 @@ Press fire on the end screen to go back to the title.
 3. Each block of houses needs about one more farm to feed it.
 4. Fill the stores in autumn. The farms give nothing all winter, and the people eat the same.
 5. Boats do not care about the rain. Have some before 1726.
-6. A boat on a shore the storms reach will be wrecked sooner or later. A wall at the other end of its row protects it from one side only.
-7. Hire hands for the squares furthest from where you mostly stand.
+6. A boat will be wrecked sooner or later, whichever shore it is on. A wall at the other end of its row protects it from one side only.
+7. Hire hands only for squares more than two steps from the middle, and gather the near ones yourself.
 8. After a storm, walk its row. Broken houses crowd the people, and a broken farm feeds nobody.
-9. Ask for the high tax when the mood is 80 or more and the stores hold six weeks' food. Without a clinic, a season of it takes 13 to 26 points off the mood, and you cannot stop it before the season ends. Go back to fair, or low, before the mood is under 50.
+9. Ask for the high tax whenever the mood is 80 or more. Without a clinic, a season of it takes 13 to 26 points off the mood, and you cannot stop it before the season ends. Go back to fair, or low, before the mood is under 50.
 10. The mood falls fast when people are hungry, and the game ends at 0. A lower tax does not help until the next season. Food does, so gather, and build boats.
-11. A clinic lifts the mood by 1 every week. With one, and everybody fed and housed, the high tax takes nothing off the mood.
+11. A clinic lifts the mood by 1 every week. With one, and everybody fed and housed, the high tax takes nothing off the mood. The clinic costs about what it brings in.
 
 ## COMPANIES AND ISLANDS
 
