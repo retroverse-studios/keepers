@@ -63,9 +63,9 @@ You do one job at a time and cannot stop one once it has begun.
 | --- | --- | --- | --- | --- | --- | --- |
 | Farm | 1720 | $800 | Land | Makes 20 food | $50 | $50 |
 | Boat | 1720 | $600 | Shore | Makes 10 food | $50 | $50 |
-| Houses | 1720 | $1,000 | Land | Room for 12 people | | $50 |
-| Workshop | 1721 | $2,000 | Land | Makes $250 | $100 | $100 |
-| Sea wall | 1721 | $1,200 | Shore | Stops a storm | | $100 |
+| Houses | 1720 | $1,000 | Land | Room for 12 people | | None |
+| Workshop | 1721 | $2,500 | Land | Makes $120 | $50 | $100 |
+| Sea wall | 1721 | $400 | Shore | Stops a storm | | None |
 | Clinic | 1722 | $3,000 | Land | Lifts the mood every week | | $200 |
 
 A farm, boat or workshop is ready about five weeks after it was last gathered, and spoils about two and a half weeks after that.
@@ -95,7 +95,7 @@ Press fire afresh at a square with no work waiting, and its page opens. Time sto
 
 | Line | What it does |
 | --- | --- |
-| HIRE A HAND | A hand gathers the moment the building is ready, so nothing spoils there. He is paid every season. He does not mend: that is still your walk. You can hire one hand for every eight people. The line becomes LET HAND GO. At houses, a wall or a clinic it reads NO HANDS |
+| HIRE A HAND | A hand gathers the moment the building is ready, so nothing spoils there. He is paid a season's wage when you hire him, on the debt if the till is empty, and another at the end of each season you keep him. He does not mend: that is still your walk. You can hire one hand for every eight people. The line becomes LET HAND GO. At houses, a wall or a clinic it reads NO HANDS |
 | SELL | Pulls the building down for half what it cost, or for nothing if it is broken |
 | SEE BOOKS | The books |
 | BACK TO WORK | Closes the page |
@@ -104,13 +104,15 @@ Press fire afresh at a square with no work waiting, and its page opens. Time sto
 
 ![The books](../../site/island/pictures/books.png)
 
-The books show the cash, the debt, what this season will cost, the tax that will come in, the hands you could still hire, and what the island is worth.
+The books show the cash, the debt, what this season will cost, the tax that will come in at the season's end, the hands you could still hire, and what the island is worth.
+
+Under the menu is the rate of tax you have chosen. **A new rate starts with the next season**, so a line under it says when: TAX HIGH $50, FROM SUMMER. If there is no such line, the rate is the one the people live under now.
 
 | Line | What it does |
 | --- | --- |
 | BORROW $500 | Up to the credit limit |
 | REPAY $500 | |
-| TAX | Each press moves to the next rate: none, low, fair, high, and round again |
+| TAX | Each press moves to the next rate: none, low, fair, high, and round again. You can change your mind until the season ends |
 | GO BACK | Back to the square's page |
 | RESIGN | Gives up the post and ends the game. Choose it twice: the first time the line turns orange |
 
@@ -135,7 +137,7 @@ Once a week:
 - If there are more people than room, the mood falls. There is room for 12 in the camp, and 12 more in each block of houses that is standing.
 - When the people are fed and there is room, another may arrive, as long as the mood is 40 or more.
 
-**The mood** runs from 0 to 99 and starts at 60. It rises by 1 in a week when all are fed and housed, and by 1 more if the island has a clinic. The tax moves it too:
+**The mood** runs from 0 to 99 and starts at 60. It rises by 1 in a week when all are fed and housed, and by 1 more if the island has a clinic. The tax moves it too, every week of the season it is charged in:
 
 | Tax | A head, a season | Mood each week |
 | --- | --- | --- |
@@ -148,11 +150,11 @@ Under a mood of 25 the hired hands stop work. **At 0 the people send you home, a
 
 ## MONEY
 
-At the end of each season the tax comes in, and then the costs go out:
+At the end of each season the tax comes in, at the rate the people have lived under since the season began, and then the costs go out:
 
 - the Company's due, $200 a season in 1720, rising to $600 by 1724 (on the hard level, $300 rising to $700);
-- the wages of each hand;
-- the upkeep of each building, broken or not;
+- the wages of each hand (his first was paid when you hired him);
+- the upkeep of each building that has any, broken or not;
 - interest of about 3% on the debt.
 
 What the till cannot pay goes on the debt. **If the debt is then over the credit limit, the Company recalls you.**
@@ -163,7 +165,7 @@ Buildings must be paid for from the till, so to build on credit you borrow first
 | --- | --- | --- | --- |
 | Easy | $2,500 | $12,000 | Farms at three-quarters for two years and half for one; twice the storms |
 | Normal | $1,500 | $12,000 | Farms at half for three years; two and a half to three times the storms |
-| Hard | $1,000 | $6,000 | Farms slow from 1725, and at a quarter in 1727; three times the storms and more |
+| Hard | $1,000 | $8,000 | Farms slow from 1725, and at a quarter in 1727; three times the storms and more |
 
 ## THE END
 
@@ -210,9 +212,9 @@ Press fire on the end screen to go back to the title.
 6. A boat on a shore the storms reach will be wrecked sooner or later. A wall at the other end of its row protects it from one side only.
 7. Hire hands for the squares furthest from where you mostly stand.
 8. After a storm, walk its row. Broken houses crowd the people, and a broken farm feeds nobody.
-9. When the mood is at 99 the high tax costs nothing for a while. Watch it, and go back to fair before 40.
-10. When the stores are empty, drop the tax. The mood falls fast when people are hungry, and the game ends at 0.
-11. A clinic pays for a tax one step higher, for ever.
+9. Ask for the high tax when the mood is 80 or more and the stores hold six weeks' food. Without a clinic, a season of it takes 13 to 26 points off the mood, and you cannot stop it before the season ends. Go back to fair, or low, before the mood is under 50.
+10. The mood falls fast when people are hungry, and the game ends at 0. A lower tax does not help until the next season. Food does, so gather, and build boats.
+11. A clinic lifts the mood by 1 every week. With one, and everybody fed and housed, the high tax takes nothing off the mood.
 
 ## COMPANIES AND ISLANDS
 
