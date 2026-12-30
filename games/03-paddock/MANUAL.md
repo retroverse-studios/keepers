@@ -21,7 +21,7 @@ Your job is to still be open on the last day of 1934.
 
 ## GETTING STARTED
 
-1. Put the cartridge in and switch on. On a flash cartridge or in an emulator, the file is `park.bin`. It is a 32K cartridge with a Superchip (type F4SC) for NTSC consoles.
+1. Put the cartridge in and switch on. On a flash cartridge or in an emulator, the file is `park.bin`. It is a 32K cartridge with memory of its own (type 3E) for NTSC consoles.
 2. Plug a joystick into the left port.
 3. On the title screen, push the stick **up or down** to choose a line and **left or right** to change it:
    - **LEVEL**: easy, normal or hard. SELECT also changes it.
@@ -198,7 +198,37 @@ A park that closed or was shut is ranked by its last year: GONE IN 1925 to GONE 
 
 A park you sold is ranked the same way, by what it was worth on the day, but it cannot be WORLD FAMOUS: that is kept for a park that lasted the ten years. Selling in 1928, before the slump, is a fair way to play. So is staying.
 
-Press fire on the end screen to go back to the title.
+Under them is a menu. Push the stick **up or down** to choose, and press **fire**:
+
+| Line | What it does |
+| --- | --- |
+| REPORT CODE | Shows the report of your park as a square code |
+| PLAY AGAIN | Back to the title screen |
+
+## THE REPORT ON YOUR PHONE
+
+Choose REPORT CODE and wait about four seconds while the code settles. Point your phone's camera at it and open the address it finds. Fire goes back to the end screen, and you can look at the code again.
+
+![The code](../../site/paddock/pictures/code.png)
+
+The code above works. It is from a game a program played.
+
+The report opens as the poster of a county park. It has:
+
+- the five pens with ten years along them: which animal stood in each, its fence, and when one got out;
+- the takings of every season, against the costs;
+- what each animal brought in, and what it cost to feed and keep;
+- the till, the loan and the park's name;
+- what is worth another look;
+- a day book of the ten years in words.
+
+You can give the park a name, save the report, print it or keep it as a PDF. Saved parks can be sorted and compared.
+
+The code holds the game and nothing about you. The cartridge packs the whole report into the address, after the #, and that part is never sent to the site. A report you save stays in your own browser.
+
+After a long and busy game, not everything fits. Then the till, the loan and the name are shown for every second year, and after that the better fences and the first seasons are left out. The report says so when that happens.
+
+You can look at [eight finished games](https://reports.retroverse.studio/paddock/samples.html), and read [*Eight Parks*](https://keepers.retroverse.studio/paddock/eight-parks.html), the strategy guide made from them.
 
 ## CONSOLE SWITCHES
 
@@ -242,7 +272,7 @@ The Atari 2600 was built in 1977 to play bat-and-ball and tank games. It has 128
 
 **The queue.** The people at the gate are the same two sprites once more, each drawn up to three times by a setting the console has for the purpose.
 
-**Memory.** The cartridge holds a Superchip, a part Atari used in some of its own later cartridges, which adds 128 bytes. The picture's plan for each band lives there.
+**Memory.** This cartridge brings 4,096 bytes more. Its type, 3E, is one the 2600's own programmers worked out, many years after the console was new. The game itself needs 128 of them, and the picture's plan for each band lives there. The rest are for the report: the notes it takes as you play, and the code.
 
 **Sums.** The 6507 processor cannot multiply. The week's gate money needs several multiplications, each done by adding and shifting. The rules are done a slice at a time in the gaps before and after each picture, so the picture never has to wait for them.
 

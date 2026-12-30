@@ -28,14 +28,14 @@ None of these is a remake. Each takes a kind of game (city builder, park builder
 
 The reasons are in [`docs/decisions.md`](docs/decisions.md).
 
-- One cartridge each, 32K with a Superchip (type F4SC). No ARM chip. Arcade is type 3E, with 4K of memory, since it began to make a report of the finished game. The others are to follow.
+- One cartridge each, 32K with a Superchip (type F4SC). No ARM chip. Arcade and Paddock are type 3E, with 4K of memory, since they began to make a report of the finished game. The others are to follow.
 - A small world drawn in horizontal bands, one colour to a band, in fine detail.
 - A Python version of each game first. The cartridge is then checked against it.
 - Shared code lives in [`shared/`](shared/README.md), and is moved there only once a second game needs it.
 
 ## The report of a finished game
 
-Arcade ends with a QR code that opens a report of the game on a phone, at [reports.retroverse.studio/arcade](https://reports.retroverse.studio/arcade/). `games/01-arcade/tools/report.py` says what the code holds. The page, and [*Eight Arcades*](https://keepers.retroverse.studio/arcade/eight-arcades.html), the strategy guide made from eight simulated games, are made in the [`reports`](https://github.com/retroverse-studios/reports) repo; do not edit `site/arcade/eight-arcades.*` here.
+Arcade and Paddock end with a QR code that opens a report of the game on a phone, at [reports.retroverse.studio/arcade](https://reports.retroverse.studio/arcade/) and [reports.retroverse.studio/paddock](https://reports.retroverse.studio/paddock/). `tools/report.py` in each game's folder says what the code holds. The pages, and the strategy guides made from eight simulated games each, [*Eight Arcades*](https://keepers.retroverse.studio/arcade/eight-arcades.html) and [*Eight Parks*](https://keepers.retroverse.studio/paddock/eight-parks.html), are made in the [`reports`](https://github.com/retroverse-studios/reports) repo; do not edit `site/arcade/eight-arcades.*` or `site/paddock/eight-parks.*` here.
 
 ## Who made this, and how
 
