@@ -22,10 +22,10 @@ FAR, NEAR_SIDE = 0, 1
 KINDS_TABLE = [
     ("GAS",      0, 1500,  40, 12, 10, 150, 100),
     ("DINER",    0, 2500,  70, 10, 30, 200, 100),
-    ("MOTEL",    0, 4000, 120,  8, 50, 250, 150),
-    ("GARAGE",   1, 3500, 180,  6, 80, 300, 150),
+    ("MOTEL",    0, 3500, 100,  8, 50, 250, 150),
+    ("GARAGE",   1, 3500, 150,  6, 80, 300, 150),
     ("CURIOS",   1, 2000,  50, 12, 20, 150, 100),
-    ("DRIVE-IN", 3, 7000, 100, 16, 50, 350, 300),
+    ("DRIVE-IN", 3, 7000, 160, 16, 50, 350, 300),
 ]
 KINDS = len(KINDS_TABLE)
 NO_KIND = KINDS
@@ -56,6 +56,7 @@ SERVE_TICKS, RESTOCK_TICKS = 6, 12
 SEASON_ROAD = [16, 24, 16, 8]            # spring, summer, autumn, winter
 START_NAME = 128
 SIGNS_MAX, SIGN_COST, SIGN_UPKEEP, SIGN_SHIFT = 3, 1000, 200, 4    # each billboard: a sixteenth more cars
+LONG_STREET, LONG_DRAW = 8, 2            # word gets round of a long street: each building after the eighth draws as two billboards do
 EXIT_YEAR, EXIT_COST = 5, 4000           # the bypass is announced in 1955; an exit sign on it can be paid for
 HOLIDAY = 12                             # chance in 256, each week, that the next is a holiday week
 
@@ -100,6 +101,7 @@ class Town:
         self.wait = [0] * LOTS           # not 0: a car is waiting, and this many ticks more
         self.second = [False] * LOTS     # the car waiting has been served once already, next door
         self.hand = [False] * LOTS       # a hired hand serves here
+        self.let_go = [False] * LOTS     # one was let go here this season: he is still paid at its end
         self.kind[START_LOT], self.stock[START_LOT] = GAS, KINDS_TABLE[GAS][4]
         self.name = START_NAME           # the town's good name, 0 to 255
         self.signs = 0                   # billboards out on the highway
@@ -136,7 +138,8 @@ class Town:
         """How busy the road is this week, 0 to 255."""
         year = (self.L["exit"] if self.exit else self.L["year"])[self.season // 4]
         t = SEASON_ROAD[self.season % 4] * year // 4
-        t += (t >> SIGN_SHIFT) * self.signs
+        long = max(0, LOTS - self.kind.count(NO_KIND) - LONG_STREET)
+        t += (t >> SIGN_SHIFT) * (self.signs + LONG_DRAW * long)
         return min(255, t * 2) if self.holiday else t
 
     def stop_chance(self):
@@ -209,22 +212,29 @@ class Town:
             return False
         self.cash -= cost
         self.kind[lot], self.stock[lot] = kind, KINDS_TABLE[kind][4]
-        self.wait[lot], self.second[lot], self.hand[lot] = 0, False, False
+        self.wait[lot], self.second[lot], self.hand[lot], self.let_go[lot] = 0, False, False, False
         return True
 
     def pull_down(self, lot):
-        """Half the cost back. Not with a car at the door, and not the last one."""
+        """Half the cost back, less a hand's wages for the season. Not with a car at the door, and not the last one."""
         if self.kind[lot] == NO_KIND or self.wait[lot] or sum(k != NO_KIND for k in self.kind) < 2:
             return False
-        self.cash = min(MONEY_MAX, self.cash + resale(self.kind[lot]))
-        self.kind[lot], self.hand[lot] = NO_KIND, False
+        self.cash = min(MONEY_MAX, self.cash + resale(self.kind[lot]) - self.wages(lot))
+        self.kind[lot], self.hand[lot], self.let_go[lot] = NO_KIND, False, False
         return True
 
     def set_hand(self, lot, on):
+        """A hand is paid at the season's end for any season he worked in, all
+        of it or a day. Let go and taken back in one season, he is paid once."""
         if self.kind[lot] == NO_KIND:
             return False
-        self.hand[lot] = on
+        if self.hand[lot] != on:
+            self.hand[lot], self.let_go[lot] = on, not on
         return True
+
+    def wages(self, lot):
+        """What the hand at this lot has coming at the season's end, if there is or was one."""
+        return KINDS_TABLE[self.kind[lot]][6] if self.hand[lot] or self.let_go[lot] else 0
 
     def buy_sign(self):
         if self.signs >= SIGNS_MAX or self.cash < SIGN_COST:
@@ -252,7 +262,7 @@ class Town:
 
     def costs(self):
         """A season's costs: rates, the hands' wages, upkeep, interest."""
-        wages = sum(KINDS_TABLE[k][6] for k, h in zip(self.kind, self.hand) if k != NO_KIND and h)
+        wages = sum(self.wages(lot) for lot in range(LOTS))
         upkeep = sum(KINDS_TABLE[k][7] for k in self.kind if k != NO_KIND) + SIGN_UPKEEP * self.signs
         return (self.L["rates"][self.season // 4], wages, upkeep, (self.debt // 10 >> 5) * 10)
 
@@ -296,7 +306,7 @@ class Town:
         for i in range(LOTS):
             d[f"LKIND+{i}"] = self.kind[i]
             d[f"LWAIT+{i}"] = self.wait[i]
-            d[f"LHAND+{i}"] = int(self.hand[i])
+            d[f"LHAND+{i}"] = 128 if self.hand[i] else int(self.let_go[i])
             if self.kind[i] != NO_KIND:
                 d[f"LSTOCK+{i}"] = self.stock[i]
             if self.wait[i]:
@@ -383,6 +393,7 @@ class Town:
         self.log.append((self.season, self.takings, costs, self.cash, self.debt,
                          sum(k != NO_KIND for k in self.kind), sum(self.hand), self.name))
         self.takings = 0
+        self.let_go = [False] * LOTS
         if self.debt > self.L["credit"]:
             self.over = "closed"
             return

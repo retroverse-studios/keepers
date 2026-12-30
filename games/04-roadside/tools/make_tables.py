@@ -442,7 +442,7 @@ def main():
         c = {"NO_KIND": R.NO_KIND, "PATIENCE": R.PATIENCE, "HAND_TICKS": R.HAND_TICKS, "CHAIN": R.CHAIN,
              "LOST_NAME": R.LOST_NAME, "SOLD_OUT_NAME": R.SOLD_OUT_NAME, "LENGTH": R.LENGTH,
              "ROW_TICKS": R.ROW_TICKS, "SERVE_TICKS": R.SERVE_TICKS, "RESTOCK_TICKS": R.RESTOCK_TICKS,
-             "START_NAME": R.START_NAME, "SIGNS_MAX": R.SIGNS_MAX, "SIGN_COST_T": T(R.SIGN_COST),
+             "START_NAME": R.START_NAME, "SIGNS_MAX": R.SIGNS_MAX, "LONG_STREET": R.LONG_STREET, "SIGN_COST_T": T(R.SIGN_COST),
              "SIGN_UPKEEP_T": T(R.SIGN_UPKEEP), "SIGN_HALF_T": T(R.SIGN_COST // 2),
              "EXIT_YEAR": R.EXIT_YEAR, "EXIT_COST_T": T(R.EXIT_COST), "EXIT_HALF_T": T(R.EXIT_COST // 2),
              "HOLIDAY": R.HOLIDAY, "START_DEBT_T": T(R.START_DEBT), "MONEY_MAX_T": T(R.MONEY_MAX),
@@ -475,7 +475,8 @@ def main():
         table(f, "NeedBase", [0, 6, 12, 18])
         traf = [R.SEASON_ROAD[s % 4] * years[s // 4] // 4
                 for lv in R.LEVELS for years in (lv["year"], lv["exit"]) for s in range(R.SEASONS)]
-        assert max(traf) + (max(traf) >> 4) * R.SIGNS_MAX < 256
+        assert R.LONG_DRAW == 2, "SetRoad doubles by a shift"
+        assert max(traf) + (max(traf) >> 4) * (R.SIGNS_MAX + R.LONG_DRAW * (LOTS - R.LONG_STREET)) < 256
         f.write("\n        ALIGN 256\n")
         table(f, "TrafTab", traf, "the road, by level, exit sign or none, and season")
         table(f, "TrafBase", [R.SEASONS * i for i in range(6)])

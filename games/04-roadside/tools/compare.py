@@ -1,6 +1,7 @@
 """Hold the cartridge to the Python rules, tick by tick.
 
     python3 tools/compare.py [--ticks N] [--seed S] [--level L] [--idle] [--sellat SEASON]
+                             [--plan "a name from sims/plans.py"] [--churn]
 
 A code player walks the Python version's town. The same stick pushes are
 fed to the cartridge in an emulator, and after every tick the cartridge's
@@ -9,14 +10,16 @@ memory must match the Python version's. Every frame must be 262 lines.
 import argparse
 import json
 import os
+import random
 import subprocess
 import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "sims"))
-from road_model import Town, NONE, UP, DOWN, FAR, TICKS_PER_WEEK, WEEKS    # noqa: E402
-from bots import Walker                                                    # noqa: E402
+from road_model import Town, NONE, UP, DOWN, FAR, TICKS_PER_WEEK, WEEKS, NO_KIND    # noqa: E402
+from bots import Pages, Walker                                             # noqa: E402
+from plans import PLANS, Plan                                              # noqa: E402
 
 BUILD = os.path.join(HERE, "..", "build")
 
@@ -39,6 +42,23 @@ def read(record, sym, name):
     return record[addr - 0x80] if addr >= 0x80 else record[128 + addr]
 
 
+class Churner(Plan):
+    """A player who hires and lets go on a whim, several times on one page, and now and then sells the place too."""
+    whim = random.Random(5)
+
+    def visit(self, g):
+        here, whim = g.lot_here(), self.whim
+        if g.kind[here] == NO_KIND or whim.random() > .006:
+            return super().visit(g)
+        p = Pages(g, here)
+        for _ in range(whim.randint(1, 3)):
+            p.hand()
+        if whim.random() < .15 and self.built(g) > 5 and not g.wait[here]:
+            p.pull_down()
+        p.leave()
+        return p.keys
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ticks", type=int, default=4000)
@@ -47,6 +67,8 @@ def main():
     ap.add_argument("--idle", action="store_true", help="the keeper never moves or builds")
     ap.add_argument("--greedy", action="store_true", help="he builds without stopping, and the bank closes him")
     ap.add_argument("--sellat", type=int, default=None, help="sell the town in this season or after")
+    ap.add_argument("--plan", choices=list(PLANS), metavar="NAME", help="a plan from sims/plans.py")
+    ap.add_argument("--churn", action="store_true", help="he hires and lets go on a whim")
     args = ap.parse_args()
     sym = symbols()
 
@@ -64,6 +86,10 @@ def main():
     g = Town(args.seed, args.level)
     if args.idle:
         bot = Walker(fires=False, expand=False, exit=False, signs=False)
+    elif args.churn:
+        bot = Churner(seed=args.seed, **PLANS[args.plan or "careful"])
+    elif args.plan:
+        bot = Plan(seed=args.seed, **PLANS[args.plan])
     elif args.greedy:
         bot = Walker(max_debt=10500)
     else:

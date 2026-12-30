@@ -30,7 +30,7 @@ LKIND           = 0             ; 12: what stands on each lot, 0-5, or 6 for not
 LSTOCK          = 12            ; 12: what it has left to sell
 LWAIT           = 24            ; 12: not 0: a car is at the door, and waits this many ticks more
 LSEC            = 36            ; 12: that car has been served once already, next door
-LHAND           = 48            ; 12: 1: a hired hand serves here
+LHAND           = 48            ; 12: $80: a hired hand serves here. 1: one was let go this season, and is still to be paid
 
 COL_FAR         = $1C
 COL_NEAR        = $9C
@@ -778,28 +778,28 @@ PlanSide
         sta ProdLo
         sta AisleCnt
         lda SC_R+LHAND,x
-        beq .h1
+        bpl .h1
         lda #$06
         sta M1
 .h1     lda SC_R+LHAND+1,x
-        beq .h2
+        bpl .h2
         lda #$06
         sta M2
 .h2     lda SC_R+LHAND+2,x
-        beq .h3
+        bpl .h3
         lda M2
         ora #$60
         sta M2
 .h3     lda SC_R+LHAND+3,x
-        beq .h4
+        bpl .h4
         lda #$60
         sta ProdLo
 .h4     lda SC_R+LHAND+4,x
-        beq .h5
+        bpl .h5
         lda #$60
         sta AisleCnt
 .h5     lda SC_R+LHAND+5,x
-        beq .h6
+        bpl .h6
         lda AisleCnt
         ora #$06
         sta AisleCnt
@@ -1163,7 +1163,7 @@ DoLots
         sta SC_W+LWAIT,x
         tay
         lda SC_R+LHAND,x
-        beq .noHand
+        bpl .noHand
         cpy #PATIENCE-HAND_TICKS+1
         bcs .next
         jsr Served              ; the hand has got to it
@@ -1284,7 +1284,13 @@ SeasonEnd
         jsr Owe                 ; the till is short: it goes on the debt
         lda #1
         sta Short
-.paid   lda #0
+.paid   ldx #LOTS-1             ; the hands let go this season have been paid, and are off the books
+.gone   lda SC_R+LHAND,x
+        and #$80
+        sta SC_W+LHAND,x
+        dex
+        bpl .gone
+        lda #0
         sta Takings
         sta Takings+1
         lda #SND_SEASON
@@ -1377,8 +1383,24 @@ SetRoad
         lsr
         lsr
         sta T1
+        ldy #0
+        ldx #LOTS-1
+.count  lda SC_R+LKIND,x
+        cmp #NO_KIND
+        beq .none
+        iny
+.none   dex
+        bpl .count
+        tya
+        sec
+        sbc #LONG_STREET        ; each building past the eighth: two sixteenths more
+        bcs .long
+        lda #0
+.long   asl                     ; and carry is clear
+        adc Signs               ; each billboard: a sixteenth more
+        tay
         lda T0
-        ldy Signs               ; each billboard: a sixteenth more
+        cpy #0
         beq .hol
 .s      clc
         adc T1
@@ -1540,7 +1562,7 @@ InitGame
         IFCONST DEMO
 DemoKinds .byte 4, 1, 2, 5, 0, 6,  3, 1, 0, 2, 4, 6
 DemoStock .byte 9, 10, 3, 16, 12, 0,  6, 0, 5, 8, 12, 0
-DemoHands .byte 1, 1, 1, 0, 1, 0,  1, 0, 0, 1, 1, 0
+DemoHands .byte $80, $80, $80, 0, $80, 0,  $80, 0, 0, $80, $80, 0
 DemoWait  .byte 0, 200, 0, 0, 200, 0,  0, 0, 200, 0, 0, 0
         ENDIF
 
@@ -1736,12 +1758,13 @@ ShopOp
         sta SC_W+LWAIT,x
         sta SC_W+LSEC,x
         sta SC_W+LHAND,x
+        jsr SetRoad             ; a longer street may draw more
         lda #SND_BUILD
         jsr SfxNow
 .toInfo jmp .info
 .not1   cmp #2
         bne .not2
-        ; ---- pull down: half the cost back                                   (pull_down)
+        ; ---- pull down: half the cost back, less a hand's wages              (pull_down)
         ldy SC_R+LKIND,x
         cpy #NO_KIND
         beq .toInfo
@@ -1767,11 +1790,20 @@ ShopOp
         lda Cash+1
         adc ResaleHi,y
         sta Cash+1
-        jsr CapCash
+        lda SC_R+LHAND,x
+        beq .noPay
+        sec
+        lda Cash
+        sbc WageTab,y
+        sta Cash
+        bcs .noPay
+        dec Cash+1
+.noPay  jsr CapCash
         lda #NO_KIND
         sta SC_W+LKIND,x
         lda #0
         sta SC_W+LHAND,x
+        jsr SetRoad
         lda #SND_STOCK
         jsr SfxNow
         jmp .info
@@ -1781,8 +1813,13 @@ ShopOp
         lda SC_R+LKIND,x
         cmp #NO_KIND
         beq .toInfo2
+        ; Let go, he stays on the books as a 1 until the season's costs are paid.
         lda SC_R+LHAND,x
-        eor #1
+        bmi .letGo
+        lda #$80
+        bne .setHand
+.letGo  lda #1
+.setHand
         sta SC_W+LHAND,x
 .toInfo2
         jmp .info
@@ -1931,7 +1968,10 @@ ShopOp
 .built  sta ShShow
         inc ShType
         lda SC_R+LHAND,x
-        sta ShHand
+        asl
+        lda #0
+        rol
+        sta ShHand              ; 1: a hand serves here now
 .first0 lda ShPage
         beq .notBooks
         lda Debt                ; the books: the debt
@@ -2006,7 +2046,15 @@ ShopOp
         sta T0
         lda ResaleHi,y
         sta T1
-        ldx #ShNum+9
+        lda SC_R+LHAND,x        ; less the wages its hand has coming
+        beq .clear
+        sec
+        lda T0
+        sbc WageTab,y
+        sta T0
+        bcs .clear
+        dec T1
+.clear  ldx #ShNum+9
         jsr NumDisp
         lda #0
         beq .setAct

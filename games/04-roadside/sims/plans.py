@@ -11,15 +11,14 @@
 Every game is refereed: a page opens only on a fresh push at the lot the keeper
 stands at, with nothing in hand, and costs him a tick at rest; loans are $500 a
 press. A plan that breaks this stops the program. The rules are not changed.
-With -fee, taking on a hand costs his first season's wages at once: a change to
-try, made in memory only. road_model.py is not touched.
+With -nocap, the till holds any sum, to tell apart plans that would all fill it.
 """
 import json, random, statistics as st, sys, time
 import road_model as R
 from bots import *
 
 ALL = tuple(range(KINDS))
-FEE = "-fee" in sys.argv
+if "-nocap" in sys.argv: R.MONEY_MAX = 10 ** 7
 
 
 class Refereed(Town):
@@ -32,10 +31,7 @@ class Refereed(Town):
 
     def build(self, lot, kind): self.page(lot); return super().build(lot, kind)
     def pull_down(self, lot): self.page(lot); return super().pull_down(lot)
-    def set_hand(self, lot, on):
-        self.page(lot)
-        if FEE and on and self.kind[lot] != NO_KIND and not self.hand[lot]: self._pay(KINDS_TABLE[self.kind[lot]][6])
-        return super().set_hand(lot, on)
+    def set_hand(self, lot, on): self.page(lot); return super().set_hand(lot, on)
     def buy_sign(self): self.page(); return super().buy_sign()
     def buy_exit(self): self.page(); return super().buy_exit()
     def borrow(self, n): self.page(); assert n == 500; super().borrow(n)
@@ -194,12 +190,20 @@ def only(*kinds, **kw): return dict(plan=mix(*kinds), drop=() if GAS in kinds el
 
 
 EIGHT = [GAS, DINER, MOTEL, GARAGE, CURIOS, GAS, DINER, GAS]
+FULL = [GAS, DINER, MOTEL, GARAGE, CURIOS, GAS, DINER, MOTEL, DRIVE_IN, GAS, GARAGE, DINER]
+def full(**kw): return dict(dict(plan=FULL, hands_from=1, restock_at=5, max_debt=6000, stop=26), **kw)
+def without(k): return full(plan=([x for x in FULL if x != k] + [GAS, DINER, CURIOS, MOTEL, DINER])[:LOTS])
 def eight(n=8, **kw): return dict(dict(plan=EIGHT, most=n, hands_from=1, restock_at=5, max_debt=8000, boards=0), **kw)
 
 
 PLANS = {
     "careful": {}, "careful, slow": dict(dawdle=.04), "nine buildings": dict(most=9), "six buildings": dict(most=6),
     "careful, stops in 1952": dict(stop=12), "one of each, then stops": dict(plan=[GAS, DINER, MOTEL, GARAGE, CURIOS, DRIVE_IN], most=6),
+    "full street": full(), "full, slow": full(dawdle=.04), "full, very slow": full(dawdle=.12), "full, loan of $8000": full(max_debt=8000),
+    "full, no billboards": full(boards=0), "full, no exit": full(exit=False), "full, dodges wages": full(dodge=True), "ten": full(most=10),
+    "full, strips at the end": full(strip=True), "full, shrinks to eight": full(shrink=8), "full, hands go in 1957": full(lets_go=True),
+    **{f"full, no {KINDS_TABLE[k][0].lower()}": without(k) for k in ALL if k != GAS}, "eight, then gas": full(plan=EIGHT + [GAS] * 4),
+    "eight, then curios": full(plan=EIGHT + [CURIOS] * 4), "one of each, then gas": full(plan=[GAS, DINER, MOTEL, GARAGE, CURIOS] + [GAS] * 7),
     "eight": eight(), "eight, slow": eight(dawdle=.04), "eight, very slow": eight(dawdle=.12), "eight, 3 billboards": eight(boards=3),
     "eight, no exit": eight(exit=False), "eight, sells end of 1956": eight(sell_at=27, exit=False), "eight, shrinks to five": eight(shrink=5),
     "eight, never serves": eight(serves=False), "eight, strips at the end": eight(strip=True), "five": eight(5),
@@ -208,6 +212,7 @@ PLANS = {
     "eight, dodges 5s early": eight(dodge=True, dawdle=.04, early=75), "eight, dodges 10s early": eight(dodge=True, dawdle=.04, early=150),
     "five, dodges wages": eight(5, dodge=True), "five, dodges, slow": eight(5, dodge=True, dawdle=.04), "careful, dodges wages": dict(dodge=True),
     "five, dodges 10s early": eight(5, dodge=True, dawdle=.04, early=150), "eight, owes $6000 at most": eight(max_debt=6000),
+    "three, no hands or signs": dict(most=3, hands_from=99, boards=0, exit=False),
     "eight, serves curios, garage": eight(hand_kinds=(GAS, DINER, MOTEL)),
     "three, no hands": dict(most=3, hands_from=99), "never restocks": dict(restocks=False), "builds nothing": dict(most=1, hands_from=99, boards=0, exit=False),
     "borrows to the limit": dict(max_debt=10000), "never repays": eight(repays=False), "no gas": only(DINER, MOTEL, GARAGE, DRIVE_IN),

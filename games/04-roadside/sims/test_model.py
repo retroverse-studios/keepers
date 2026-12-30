@@ -76,6 +76,51 @@ def test_a_hand_serves():
     assert not g.open_for(START_LOT, GAS), "a hand serves, and does not restock"
 
 
+def test_wages_are_owed_for_any_season_he_worked():
+    """Letting a hand go before the season's end, and taking him back after it, saves nothing."""
+    wage = KINDS_TABLE[GAS][6]
+    def season(*turns):
+        """Hire (True) and let go (False) in turn, then see what the season's end takes."""
+        g = quiet(Town(1))
+        g.cash, plain = 20000, sum(g.costs())
+        for on in turns:
+            assert g.set_hand(START_LOT, on)
+        assert g.hand[START_LOT] == turns[-1]
+        cash = g.cash
+        run(g, WEEKS * TICKS_PER_WEEK)
+        return g, cash - g.cash - plain
+    for turns in ([True], [True, False], [True, False, True], [True, False] * 9):
+        g, paid = season(*turns)
+        assert paid == wage, "he is paid once, however often he came and went"
+        assert sum(g.wages(lot) for lot in range(LOTS)) == (wage if turns[-1] else 0), "and off the books once let go and paid"
+    g, paid = season(False)
+    assert paid == 0, "nobody was hired"
+    g = quiet(Town(1))
+    g.cash = 20000
+    g.build(0, DINER)
+    g.set_hand(0, True)
+    g.set_hand(0, False)
+    cash = g.cash
+    assert g.pull_down(0) and g.cash == cash + resale(DINER) - KINDS_TABLE[DINER][6], "pulling the place down pays him too"
+    assert g.build(0, DINER) and g.wages(0) == 0
+
+
+def test_a_long_street_draws_cars():
+    """Each building after the eighth brings an eighth more cars, as two billboards would."""
+    g = Town(1)
+    seen = []
+    for lot in ORDER[1:]:
+        seen.append(g.traffic())
+        g.kind[lot] = DINER
+    seen.append(g.traffic())
+    assert len(set(seen[:LONG_STREET])) == 1 and seen[LONG_STREET:] == [seen[0] + (seen[0] >> SIGN_SHIFT) * 2 * n for n in range(1, 5)]
+    for level in range(3):
+        g = Town(1, level)
+        g.kind, g.signs, g.exit = [GAS] * LOTS, SIGNS_MAX, True
+        for g.season in range(SEASONS):
+            assert g.traffic() < 256
+
+
 def test_the_second_stop():
     """A served car may want one thing more, and only next door or across the road."""
     g = Town(1)
@@ -139,6 +184,8 @@ def test_how_the_players_do():
     assert min(g.worth() for g in careful) > max(g.worth() for g in no_exit), "the exit sign pays"
     no_hands = games(most=6, hands_from=99, **CAREFUL)
     six = games(most=6, **CAREFUL)
+    full = sorted(g.worth() for g in careful)
+    assert full[1] > max(g.worth() for g in six), "a full street is worth more than half of one"
     assert min(g.worth() for g in six) > max(g.worth() for g in no_hands), "six lots are too many for one pair of legs"
 
 

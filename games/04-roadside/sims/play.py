@@ -67,8 +67,9 @@ def page(scr, g):
             k = KINDS_TABLE[g.kind[lot]]
             scr.addstr(y, 0, f"{k[0]}: stock {g.stock[lot]} of {k[4]}, a car pays ${k[3]}, restock ${k[5]} a car,"
                              f" upkeep ${k[7]} a season")
-            scr.addstr(y + 1, 0, (f"H  let the hand go (${k[6]} a season)" if g.hand[lot] else f"H  hire a hand, ${k[6]} a season")
-                       + f"     D  pull it down for ${resale(g.kind[lot])}")
+            scr.addstr(y + 1, 0, (f"H  let the hand go (he is still paid ${k[6]} for this season)" if g.hand[lot] else f"H  hire a hand, ${k[6]} a season"
+                                  + (" (this season's is owed already)" if g.let_go[lot] else ""))
+                       + f"     D  pull it down for ${resale(g.kind[lot]) - g.wages(lot)}")
         exit_line = ("exit sign bought" if g.exit else f"E  exit sign on the bypass ${EXIT_COST}"
                      if g.season // 4 >= EXIT_YEAR else "(no bypass yet)")
         scr.addstr(y + 3, 0, f"S  billboard ${SIGN_COST}, ${SIGN_UPKEEP} a season ({g.signs} of {SIGNS_MAX})     {exit_line}")
