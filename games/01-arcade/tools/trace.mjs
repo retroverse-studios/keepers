@@ -68,13 +68,18 @@ video.newFrame.addHandler(() => {
   const lines = lineNow - lineAtLastFrame;
   lineAtLastFrame = lineNow;
   if (frames > 20 && lines !== 262) odd.push([frames, lines, lastTick]);
-  const t = tickNo();
-  if (t !== lastTick) {
-    out.push(snapshot());
-    lastTick = t;
-    quiet = 0;
-  } else quiet++;
+  quiet++;
 });
+// The memory is read as soon as a tick is over: the last quarter's work is done and
+// Sub is 0 again. (The emulator ends its frame some lines before the console does,
+// when the longest work may still be going on.)
+const ticked = () => {
+  const t = tickNo();
+  if (t === lastTick || bus.peek(tickAddr - 1) !== 0) return;
+  out.push(snapshot());
+  lastTick = t;
+  quiet = 0;
+};
 board.boot();
 
 process.on('uncaughtException', (e) => {     // the cartridge ran into something that is no instruction
@@ -125,6 +130,7 @@ while (lastTick < maxTicks && quiet < 60 && !stuck) {
     }
   } else board.tick(228);
   lineNow++;
+  ticked();
   if (frames > 20 && board.getCpu().state.s < low) low = board.getCpu().state.s;
 }
 if (stuck) {

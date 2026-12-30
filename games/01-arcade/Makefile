@@ -2,7 +2,7 @@
 CHECK = node $(HOME)/.claude/skills/atari-2600/scripts/check.mjs
 ROM = build/arcade.bin
 
-.PHONY: all run check compare strange test play balance plans site clean
+.PHONY: all run check compare strange crowd test play balance plans site clean
 all: $(ROM)
 
 src/gen/tables0.inc: tools/make_tables.py sims/arcade_model.py
@@ -34,6 +34,11 @@ compare: $(ROM)
 strange: $(ROM)
 	python3 -B tools/strange.py 24 1
 	python3 -B tools/strange.py 24 2
+
+# the time left over with the floor as busy as it can be
+crowd: $(ROM)
+	python3 -B tools/crowd.py 5000 1
+	python3 -B tools/crowd.py 5000 2
 
 test:
 	cd sims && python3 test_model.py
