@@ -32,7 +32,7 @@
 <p>Nobody gives orders to planes in the air. The work is on the ground.</p>
 <h2>GETTING STARTED</h2>
 <ol>
-<li>Put the cartridge in and switch on. On a flash cartridge or in an emulator, the file is <code>field.bin</code>. It is a 32K cartridge with a Superchip (type F4SC) for NTSC consoles.</li>
+<li>Put the cartridge in and switch on. On a flash cartridge or in an emulator, the file is <code>field.bin</code>. It is a 32K cartridge with memory of its own (type 3E) for NTSC consoles.</li>
 <li>Plug a joystick into the left port.</li>
 <li>On the title screen, push the stick <strong>up or down</strong> to choose a line and <strong>left or right</strong> to change it:</li>
 <li><strong>LEVEL</strong>: easy, normal or hard. SELECT also changes it.</li>
@@ -382,7 +382,42 @@
 </tr>
 </tbody>
 </table>
-<p>Press fire on the end screen to go back to the title.</p>
+<p>Under them is a menu. Push the stick <strong>up or down</strong> to choose, and press <strong>fire</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>REPORT CODE</td>
+<td>Shows the report of your field as a square code</td>
+</tr>
+<tr>
+<td>PLAY AGAIN</td>
+<td>Back to the title screen</td>
+</tr>
+</tbody>
+</table>
+<h2>THE REPORT ON YOUR PHONE</h2>
+<p>Choose REPORT CODE and wait about four seconds while the code settles. Point your phone's camera at it and open the address it finds. Fire goes back to the end screen, and you can look at the code again.</p>
+<p><img alt="The code" src="pictures/code.png"></p>
+<p>The code above works. It is from a game a program played.</p>
+<p>The report opens as your field seen from the air. It has:</p>
+<ul>
+<li>what you built, season by season, over the takings and the costs;</li>
+<li>the planes that landed, and the ones that flew on;</li>
+<li>where the money came from, and where it went;</li>
+<li>what each parking place, each hangar, the runway and the hand brought in;</li>
+<li>what is worth another look;</li>
+<li>a logbook of the ten years in words.</li>
+</ul>
+<p>You can give the field a name, save the report, print it or keep it as a PDF. Saved fields can be sorted and compared.</p>
+<p>The code holds the game and nothing about you. The cartridge packs the whole report into the address, after the #, and that part is never sent to the site. A report you save stays in your own browser.</p>
+<p>After a long game with everything built, not everything fits. Then the till and the loan are shown for every second year, and the report says so.</p>
+<p>You can look at <a href="https://reports.retroverse.studio/airfield/samples.html">eight finished games</a>, and read <a href="https://keepers.retroverse.studio/airfield/eight-fields.html"><em>Eight Fields</em></a>, the strategy guide made from them.</p>
 <h2>CONSOLE SWITCHES</h2>
 <ul>
 <li><strong>RESET</strong> goes back to the title screen.</li>
@@ -413,7 +448,7 @@
 <p><strong>Six planes from two sprites.</strong> Lower down, the same two sprites become the six parking places. Each is set to be drawn three times across the line, and each is given a new shape in the moment after the beam has drawn one copy and before it reaches the next.</p>
 <p><strong>The bars.</strong> The bars under the planes are drawn with the background's second layer, which is 40 blocks wide. A parking place is four blocks, so a bar has four steps. The console repeats the left half of that layer on the right, so the program changes it half-way across each line. The dots and the bar for the stores are drawn the same way. There the console is also told to colour the left half of that layer like one player and the right half like the other, which is how parts and fuel get a colour each on the same line.</p>
 <p><strong>Words and numbers.</strong> The console has no letters. The two status lines and the pages use a well-known method that draws the two sprites three times each, close together, and changes their shapes as the beam passes, to make a line of twelve characters.</p>
-<p><strong>Memory.</strong> The cartridge holds a Superchip, a part Atari used in some of its own later cartridges, which adds 128 bytes.</p>
+<p><strong>Memory.</strong> This cartridge brings 4,096 bytes more. Its type, 3E, is one the 2600's own programmers worked out, many years after the console was new. The game itself needs 128 of them. The rest are for the report: the notes it takes as you play, and the code.</p>
 <p><strong>Sums.</strong> The rules are done a slice at a time in the gaps before and after each picture: the keeper, then the six parking places, then the sky and the week, then the season's account. The picture never has to wait.</p>
 <p>None of these methods is new. They were worked out and written up over many years by the people who program the 2600, then and now, and this cartridge leans on what they published.</p>
 <h2>ABOUT THIS CARTRIDGE</h2>

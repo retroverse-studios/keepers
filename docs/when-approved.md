@@ -2,15 +2,11 @@
 
 The rules of these games have changed in `games/`, and their pages still have the old cartridges and manuals. For each: change MANUAL.md as listed, run `make site` in the game's folder, take the page's pictures again, and check the page's own words. `site/build.py` makes every game's manual page, so change a MANUAL.md only when its cartridge goes up.
 
-## Airfield, when its report code has been scanned
-
-Publish *Eight Fields* with it: `python3 -B tools/eightfields.py publish` in the reports repo. Michael has said yes to the guide.
-
-Paddock, Junction, Roadside and Island went up on 2026-12-30, and Airfield with its new rules but not yet the report code.
+Paddock, Roadside, Junction, Island and Airfield went up on 2026-12-30.
 
 ## Junction, when its report code has been scanned
 
-Publish *Eight Lines* with it, once Michael has said yes to the guide: `python3 -B tools/eightlines.py publish` in the reports repo. These tips in MANUAL.md are wrong by the simulations. New words:
+Publish *Eight Lines* with it. Michael has said yes to the guide: `python3 -B tools/eightlines.py publish` in the reports repo. These tips in MANUAL.md are wrong by the simulations. New words:
 
 - **3:** "The town pays least for coal, grain and timber. Mark them KEEP and send them on to another station. Sell fish in the town."
 - **8:** "Go to the nearest job first, a train or a washout. Do not walk back to the platforms to turn a train before you mend what is beside you. Never leave a washout."
