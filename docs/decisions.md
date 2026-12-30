@@ -172,3 +172,17 @@ Michael asked for a health sign on each pen: four dots or dashes at the top, gre
 | No dashes for an empty pen or an animal that is out | There is nothing in the pen to be well or sick |
 
 Only the picture changed. The dashes are drawn with the background's second layer on two lines each pen already had, so the frame is no longer than before.
+
+## Arcade: a report by QR code, and a plan that beats the game, 2026-12-30
+
+Michael asked to start on Keepers with the QR reports he has in the studio's other games, Arcade first. The report's page is in the `reports` repo, at reports.retroverse.studio/arcade/, with simulated games. `games/01-arcade/tools/report.py` says what a link holds and what the cartridge would have to note. The cartridge does not make the code yet. It has no memory left for the notes, so it would have to move from the Superchip to 3E.
+
+The report has the ledger for each machine that the Superchip had no room for. It showed a fault in the numbers, which had only been looked at one plan at a time before.
+
+| Found | |
+| --- | --- |
+| An arcade of nothing but Silverballs, the cheapest machine, stays open 48 games in 48, sixteen on each level | Its middle game is worth $17,310 on easy, $10,830 on normal and $8,715 on hard, and ARCADE KING wants $8,000 |
+| The player who buys the machine with the most pull stays open in 33 of the same 48 | Its middle game is worth $8,605 on easy, and less than nothing on normal and hard |
+| A dearer Silverball, or one that fades sooner, does not mend it | Every other plan fills its floor with them, and all did worse when it was tried |
+
+Nothing in the rules has been changed.
