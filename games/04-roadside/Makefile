@@ -2,18 +2,23 @@
 CHECK = node $(HOME)/.claude/skills/atari-2600/scripts/check.mjs
 ROM = build/road.bin
 
-.PHONY: all run check compare test play balance site demo clean
+.DELETE_ON_ERROR:
+.PHONY: all run check compare strange crowd test play balance site demo clean
 all: $(ROM)
 
 src/gen/tables0.inc: tools/make_tables.py sims/road_model.py
 	python3 tools/make_tables.py
 
-$(ROM): src/road.asm src/gen/tables0.inc ../../shared/*.inc
+src/gen/qrtab.inc: ../../shared/qr/send.py ../../shared/qr/qr.py tools/report.py
+	mkdir -p src/gen
+	python3 -B ../../shared/qr/send.py tools/report.py $@
+
+$(ROM): src/road.asm src/code_zp.inc src/notes.inc src/pack.inc src/gen/tables0.inc src/gen/qrtab.inc ../../shared/*.inc ../../shared/qr/*.inc
 	mkdir -p build
 	dasm src/road.asm -Isrc -I../../shared -f3 -o$(ROM) -lbuild/road.lst -sbuild/road.sym
 
 run: $(ROM)
-	stella -bs F4SC $(ROM)
+	stella -bs 3E -pp YES -ppblend 60 $(ROM)
 
 check: $(ROM)
 	$(CHECK) $(ROM) --png build/road.png
@@ -25,7 +30,7 @@ site: $(ROM)
 	python3 ../../site/build.py
 
 # A copy with a built-up town, for the site's pictures.
-demo: src/gen/tables0.inc
+demo: src/gen/tables0.inc src/gen/qrtab.inc
 	mkdir -p build
 	dasm src/road.asm -Isrc -I../../shared -f3 -DDEMO=1 -obuild/demo.bin -sbuild/demo.sym
 
@@ -34,6 +39,16 @@ compare: $(ROM)
 	python3 tools/compare.py --ticks 6000 --seed 1
 	python3 tools/compare.py --ticks 6000 --seed 4 --level 2
 	python3 tools/compare.py --ticks 6000 --seed 2 --churn
+
+# the report's code, of games no one would play
+strange: $(ROM)
+	python3 -B tools/strange.py 24 1
+	python3 -B tools/strange.py 24 2
+
+# the time left over with the street as busy as it can be
+crowd: $(ROM)
+	python3 -B tools/crowd.py 5000 1
+	python3 -B tools/crowd.py 5000 2
 
 test:
 	cd sims && python3 test_model.py
@@ -44,4 +59,3 @@ balance:
 
 clean:
 	rm -rf build src/gen sims/__pycache__
-.DELETE_ON_ERROR:

@@ -12,6 +12,7 @@ from road_model import KINDS_TABLE, KINDS, LOTS, COLS
 
 MX, PITCH = 32, 16          # left edge of the first lot, and the step to the next
 ROW_H, AISLE_H, ROADCAR_H = 18, 20, 8     # a building is 18 rows, each drawn on two lines
+ROW = 13                                  # bytes in a line of the report's notes: see src/road.asm
 
 # ---- the six buildings, an empty lot and a building that has sold out
 ART = {
@@ -273,6 +274,18 @@ class Cells:
                     f.write("        .byte " + ", ".join(f"{op}{cell_name}{j}" for j in idx[i:i + 8]) + "\n")
 
 
+def packed(f, cells, name, whole=False):
+    """Cells.emit, with the cells begun wherever the slice has got to: where one would cross a page it moves to the next."""
+    for i, c in enumerate(cells.order):
+        f.write("        IF (* & $FF) > $FB\n        ALIGN 256\n        ENDIF\n")
+        f.write(f"{name}{i}  .byte " + ", ".join(f"${v:02X}" for v in c) + "\n")
+    for label, idx in cells.groups:
+        for half, op in (("Lo", "<"), ("Hi", ">")):
+            if whole:                                           # and the tables may not either: DrawLab counts cycles
+                f.write(f"        IF (* & $FF) + {len(idx)} > 256\n        ALIGN 256\n        ENDIF\n")
+            table(f, label + half, [f"{op}{name}{j}" for j in idx])
+
+
 def rows(art):
     return [line.split()[0] for line in art.strip().splitlines()]
 
@@ -401,12 +414,7 @@ def main():
             if i % (256 // (2 * ROW_H)) == 0:
                 f.write("        ALIGN 256\n")
             emit(f, label, [row for row in building(name) for _ in (0, 1)], 2 * ROW_H)
-        f.write("; By kind. Add 8 and a building with nothing left to sell shows its shutters:\n")
-        f.write("; the kernel adds it on alternate spells, so the building blinks.\n")
-        lo = [f"<Lot{k}" for k in range(KINDS)] + ["<LotEmpty"] * 2 + ["<LotOut"] * KINDS + ["<LotEmpty"] * 2
-        f.write("LotLo\n        .byte " + ", ".join(lo) + "\n")
-        f.write("LotHi\n        .byte " + ", ".join(">" + v[1:] for v in lo) + "\n")
-        f.write("\n        ALIGN 256\nAisleGfx\n")
+        f.write("; the rest share the last building's page\nAisleGfx\n")
         emit(f, "GfxNone", ["........"] * AISLE_H, AISLE_H)
         emit(f, "GfxAttendant", rows(ATTENDANT), AISLE_H)
         emit(f, "GfxCar", rows(CAR), AISLE_H)
@@ -416,29 +424,35 @@ def main():
         emit(f, "RoadCarGfx", rows(ROADCAR), ROADCAR_H)
         f.write("AisleGfxLo\n        .byte <GfxNone, <GfxAttendant, <GfxCar, <GfxWorking\n")
         f.write("AisleColLo\n        .byte <ColCar, <ColAttendant, <ColCar, <ColAttendant\n")
-        f.write("\n        ALIGN 256\n; by the six-bit mask of lots with a car waiting, on one side of the road\n")
+        f.write("AisleEnd\n")
+
+    with open(os.path.join(out, "tables4.inc"), "w") as f:
+        f.write("; Made by tools/make_tables.py. Do not edit. For Plan, slice 1.\n\n")
+        f.write("; by the six-bit mask of lots with a car waiting, on one side of the road\n")
         parts = [split(m) for m in range(64)]
         table(f, "SplitA", [a for a, b in parts], "the part of the mask the first player draws")
         table(f, "SplitB", [b for a, b in parts], "and the second")
         table(f, "DrawNu", [one_player(m) or 0 for m in range(64)], "NUSIZ for a mask one player can draw")
         table(f, "DrawX", [MX + 8 + PITCH * next((c for c in range(6) if m >> c & 1), 0) for m in range(64)],
               "x of the leftmost car in the mask")
-        # the stock gauge under a building: none to four dots lit
-        base, lvl = [], []
-        for k in KINDS_TABLE:
-            base.append(len(lvl))
-            lvl += [0 if s == 0 else -(-s * 4 // k[4]) for s in range(k[4] + 1)]
-        table(f, "StockBase", base + [0, 0])
-        table(f, "StockLvl", lvl, "by StockBase of the kind, plus the stock")
-        table(f, "GM", [0, 8, 12, 14, 15], "a gauge in the low half of a byte, lit from its high bit down")
-        table(f, "GMH", [0, 0x80, 0xC0, 0xE0, 0xF0], "and in the high half")
-        table(f, "GL", [0, 1, 3, 7, 15], "lit from its low bit up")
-        table(f, "GLH", [0, 0x10, 0x30, 0x70, 0xF0])
-        table(f, "SideBase", [0, COLS])
-        table(f, "SideEnd", [COLS - 1, 2 * COLS - 1])
+
+    with open(os.path.join(out, "tables15.inc"), "w") as f:
+        f.write("; Made by tools/make_tables.py. Do not edit. What the last slice needs, or more than one of the others.\n\n")
+        f.write("; By kind. Add 8 and a building with nothing left to sell shows its shutters:\n")
+        f.write("; the kernel adds it on alternate spells, so the building blinks.\n")
+        lo = [f"<Lot{k}" for k in range(KINDS)] + ["<LotEmpty"] * 2 + ["<LotOut"] * KINDS + ["<LotEmpty"] * 2
+        f.write("LotLo\n        .byte " + ", ".join(lo) + "\n")
+        f.write("LotHi\n        .byte " + ", ".join(">" + v[1:] for v in lo) + "\nLotEnd\n")
+        table(f, "PayTab", [T(k[3]) for k in KINDS_TABLE], "tens of dollars a car pays, by kind")
+        table(f, "FullTab", [k[4] for k in KINDS_TABLE] + [0], "stock when full")
+        table(f, "WageTab", [T(k[6]) for k in KINDS_TABLE], "a hand, a season")
+        table(f, "UpTab", [T(k[7]) for k in KINDS_TABLE], "upkeep, a season")
+        table(f, "CreditLo", [T(lv["credit"]) & 255 for lv in R.LEVELS])
+        table(f, "CreditHi", [T(lv["credit"]) >> 8 for lv in R.LEVELS])
+        table(f, "Across", [(lot + COLS) % LOTS for lot in range(LOTS)])
 
     with open(os.path.join(out, "tables1.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The rules' tables, bank 1.\n\n")
+        f.write("; Made by tools/make_tables.py. Do not edit. The rules' numbers, and slice 2's tables.\n\n")
         c = {"NO_KIND": R.NO_KIND, "PATIENCE": R.PATIENCE, "HAND_TICKS": R.HAND_TICKS, "CHAIN": R.CHAIN,
              "LOST_NAME": R.LOST_NAME, "SOLD_OUT_NAME": R.SOLD_OUT_NAME, "LENGTH": R.LENGTH,
              "ROW_TICKS": R.ROW_TICKS, "SERVE_TICKS": R.SERVE_TICKS, "RESTOCK_TICKS": R.RESTOCK_TICKS,
@@ -448,31 +462,42 @@ def main():
              "HOLIDAY": R.HOLIDAY, "START_DEBT_T": T(R.START_DEBT), "MONEY_MAX_T": T(R.MONEY_MAX),
              "TICKS_PER_WEEK": R.TICKS_PER_WEEK, "WEEKS": R.WEEKS, "SEASONS": R.SEASONS,
              "START_LOT": R.START_LOT, "START_X": R.START_LOT % COLS * R.LOT_DOTS + R.LOT_DOTS // 2,
-             "ALL_KINDS": (1 << KINDS) - 1, "LOTS": LOTS}
+             "LOTS": LOTS, "ROW": ROW}
         assert R.LOT_DOTS == 8 and R.SIGN_SHIFT == 4 and COLS == 6 and KINDS == 6 and R.FIRST_YEAR == 1950
         assert T(R.EXIT_COST // 2) < 256 and T(R.SIGN_COST) < 256
         for k, v in c.items():
             f.write(f"{k} = {v}\n")
         f.write("\n")
-        table(f, "PayTab", [T(k[3]) for k in KINDS_TABLE], "tens of dollars a car pays, by kind")
-        table(f, "FullTab", [k[4] for k in KINDS_TABLE] + [0], "stock when full")
-        table(f, "UnitTab", [T(k[5]) for k in KINDS_TABLE], "to restock, for each car served")
-        table(f, "WageTab", [T(k[6]) for k in KINDS_TABLE], "a hand, a season")
-        table(f, "UpTab", [T(k[7]) for k in KINDS_TABLE], "upkeep, a season")
-        table(f, "CostLo", [T(k[2]) & 255 for k in KINDS_TABLE])
-        table(f, "CostHi", [T(k[2]) >> 8 for k in KINDS_TABLE])
-        table(f, "ResaleLo", [T(R.resale(k)) & 255 for k in range(KINDS)])
-        table(f, "ResaleHi", [T(R.resale(k)) >> 8 for k in range(KINDS)])
-        outs = [k[1] for k in KINDS_TABLE]
-        assert outs == sorted(outs) and outs[0] == 0, "the page counts on kinds coming out in order"
-        table(f, "OutTab", outs, "the year each kind comes out")
-        table(f, "BitTab", [1 << k for k in range(KINDS)])
+        # tables that are only read with the lots' RAM in the window: they are copied there as a game starts
+        base, lvl = [], []              # the stock gauge under a building: none to four dots lit
+        for k in KINDS_TABLE:
+            base.append(len(lvl))
+            lvl += [0 if s == 0 else -(-s * 4 // k[4]) for s in range(k[4] + 1)]
         cum = []
         for n in R.NEEDS:
             assert sum(n) == 16
             cum += [sum(n[:k + 1]) for k in range(KINDS)]
-        table(f, "NeedCum", cum, "by season, what a car wants: a number from 0 to 15 is below the entry of its kind")
-        table(f, "NeedBase", [0, 6, 12, 18])
+        ram = [("StockBase", base + [0, 0], ""),
+               ("StockLvl", lvl, "by StockBase of the kind, plus the stock"),
+               ("GM", [0, 8, 12, 14, 15], "a gauge in the low half of a byte, lit from its high bit down"),
+               ("GMH", [0, 0x80, 0xC0, 0xE0, 0xF0], "and in the high half"),
+               ("GL", [0, 1, 3, 7, 15], "lit from its low bit up"),
+               ("GLH", [0, 0x10, 0x30, 0x70, 0xF0], ""),
+               ("SideBase", [0, COLS], ""), ("SideEnd", [COLS - 1, 2 * COLS - 1], ""),
+               ("NeedCum", cum, "by season, what a car wants: a number from 0 to 15 is below the entry of its kind"),
+               ("NeedBase", [0, 6, 12, 18], ""),
+               ("ColOf", [lot % COLS for lot in range(LOTS)], ""),
+               ("RowOf", [ROW * lot for lot in range(LOTS)], "where a lot's line of the report's notes is")]
+        f.write("; Tables in the lots' RAM: they are copied there as a game starts (InitGame)\n")
+        at = 0
+        for name, values, _ in ram:
+            f.write(f"{name} = SC_R+RAM_TABS+{at}\n")
+            at += len(values)
+        f.write(f"RAM_TABS_N = {at}\n\n")
+        f.write("        MAC TABLES_RULES\nRamTabs ; copied to the RAM\n")
+        for name, values, note in ram:
+            table(f, "; " + name, values, note)
+        table(f, "UnitTab", [T(k[5]) for k in KINDS_TABLE], "to restock, for each car served")
         traf = [R.SEASON_ROAD[s % 4] * years[s // 4] // 4
                 for lv in R.LEVELS for years in (lv["year"], lv["exit"]) for s in range(R.SEASONS)]
         assert R.LONG_DRAW == 2, "SetRoad doubles by a shift"
@@ -486,16 +511,26 @@ def main():
         table(f, "LevelBase10", [0, 10, 20])
         table(f, "StartCashLo", [T(lv["start_cash"]) & 255 for lv in R.LEVELS])
         table(f, "StartCashHi", [T(lv["start_cash"]) >> 8 for lv in R.LEVELS])
-        table(f, "CreditLo", [T(lv["credit"]) & 255 for lv in R.LEVELS])
-        table(f, "CreditHi", [T(lv["credit"]) >> 8 for lv in R.LEVELS])
-        table(f, "ColOf", [lot % COLS for lot in range(LOTS)])
-        table(f, "Across", [(lot + COLS) % LOTS for lot in range(LOTS)])
+        f.write("        ENDM\n\n        MAC TABLES_SUMS\n")
+        table(f, "CostLo", [T(k[2]) & 255 for k in KINDS_TABLE])
+        table(f, "CostHi", [T(k[2]) >> 8 for k in KINDS_TABLE])
+        table(f, "ResaleLo", [T(R.resale(k)) & 255 for k in range(KINDS)])
+        table(f, "ResaleHi", [T(R.resale(k)) >> 8 for k in range(KINDS)])
+        loss = [T(k[2]) - T(R.resale(i)) for i, k in enumerate(KINDS_TABLE)]
+        assert all(k[2] % 20 == 0 for k in KINDS_TABLE)
+        table(f, "LossLo", [v & 255 for v in loss], "what a building costs, less what it fetches")
+        table(f, "LossHi", [v >> 8 for v in loss])
+        outs = [k[1] for k in KINDS_TABLE]
+        assert outs == sorted(outs) and outs[0] == 0, "the page counts on kinds coming out in order"
+        table(f, "OutTab", outs, "the year each kind comes out")
+        table(f, "BitTab", [1 << k for k in range(KINDS)])
         assert R.RANK_WORTH[0] == 0 and len(R.RANKS) == 5
         table(f, "RankLo", [T(w) & 255 for w in R.RANK_WORTH[1:]], "tens of dollars")
         table(f, "RankHi", [T(w) >> 8 for w in R.RANK_WORTH[1:]])
+        f.write("        ENDM\n")
 
     with open(os.path.join(out, "tables2.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. Words and numbers, bank 2.\n")
+        f.write("; Made by tools/make_tables.py. Do not edit. Words and numbers, slice 3.\n")
         # ---- the status strip: "SPR 50$1500", twelve characters in six cells
         cells = Cells()
         cells.group("StMonA", [s[:2] for s in R.SEASON_NAMES])
@@ -506,10 +541,15 @@ def main():
         emit_lines(f, [("CLOSED", "   CLOSED   "), ("SURVIVED", " STILL OPEN "), ("SOLD", "    SOLD    ")], "Line")
 
     with open(os.path.join(out, "tables5.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The pages' words and pictures, bank 5.\n")
+        f.write("; Made by tools/make_tables.py. Do not edit. Labels and numbers, slice 7.\n")
+        emit_labels(f, ["CASH", "DEBT", "COST", "PAYS", "WAGES", "STOCK", "SELL", "COSTS", "TAKEN", "NAME",
+                        "WORTH", "YEAR"], "Lab", "LAB_")
         cells = Cells()
         number_cells(cells, "Nm")
-        cells.emit(f, "NCell")
+        packed(f, cells, "NCell", whole=True)
+
+    with open(os.path.join(out, "tables6.inc"), "w") as f:
+        f.write("; Made by tools/make_tables.py. Do not edit. The pages' words, and the end's, slice 8.\n")
         lines = [(f"NAME{k}", NAMES[k]) for k in range(KINDS)]
         lines += [("BUILD", " BUILD HERE "), ("BOOKS", " THE BOOKS  "),
                   ("BUILDIT", " BUILD THIS "), ("NEXT", " NEXT KIND  "),
@@ -521,31 +561,25 @@ def main():
                   ("SIGN3", " 3 SIGNS UP "),
                   ("EXIT0", " NO BYPASS  "), ("EXIT1", "EXIT   $4000"), ("EXIT2", "EXIT SIGN UP")]
         assert R.SIGN_COST == 1000 and R.EXIT_COST == 4000 and R.SIGNS_MAX == 3
+        lines += [(f"RANK{i}", r.center(12)) for i, r in enumerate(R.RANKS)]
+        lines += [("RANK5", "BANK TOOK IT"),
+                  ("OPEN", " STILL OPEN "), ("SHUT", "   CLOSED   "), ("ESOLD", " TOWN SOLD  "),
+                  ("DEBTFREE", " DEBT FREE  "), ("NEVERSHORT", "NEVER SHORT "),
+                  ("FULLSTREET", "FULL STREET "), ("EVERYKIND", " EVERY KIND "),
+                  ("REPORT", "REPORT CODE "), ("AGAIN", " PLAY AGAIN "),
+                  ("SCAN1", " SCAN WITH  "), ("SCAN2", " YOUR PHONE "), ("FIREBACK", " FIRE  BACK ")]
         emit_lines(f, lines, "SLine")
-        emit_labels(f, ["CASH", "DEBT", "COST", "PAYS", "WAGES", "STOCK", "SELL", "COSTS", "TAKEN", "NAME",
-                        "WORTH"], "Lab", "LAB_", used=(len(lines) % 8 or 8) * 30 + 2 * len(lines))
-        f.write("\n; the buildings again, for the page's picture. One may cross a page: it is drawn a line at a time\n")
+
+    with open(os.path.join(out, "tables7.inc"), "w") as f:
+        f.write("; Made by tools/make_tables.py. Do not edit. Slice 6.\n")
+        f.write("; the buildings again, for the page's picture. One may cross a page: it is drawn a line at a time\n")
         for k, name in enumerate(kinds):
             emit(f, f"ShopPic{k}", building(name), ROW_H)
         f.write("ShopPicLo\n        .byte " + ", ".join(f"<ShopPic{k}" for k in range(KINDS)) + "\n")
         f.write("ShopPicHi\n        .byte " + ", ".join(f">ShopPic{k}" for k in range(KINDS)) + "\n")
 
-    with open(os.path.join(out, "tables6.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The end screen's words, bank 6.\n")
-        cells = Cells()
-        number_cells(cells, "En")
-        cells.emit(f, "ECell")
-        lines = [(f"RANK{i}", r.center(12)) for i, r in enumerate(R.RANKS)]
-        lines += [("RANK5", "BANK TOOK IT"),
-                  ("OPEN", " STILL OPEN "), ("SHUT", "   CLOSED   "), ("ESOLD", " TOWN SOLD  "),
-                  ("DEBTFREE", " DEBT FREE  "), ("NEVERSHORT", "NEVER SHORT "),
-                  ("FULLSTREET", "FULL STREET "), ("EVERYKIND", " EVERY KIND "),
-                  ("AGAIN", " PRESS FIRE ")]
-        emit_lines(f, lines, "ELine")
-        emit_labels(f, ["YEAR", "WORTH"], "ELab", "ELAB_")
-
     with open(os.path.join(out, "tables3.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The title screen's words, bank 3.\n")
+        f.write("; Made by tools/make_tables.py. Do not edit. The title screen's words, slice 4.\n")
         emit_lines(f, [("KEEPERS", "  KEEPERS   "), ("ROADSIDE", "  ROADSIDE  "),
                        ("EASY", " LEVEL EASY "), ("NORMAL", "LEVEL NORMAL"), ("HARD", " LEVEL HARD "),
                        ("SOUND_ON", "  SOUND ON  "), ("SOUND_OFF", " SOUND OFF  "),
