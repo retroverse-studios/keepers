@@ -28,14 +28,14 @@ None of these is a remake. Each takes a kind of game (city builder, park builder
 
 The reasons are in [`docs/decisions.md`](docs/decisions.md).
 
-- One cartridge each, 32K with a Superchip (type F4SC). No ARM chip. Arcade, Junction, Paddock and Airfield are type 3E, with 4K of memory, since they began to make a report of the finished game. The others are to follow.
+- One cartridge each, 32K with a Superchip (type F4SC). No ARM chip. Arcade, Junction, Paddock, Roadside and Airfield are type 3E, with 4K of memory, since they began to make a report of the finished game. Island is to follow.
 - A small world drawn in horizontal bands, one colour to a band, in fine detail.
 - A Python version of each game first. The cartridge is then checked against it.
 - Shared code lives in [`shared/`](shared/README.md), and is moved there only once a second game needs it.
 
 ## The report of a finished game
 
-Arcade, Junction, Paddock and Airfield end with a QR code that opens a report of the game on a phone, at [reports.retroverse.studio/arcade](https://reports.retroverse.studio/arcade/), [/junction](https://reports.retroverse.studio/junction/), [/paddock](https://reports.retroverse.studio/paddock/) and [/airfield](https://reports.retroverse.studio/airfield/). `tools/report.py` in each game's folder says what the code holds. The pages, and the strategy guides made from eight simulated games each, [*Eight Arcades*](https://keepers.retroverse.studio/arcade/eight-arcades.html), [*Eight Lines*](https://keepers.retroverse.studio/junction/eight-lines.html), [*Eight Parks*](https://keepers.retroverse.studio/paddock/eight-parks.html) and [*Eight Fields*](https://keepers.retroverse.studio/airfield/eight-fields.html), are made in the [`reports`](https://github.com/retroverse-studios/reports) repo; do not edit the guides' files in `site/` here.
+Arcade, Junction, Paddock, Roadside and Airfield end with a QR code that opens a report of the game on a phone, at [reports.retroverse.studio/arcade](https://reports.retroverse.studio/arcade/), [/junction](https://reports.retroverse.studio/junction/), [/paddock](https://reports.retroverse.studio/paddock/), [/roadside](https://reports.retroverse.studio/roadside/) and [/airfield](https://reports.retroverse.studio/airfield/). `tools/report.py` in each game's folder says what the code holds. The pages, and the strategy guides made from eight simulated games each, [*Eight Arcades*](https://keepers.retroverse.studio/arcade/eight-arcades.html), [*Eight Lines*](https://keepers.retroverse.studio/junction/eight-lines.html), [*Eight Parks*](https://keepers.retroverse.studio/paddock/eight-parks.html), [*Eight Towns*](https://keepers.retroverse.studio/roadside/eight-towns.html) and [*Eight Fields*](https://keepers.retroverse.studio/airfield/eight-fields.html), are made in the [`reports`](https://github.com/retroverse-studios/reports) repo; do not edit the guides' files in `site/` here.
 
 ## Who made this, and how
 

@@ -21,7 +21,7 @@ Your job is to still be open on the last day of 1959.
 
 ## GETTING STARTED
 
-1. Put the cartridge in and switch on. On a flash cartridge or in an emulator, the file is `road.bin`. It is a 32K cartridge with a Superchip (type F4SC) for NTSC consoles.
+1. Put the cartridge in and switch on. On a flash cartridge or in an emulator, the file is `road.bin`. It is a 32K cartridge with memory of its own (type 3E) for NTSC consoles.
 2. Plug a joystick into the left port.
 3. On the title screen, push the stick **up or down** to choose a line and **left or right** to change it:
    - **LEVEL**: easy, normal or hard. SELECT also changes it.
@@ -113,7 +113,7 @@ The books show the cash, the debt, what this season will cost, what has been tak
 | BORROW $500 | Up to the credit limit |
 | REPAY $500 | |
 | SIGN | A billboard out on the highway: $1,000, and $200 a season. Each brings about a sixteenth more cars. Three at most |
-| EXIT | The town's sign on the bypass, $4,000. On sale from 1955. It does nothing until the bypass opens in 1957, and then it keeps about half the traffic that would be lost |
+| EXIT | The town's sign on the bypass, $4,000. On sale from 1955. It does nothing until the bypass opens in 1957. From then on the road is about twice as busy as it would be without it |
 | GO BACK | Back to the lot's page |
 | SELL TOWN | Sells up and ends the game. Choose it twice: the first time the line turns orange |
 
@@ -175,9 +175,40 @@ A town the bank closed gets one rank: BANK TOOK IT.
 | FULL STREET | A building on all twelve lots |
 | EVERY KIND | At least one of each of the six buildings |
 
-A town you sold is ranked the same way, by what it was worth on the day, but it cannot be BOOM TOWN: that is kept for a town kept the ten years. Selling in 1956, before the bypass, is a fair way to play. So is staying.
+A town you sold is ranked the same way, by what it was worth on the day, but it cannot be BOOM TOWN: that is kept for a town kept the ten years. Selling in 1956, before the bypass, is right if you cannot buy the exit sign. With the sign, staying is worth more.
 
-Press fire on the end screen to go back to the title.
+Under them is a menu. Push the stick **up or down** to choose, and press **fire**:
+
+| Line | What it does |
+| --- | --- |
+| REPORT CODE | Shows the report of your town as a square code |
+| PLAY AGAIN | Back to the title screen |
+
+## THE REPORT ON YOUR PHONE
+
+Choose REPORT CODE and wait about four seconds while the code settles. Point your phone's camera at it and open the address it finds. Fire goes back to the end screen, and you can look at the code again.
+
+![The code](../../site/roadside/pictures/code.png)
+
+The code above works. It is from a game a program played.
+
+The report opens as a postcard from your town, with the buildings on your lots under its name. It has:
+
+- the street lot by lot, when each building went up and when it had a hand;
+- the takings, season by season, and the bills;
+- what each building and its hand earned;
+- the cars, and what became of them;
+- the road, the signs and the town's name;
+- what is worth another look;
+- a logbook of the ten years in words.
+
+You can give the town a name, save the report, print it or keep it as a PDF. Saved towns can be sorted and compared.
+
+The code holds the game and nothing about you. The cartridge packs the whole report into the address, after the #, and that part is never sent to the site. A report you save stays in your own browser.
+
+After a long game with a full street, not everything fits. Then the till, the loan and the name are given for every second year, and the report says so.
+
+You can look at [eight finished games](https://reports.retroverse.studio/roadside/samples.html), and read [*Eight Towns*](https://keepers.retroverse.studio/roadside/eight-towns.html), the strategy guide made from them.
 
 ## CONSOLE SWITCHES
 
@@ -188,16 +219,16 @@ Press fire on the end screen to go back to the title.
 ## TIPS
 
 1. One gas station gets by and no more. Borrow early and build a diner next door.
-2. Fill the street. Twelve buildings, with some of every kind, make the best town. The last four bring more cars for all the others.
+2. Fill the street. Twelve buildings make the best town, and the last four bring more cars for all the others. Gas stations, diners and motels are what most cars want: have two or three of each.
 3. Build unlike things side by side and face to face. The second stop is money for no extra traffic.
 4. Restock when you are passing and no car is waiting. A sold-out building costs the town's name.
 5. Three buildings are about as many as one pair of legs can serve. After that, hire.
-6. A hand pays for himself only where cars stop often. Put the first ones on the gas station and the diner.
+6. From the fourth building, put a hand at every door, the garage and the curios shop too. A door without one keeps you from the shelves.
 7. Stay on the side of the road where the cars without a hand are. Crossing is the slowest thing you do.
-8. Build in spring, with summer's traffic ahead.
-9. From 1955, think before you build. Whatever you owe in 1957 you will be paying back from a quarter of the trade.
+8. Build as soon as you can pay for it and still have about $1,500 in the till. Waiting for spring gains nothing, and waiting for summer loses.
+9. Have the street full and the loan paid before 1957. Whatever you still owe then, you pay back from half the trade, or a quarter without the sign.
 10. Buy the exit sign. It is the dearest thing in the books and the best.
-11. After the bypass, a hand at a quiet building costs more than he takes. Let him go and serve it yourself. You save his wages from the next season on.
+11. After the bypass, keep your hands if you have the exit sign and a full street. Without the sign, on normal and hard, let the hands go at the garage, the curios shops and the drive-in.
 
 ## THE HIGHWAY AND THE BYPASS
 
@@ -221,7 +252,7 @@ The Atari 2600 was built in 1977 to play bat-and-ball and tank games. It has 128
 
 **Words and numbers.** The console has no letters. The pages use a well-known method that draws the two sprites three times each, close together, and changes their shapes as the beam passes, to make a line of twelve characters.
 
-**Memory.** The cartridge holds a Superchip, a part Atari used in some of its own later cartridges, which adds 128 bytes. The twelve lots live there.
+**Memory.** This cartridge brings 4,096 bytes more. Its type, 3E, is one the 2600's own programmers worked out, many years after the console was new. The game itself needs 128 of them, for the twelve lots. The rest are for the report: the notes it takes as you play, and the code.
 
 **Sums.** The rules are done a slice at a time in the gaps before and after each picture: the keeper, then one side of the road, then the other, then the road and the calendar. The picture never has to wait for them.
 

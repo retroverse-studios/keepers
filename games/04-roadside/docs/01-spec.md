@@ -9,6 +9,8 @@ make balance    how sixteen kinds of code player get on
 python3 sims/plans.py     sixty plans played against the rules, to look for one that beats the game
 make run        the cartridge, in Stella
 make compare    the cartridge beside the Python rules, tick by tick
+make strange    the report's code, of games no one would play
+make crowd      the time left over with the street at its busiest
 ```
 
 **Status, 2026-12-30:** a whole game on a cartridge, `src/road.asm`, in an early build, held to this file's rules. The rules were written and tuned with code players only. Every number here is a starting point.
@@ -121,6 +123,8 @@ Worth is cash less debt, plus half the cost of every building, billboard and exi
 | $75,000 | Boom town (only for a town kept the ten years) |
 
 Badges: debt free, never short, full street (all twelve lots), every kind.
+
+Under them a menu has REPORT CODE and PLAY AGAIN. The first shows the finished game as a QR code, and `tools/report.py` says what it holds. The cartridge is 32K, type 3E, with 4K of memory, most of it for the report's notes and its code.
 
 ## Levels
 
