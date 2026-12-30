@@ -33,6 +33,7 @@ demo: src/gen/tables0.inc
 compare: $(ROM)
 	python3 tools/compare.py --ticks 6000 --seed 1
 	python3 tools/compare.py --ticks 6000 --seed 4 --level 2
+	python3 tools/compare.py --ticks 6000 --seed 6 --fickle
 
 test:
 	cd sims && python3 test_model.py

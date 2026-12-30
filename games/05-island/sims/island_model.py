@@ -27,9 +27,9 @@ NONE, LEFT, RIGHT, UP, DOWN = 0, 1, 2, 3, 4      # the stick, as the cartridge n
 KINDS_TABLE = [
     ("FARM",     0,  800, 0, 1,  20,  50,  50),
     ("BOAT",     0,  600, 1, 1,  10,  50,  50),
-    ("HOUSES",   0, 1000, 0, 0,   0,   0,  50),
-    ("WORKSHOP", 1, 2000, 0, 2, 250, 100, 100),
-    ("SEA WALL", 1, 1200, 1, 0,   0,   0, 100),
+    ("HOUSES",   0, 1000, 0, 0,   0,   0,   0),
+    ("WORKSHOP", 1, 2500, 0, 2, 120,  50, 100),
+    ("SEA WALL", 1,  400, 1, 0,   0,   0,   0),
     ("CLINIC",   2, 3000, 0, 0,   0,   0, 200),
 ]
 FARM, BOAT, HOUSES, WORKSHOP, WALL, CLINIC = range(6)
@@ -79,7 +79,7 @@ LEVELS = [
          rain=[4, 4, 4, 4, 4, 4, 3, 2, 3, 4], due=[200, 300, 400, 500, 600, 600, 600, 600, 600, 600]),
     dict(name="NORMAL", cash=1500, credit=12000, storm=[4, 4, 4, 4, 4, 5, 10, 12, 10, 6],
          rain=[4, 4, 4, 4, 4, 4, 2, 2, 2, 4], due=[200, 300, 400, 500, 600, 600, 600, 600, 600, 600]),
-    dict(name="HARD", cash=1000, credit=6000, storm=[4, 4, 5, 5, 5, 6, 12, 14, 12, 8],
+    dict(name="HARD", cash=1000, credit=8000, storm=[4, 4, 5, 5, 5, 6, 12, 14, 12, 8],
          rain=[4, 4, 4, 4, 4, 3, 2, 1, 2, 3], due=[300, 400, 500, 600, 700, 700, 700, 700, 700, 700]),
 ]
 LEVEL_NAMES = [l["name"] for l in LEVELS]
@@ -115,7 +115,8 @@ class Island:
         self.people = 16
         self.food = 60
         self.mood = START_MOOD
-        self.tax = START_TAX
+        self.tax = START_TAX                    # this season's rate...
+        self.next_tax = START_TAX               # ...and the one that starts with the next
         self.sq = START_AT                      # where the governor stands
         self.busy = 0
         self.job = None                         # ("gather" or "mend", square)
@@ -192,11 +193,14 @@ class Island:
             return False
         if on and (self.hand[sq] or self.hands() >= self.hands_allowed()):
             return False
+        if on:
+            self._pay(KINDS_TABLE[self.kind[sq]][6])    # a season's wage on hiring, on the debt if the till is empty
         self.hand[sq] = bool(on)
         return True
 
     def set_tax(self, rate):
-        self.tax = max(0, min(len(TAX) - 1, rate))
+        """A new rate starts with the next season. This season's stands."""
+        self.next_tax = max(0, min(len(TAX) - 1, rate))
 
     def borrow(self, n):
         n = max(0, min(n, self.L["credit"] - self.debt))
@@ -257,7 +261,7 @@ class Island:
              "Debt": (self.debt // 10) & 0xFF, "Debt+1": (self.debt // 10) >> 8,
              "Takings": (self.takings // 10) & 0xFF, "Takings+1": (self.takings // 10) >> 8,
              "Food": self.food & 0xFF, "Food+1": self.food >> 8,
-             "People": self.people, "Mood": self.mood, "Tax": self.tax,
+             "People": self.people, "Mood": self.mood, "Tax": self.tax, "NextTax": self.next_tax,
              "Short": int(self.short), "Hungry": int(self.hungry),
              "Over": {None: 0, "recalled": 1, "survived": 2, "resigned": 3, "sent home": 4}[self.over],
              "Sq": self.sq, "Busy": self.busy,
@@ -477,6 +481,7 @@ class Island:
         if self.debt > self.L["credit"]:
             self.over = "recalled"
             return
+        self.tax = self.next_tax                # the rate chosen since the last pay day starts now
         self.season += 1
         if self.season == SEASONS:
             self.season = SEASONS - 1

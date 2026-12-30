@@ -52,7 +52,7 @@ class Governor:
         return None
 
     def set_rate(self, g):
-        """The tax he wants now. A plan of "mood" taxes high while the people are
+        """The tax he wants from the next season. A plan of "mood" taxes high while the people are
         content and low when they are not; "grow" taxes low until the island is full."""
         if self.tax_plan == "mood":
             if g.mood >= 80:
@@ -203,7 +203,7 @@ class Pages:
     def tax(self):
         self.open_books()
         self.fire(2)
-        self.g.set_tax((self.g.tax + 1) & 3)
+        self.g.set_tax((self.g.next_tax + 1) & 3)
 
     def resign(self):
         self.open_books()
@@ -253,8 +253,8 @@ class Walker(Governor):
             p.hand()
         if self.pulls and g.kind[g.sq] != NO_KIND and g.broken[g.sq] and g.season >= 24:
             p.pull_down()                # in the bad years he clears a wreck away
-        if p.keys or g.tax != self.tax or (g.cash > 2000 and g.debt and not want):
-            while g.tax != self.tax:
+        if p.keys or g.next_tax != self.tax or (g.cash > 2000 and g.debt and not want):
+            while g.next_tax != self.tax:
                 p.tax()
             if not want:
                 while g.cash > 2000 and g.debt:

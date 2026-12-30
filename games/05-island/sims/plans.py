@@ -5,6 +5,8 @@
     python3 -B plans.py -p "intended/tax on the eve"        only these plans
     python3 -B plans.py hunt [-l 1] [-from 0] [-n 200]      plans made up at random, the best played again
 
+    python3 -B plans.py -before ...              with the numbers up to 30 December 2026
+
 Every player here works as a person must on the cartridge: he walks, does one job
 at a time, opens a page only on a fresh press where no work is waiting, hires and
 sells on the square itself, borrows and repays $500 at a time, and stops to think
@@ -27,23 +29,28 @@ class Plan(Walker):
     feed     he builds food while it makes less than this many times what is eaten
     first    "homes" or "shops": which he pays for first when both are wanted
     tax      0 to 3; "mood", as the manual says; "clinic": fair, and high while a clinic stands;
-             or ("eve", week, before, after): one rate until that week of each season, then another;
+             or ("eve", week, before, after): asks for one rate until that week of each season, then another;
+             or ("turns", rates): the rates by turns, a season each;
+             or ("band", up, down, low): high at a mood of up or more, the low rate under down, fair between;
+             or ("food", up, down, low): the same, and never high while the stores hold under six weeks' food;
              or ("from", season, 2, after): by the mood until that season, then one rate for good
     hire     hired hands or none.  mend: "all", "none", or "no houses"
     debt     he builds on credit up to this.  keep: what stays in the till.  repays: or never
     pause    builds only food in these seasons.  last: builds nothing after this season
     drop     from this many people he sells the houses.  resign: in this season
     sell_in  in this season he sells everything but the farms and boats
+    letgo    from this week of each season he lets the hands go, and hires them again after pay day.  only: the kinds that get a hand
     without  kinds left out of the script.  gather: False, he leaves that to the hands.  stops: he puts his feet up in this season
     dawdle   the chance, each time his hands are free, that he stands still a while"""
 
     def __init__(self, seed=1, script=False, farms=20, boats=4, houses=7, shops=9, walls=0, clinics=0, feed=1.2,
                  first="homes", tax="mood", hire=True, mend="all", debt=6000, keep=300, repays=True, pause=BAD_YEARS,
-                 last=36, drop=None, resign=None, sell_in=None, dawdle=.03, gather=True, without=(), stops=99):
+                 last=36, drop=None, resign=None, sell_in=None, dawdle=.03, gather=True, without=(), stops=99,
+                 letgo=None, only=(FARM, BOAT, WORKSHOP)):
         super().__init__(tax=tax if isinstance(tax, int) else 2, tax_plan="mood" if tax == "mood" else None,
                          hands=hire, max_debt=debt, reserve=keep, pause=pause, resign_at=resign,
                          plan=[(s, k) for s, k in PLAN if k not in without])
-        self.stops = stops
+        self.stops, self.letgo, self.only = stops, letgo, only
         self.script, self.cap = script, [farms, boats, houses, shops, walls, clinics]
         self.feed, self.first, self.eve = feed, first, tax if isinstance(tax, tuple) else None
         self.mend, self.repays, self.last, self.drop, self.dropped = mend, repays, last, drop, False
@@ -59,6 +66,15 @@ class Plan(Walker):
             else:
                 self.tax_plan, self.tax = "mood", self.tax if self.tax_plan else before
                 super().set_rate(g)
+        elif self.eve and self.eve[0] == "turns":
+            self.tax = self.eve[1][(g.season + 1) % len(self.eve[1])]
+        elif self.eve and self.eve[0] == "band":
+            _, up, down, low = self.eve
+            self.tax = 3 if g.mood >= up else low if g.mood < down else 2
+        elif self.eve and self.eve[0] == "food":
+            _, up, down, low = self.eve
+            weeks = g.food / max(1, g.people / 4)
+            self.tax = 3 if g.mood >= up and weeks > 6 else low if g.mood < down or (weeks < 3 and g.mood < 75) else 2
         elif self.eve:
             _, week, before, after = self.eve
             self.tax = after if g.week >= week else before
@@ -102,13 +118,21 @@ class Plan(Walker):
             self.dropped = True
         return (self.dropped and k == HOUSES) or (self.sell_in is not None and g.season >= self.sell_in and k not in (FARM, BOAT))
 
+    def lets_go(self, g, sq):
+        return self.letgo is not None and g.week >= self.letgo and g.hand[sq]
+
+    def wants_hand(self, g, sq):
+        if (self.letgo is not None and g.week >= self.letgo) or g.kind[sq] not in self.only:
+            return False
+        return super().wants_hand(g, sq)
+
     def mends_it(self, g, sq):
         return self.mend == "all" or (self.mend == "no houses" and g.kind[sq] != HOUSES)
 
     # ---- the pages, at the square where he stands
     def books_due(self, g):
         self.set_rate(g)
-        if g.tax != self.tax or (self.resign_at is not None and g.season >= self.resign_at):
+        if g.next_tax != self.tax or (self.resign_at is not None and g.season >= self.resign_at):
             return True
         return self.repays and g.cash > 2000 and g.debt > 0 and not self.wants(g)
 
@@ -128,10 +152,10 @@ class Plan(Walker):
             p.build(want[1])
             if want[1] in (FARM, BOAT):
                 self.fed_at = self.now(g)
-        if self.wants_hand(g, sq):
+        if self.wants_hand(g, sq) or self.lets_go(g, sq):
             p.hand()
         if self.books_due(g):
-            while g.tax != self.tax:
+            while g.next_tax != self.tax:
                 p.tax()
             while self.repays and g.cash > 2000 and g.debt and not self.wants(g):
                 p.repay()
@@ -163,7 +187,7 @@ class Plan(Walker):
                     work.append(sq)
             elif self.gather and KINDS_TABLE[k][4] and g.grow[sq] >= READY and not (g.hand[sq] and g.mood >= RESTLESS):
                 work.append(sq)
-            elif self.wants_hand(g, sq) or self.sells(g, sq):
+            elif self.wants_hand(g, sq) or self.lets_go(g, sq) or self.sells(g, sq):
                 errands.append(sq)
         go = work or errands
         if not go and self.books_due(g) and what:       # no page opens here: step to where one does
@@ -214,6 +238,23 @@ PLANS = {
     "tax from mid-season": dict(script=True, tax=("eve", 6, 0, 3)),
     "low, then high on the eve": dict(script=True, tax=("eve", 12, 1, 3)),
     "high tax for ever": dict(script=True, tax=3),
+    "none and high by turns": dict(script=True, tax=("turns", (0, 3))),
+    "low and high by turns": dict(script=True, tax=("turns", (1, 3))),
+    "fair and high by turns": dict(script=True, tax=("turns", (2, 3))),
+    "high two seasons in three": dict(script=True, tax=("turns", (3, 3, 0))),
+    "high three seasons in four": dict(script=True, tax=("turns", (3, 3, 3, 0))),
+    "high at a mood of 60": dict(script=True, tax=("band", 60, 35, 1)),
+    "high at a mood of 90": dict(script=True, tax=("band", 90, 60, 1)),
+    "high at 60, none at 35": dict(script=True, tax=("band", 60, 35, 0)),
+    "by the mood and the stores": dict(script=True, tax=("food", 80, 50, 1)),
+    "the same, no walls": dict(script=True, tax=("food", 80, 50, 1), without=(WALL,)),
+    "the same, slow": dict(script=True, tax=("food", 80, 50, 1), dawdle=.25),
+    "hands let go in week 10": dict(script=True, letgo=10),
+    "hands let go in week 12": dict(script=True, letgo=12),
+    "hands for the shops only": dict(script=True, only=(WORKSHOP,)),
+    "shops first, hands let go": dict(first="shops", letgo=10),
+    "all the loan on shops": dict(farms=4, boats=6, houses=8, shops=16, feed=.8, tax=("band", 60, 35, 1), debt=12000, keep=1000, last=30, drop=76, only=(FARM, BOAT)),
+    "shops on credit, 36 people": dict(first="shops", farms=20, boats=2, houses=8, shops=16, feed=.8, debt=12000, keep=1000, last=30, drop=50, letgo=12, only=(FARM, BOAT)),
     "a clinic, then high tax": dict(tax="clinic", clinics=1),
     "no tax at all, shops first": dict(tax=0, first="shops"),
     "low tax for ever, shops first": dict(tax=1, first="shops"),
@@ -272,7 +313,7 @@ def made_up(i):
     return dict(farms=r.choice([0, 2, 4, 6, 8, 12, 20]), boats=r.choice([0, 2, 4, 6, 10]), houses=r.choice([0, 1, 3, 5, 6, 7, 8, 9]),
                 shops=r.choice([0, 3, 6, 9, 12, 20]), walls=r.choice([0, 0, 0, 2, 5]), clinics=r.choice([0, 0, 1, 2]),
                 feed=r.choice([.6, .8, 1, 1.2, 1.5, 2]), first=r.choice(["homes", "shops"]),
-                tax=r.choice([1, 2, 3, "mood", "mood", "mood", EVE, ("eve", 6, 0, 3), ("eve", 9, 1, 3)]), hire=r.random() < .7,
+                tax=r.choice([1, 2, 3, "mood", "mood", "mood", ("turns", (3, 0)), ("turns", (3, 3, 1)), ("band", 60, 35, 0)]), hire=r.random() < .7,
                 mend=r.choice(["all", "all", "no houses"]), debt=r.choice([0, 3000, 6000, 9000, 12000]), keep=r.choice([0, 300, 1000]),
                 repays=r.random() < .7, pause=r.choice([None, BAD_YEARS, (24, 31)]), last=r.choice([24, 30, 33, 36, 39]),
                 drop=r.choice([None, None, None, 50, 76]), dawdle=.03)
@@ -282,8 +323,18 @@ def score(games):                               # worth, but only as far as the 
     return (sum(g.rank() if g.rank() < 5 else -1 for g in games) / len(games), st.median(g.worth() for g in games))
 
 
+# The numbers up to 30 December 2026, for `-before`. The tax and the wages keep their new rules.
+def before():
+    KINDS_TABLE[HOUSES] = ("HOUSES", 0, 1000, 0, 0, 0, 0, 50)
+    KINDS_TABLE[WORKSHOP] = ("WORKSHOP", 1, 2000, 0, 2, 250, 100, 100)
+    KINDS_TABLE[WALL] = ("SEA WALL", 1, 1200, 1, 0, 0, 0, 100)
+    LEVELS[2]["credit"] = 6000
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
+    if "-before" in a:
+        before()
     opt = lambda f, d: a[a.index(f) + 1] if f in a else d
     levels, t = [int(c) for c in opt("-l", "1").split(",")], time.time()
     if a and a[0] == "hunt":

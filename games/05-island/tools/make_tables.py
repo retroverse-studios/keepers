@@ -528,7 +528,9 @@ def main():
                   ("BORROW", "BORROW  $500"), ("REPAY", "REPAY   $500"), ("BACK", "BACK TO WORK"),
                   ("GOBACK", "  GO BACK   "), ("SELLUP", "   RESIGN   "),
                   ("TAX0", "  NO TAX    "), ("TAX1", "TAX LOW  $30"), ("TAX2", "TAX FAIR $40"),
-                  ("TAX3", "TAX HIGH $50")]
+                  ("TAX3", "TAX HIGH $50"),
+                  ("FROM0", "FROM SUMMER "), ("FROM1", "FROM AUTUMN "),       # by the season now: when a new tax starts
+                  ("FROM2", "FROM WINTER "), ("FROM3", "FROM SPRING ")]
         assert R.TAX == [0, 30, 40, 50]
         emit_lines(f, lines, "SLine")
         emit_labels(f, ["CASH", "DEBT", "COST", "MAKES", "WAGES", "READY", "SELL", "COSTS", "TAXES", "HANDS",

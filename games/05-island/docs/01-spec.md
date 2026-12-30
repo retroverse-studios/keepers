@@ -1,12 +1,12 @@
 # Island: the rules
 
-**Status, 2026-12-13:** a whole game on a cartridge, `src/island.asm`, in an early build, held to this file's rules. The rules were written and tuned with code players only. Every number here is a starting point.
+**Status, 2026-12-30:** a whole game on a cartridge, `src/island.asm`, in an early build, held to this file's rules. The rules were written and tuned with code players only, and changed on 2026-12-30 to take out two tricks ([below](#two-tricks-taken-out-2026-12-30)). Every number here is a starting point.
 
 The rules are `sims/island_model.py`. That file is the authority: where this page and the file differ, the file is right. The cartridge is held to it step by step, as the other Keepers cartridges are held to theirs.
 
 ```
-make test       ten checks on the rules
-make balance    how seventeen kinds of code player get on
+make test       twelve checks on the rules
+make balance    how nineteen kinds of code player get on
 make run        the cartridge, in Stella
 make compare    the cartridge beside the Python rules, tick by tick
 ```
@@ -23,9 +23,9 @@ Five rows of six squares. The two end squares of each row are shore; the four be
 | --- | --- | --- | --- | --- | --- | --- |
 | Farm | 1720 | $800 | Land | 20 food | $50 | $50 |
 | Boat | 1720 | $600 | Shore | 10 food | $50 | $50 |
-| Houses | 1720 | $1,000 | Land | Room for 12 people | | $50 |
-| Workshop | 1721 | $2,000 | Land | $250 | $100 | $100 |
-| Sea wall | 1721 | $1,200 | Shore | Stops a storm | | $100 |
+| Houses | 1720 | $1,000 | Land | Room for 12 people | | $0 |
+| Workshop | 1721 | $2,500 | Land | $120 | $50 | $100 |
+| Sea wall | 1721 | $400 | Shore | Stops a storm | | $0 |
 | Clinic | 1722 | $3,000 | Land | A better mood | | $200 |
 
 Pulling a building down gives back half its cost, or nothing if it is broken.
@@ -43,7 +43,7 @@ A farm, boat or workshop counts up by one on each of its row's turns. At 64 it i
 - **A farm** does not count in winter. In a dry year it counts on only some of its turns: half of them from 1726 to 1728 on the normal level.
 - **Ready and not gathered**, it goes on counting. At 96, about two and a half weeks later, what it made is lost and it starts again.
 - **The governor gathers** by pressing fire at the square. It takes 6 ticks. Food goes to the stores, which hold 400. Money goes to the till.
-- **A hired hand** gathers the moment the building is ready. One hand can be hired for every eight people. Hands stop work when the mood is under 25.
+- **A hired hand** gathers the moment the building is ready. One hand can be hired for every eight people. He is paid a season's wage when he is hired, on the debt if the till is empty, and another at the end of each season he is kept. Hands stop work when the mood is under 25.
 
 The governor walks one square in 8 ticks, in any of four directions. He does one job at a time.
 
@@ -82,15 +82,17 @@ Once a week:
 | Fair | $40 | 0 |
 | High | $50 | −2 |
 
+**A new rate of tax starts with the next season.** The rate chosen last before the season ends is the one that counts. The books show the rate chosen and, if it is not the rate now, the season it starts in: TAX HIGH $50, FROM SUMMER.
+
 The mood runs from 0 to 99 and starts at 60. **At 0 the people send the governor home.**
 
 ## Money
 
-At the end of each season the tax comes in, and then the costs go out:
+At the end of each season the tax comes in, at the rate the people have lived under since the season began, and then the costs go out:
 
 - the Company's due: $200 a season in 1720, rising by $100 a year to $600 (hard: $300 rising to $700);
 - the hands' wages;
-- upkeep on every building, broken or not;
+- upkeep on every building that has any, broken or not;
 - interest of about 3% on the debt.
 
 What the till cannot pay goes on the debt. **If the debt is then over the credit limit, the Company recalls the governor.** The books lend and take back $500 at a time.
@@ -99,7 +101,7 @@ What the till cannot pay goes on the debt. **If the debt is then over the credit
 | --- | --- | --- | --- | --- |
 | Easy | $2,500 | $12,000 | Farms at three-quarters, then half for 1727 | Twice as many in the bad years |
 | Normal | $1,500 | $12,000 | Farms at half, 1726 to 1728 | Two and a half to three times |
-| Hard | $1,000 | $6,000 | Three-quarters from 1725, a quarter in 1727 | Three to three and a half times |
+| Hard | $1,000 | $8,000 | Three-quarters from 1725, a quarter in 1727 | Three to three and a half times |
 
 ## The end
 
@@ -124,30 +126,87 @@ Twenty games each. "In place" means still governor at the end of 1729. The rank 
 | Player | Easy | Normal | Hard |
 | --- | --- | --- | --- |
 | Does nothing | 0 | 0 | 0 |
-| Stands at the farm and gathers | 13 | 8 | 0 |
-| Builds nothing, hires hands | 20 | 9 | 0 |
-| Four buildings, no hands | 20, rank 1.1 | 15, rank 1.2 | 6, rank 0.0 |
-| Eight buildings, hands | 19, rank 1.9 | 16, rank 1.6 | 14, rank 1.4 |
-| Careful: builds as money allows, only food from 1725 | 20, rank 4.0 | 20, rank 3.6 | 14, rank 2.1 |
-| Careful, stops at sixteen buildings | 20, rank 2.3 | 20, rank 2.2 | 12, rank 2.4 |
-| Careful, never mends | 12 | 6 | 0 |
-| Careful, no hands | 20, rank 3.8 | 20, rank 3.7 | 17, rank 3.4 |
-| Careful, low tax all through | 19, rank 2.0 | 10, rank 0.0 | 0 |
-| Careful, high tax all through | 0, sent home | 0, sent home | 0, sent home |
-| Careful, high tax while the mood is 80 or more, low under 50 | 20, rank 4.0 | 20, rank 4.0 | 19, rank 3.8 |
+| Stands at the farm and gathers | 13, rank 0.1 | 13, rank 0.0 | 0 |
+| Builds nothing, hires hands | 20, rank 0.0 | 18, rank 0.0 | 0 |
+| Four buildings, no hands | 20, rank 1.1 | 15, rank 1.3 | 19, rank 0.2 |
+| Eight buildings, hands | 20, rank 1.9 | 16, rank 1.7 | 12, rank 1.7 |
+| Careful: builds as money allows, only food from 1725, fair tax | 20, rank 3.8 | 20, rank 3.2 | 19, rank 1.8 |
+| Careful, stops at sixteen buildings | 20, rank 2.8 | 20, rank 2.5 | 9, rank 2.4 |
+| Careful, never mends | 9, rank 1.2 | 6, rank 0.0 | 0 |
+| Careful, no hands | 20, rank 3.8 | 20, rank 3.8 | 20, rank 3.1 |
+| Careful, low tax all through | 20, rank 0.0 | 20, rank 0.0 | 0 |
+| Careful, high tax all through | 0 | 0 | 0 |
+| Careful, asks for a high tax at a mood of 80, low under 50 | 20, rank 4.0 | 20, rank 4.0 | 19, rank 3.6 |
 | Careful, no tax | 0 | 0 | 0 |
-| Workshops before food | 20, rank 4.0 | 20, rank 3.9 | 6, rank 3.5 |
-| Greedy: borrows to the limit | 20, rank 4.0 | 18, rank 3.5 | 4, rank 2.0 |
-| Timid: borrows nothing more | 20, rank 3.5 | 20, rank 3.0 | 1 |
+| Workshops before food | 20, rank 3.9 | 20, rank 3.0 | 16, rank 0.9 |
+| Greedy: borrows nearly to $12,000 | 20, rank 3.9 | 20, rank 3.2 | 5, rank 1.8 |
+| Timid: borrows nothing more | 20, rank 3.5 | 20, rank 2.7 | 14, rank 0.3 |
 
-What this says, and what is still wrong:
+What this says:
 
-- Doing nothing loses and care wins. An island that never grows past its first farm is a coin toss in the dry years.
-- The tax is a store of goodwill. A high tax for ever ends the game and a low one for ever runs out of money, but a governor who taxes high while the people are content and eases off when they are not ends about $20,000 richer than one who leaves it at fair. On the hard level that is the difference between 14 games in 20 and 19.
-- The top rank needs worth as well as people, so borrowing to the limit or never borrowing both cost a rank on the normal level.
-- The hard level starts with less, lends half as much and asks a higher due. A careful governor who leaves the tax alone loses about one game in three.
+- Doing nothing loses and care wins. An island that never grows past its first farm often fails in the dry years.
+- The tax is a store of goodwill. A high tax for ever ends the game and a low one for ever brings in too little. A governor who asks for a high tax while the people are content, and eases off when they are not, ends about $20,000 richer than one who leaves it at fair.
+- The top rank needs worth as well as people. Fair tax all through usually makes a TOWN on the normal level, and sometimes a FREE PORT.
+- The hard level starts with less, lends less and asks a higher due. A governor who borrows as if it were the normal level is usually recalled.
 - A code player with no hands does as well as one with them, because it never tires of walking. A person will not keep thirty squares gathered.
-- On the easy level nearly every plan that builds reaches the top rank.
+- On the easy level nearly every plan that builds a good many houses reaches the top rank.
+
+## Two tricks taken out, 2026-12-30
+
+`plans.py` was written to look for a plan that beats the game, and found two that did, and two buildings with the wrong numbers.
+
+- **The tax.** The people's mood moved with the tax every week, but the tax was collected once a season. A governor could charge nothing for twelve weeks, change to high in the thirteenth, and change back. The mood stayed at 99 and he was paid in full. With many workshops that reached the $99,990 the till can hold, on every level.
+- **The hands.** Their wages were charged only for the hands on the books when the season ended. Letting them go from week 10 and hiring them again after pay day was worth about $12,000 a game on the normal level, and $9,000 on hard.
+- **Workshops** made too much. Thirteen people and eighteen workshops reached the till's limit on the normal level.
+- **Sea walls** cost much more than they saved. The same island was worth about $18,000 more without its four walls.
+
+What changed:
+
+| | Before | Now |
+| --- | --- | --- |
+| A new rate of tax starts | At once | With the next season |
+| A hand is paid | At the end of each season | When he is hired, and at the end of each season |
+| A workshop costs | $2,000 | $2,500 |
+| A workshop makes | $250 | $120 |
+| A workshop's hand, a season | $100 | $50 |
+| Upkeep on houses, a season | $50 | Nothing |
+| A sea wall costs | $1,200, and $100 a season | $400, and nothing after |
+| The credit limit on hard | $6,000 | $8,000 |
+
+The hand's first wage goes on the debt if the till is empty, as mending does. The houses and the hard level's loan are there to give back some of what the workshops lost, so that an honest player keeps most of what they had before. The ranks are as they were.
+
+The middle worth of the games kept, and how many of twelve were kept, for players in `plans.py`. They walk to every page, as a person must:
+
+| Player | Easy, before | Easy, now | Normal, before | Normal, now | Hard, before | Hard, now |
+| --- | --- | --- | --- | --- | --- | --- |
+| A varied island, tax by the mood | $62,900 (12) | $55,590 (12) | $53,925 (12) | $46,995 (12) | $42,885 (12) | $32,240 (12) |
+| The same, slow | $63,775 (12) | $55,845 (12) | $50,730 (12) | $50,920 (11) | $38,790 (11) | $28,335 (12) |
+| Farms, houses and workshops, very slow | $39,180 (12) | $22,880 (12) | $29,420 (12) | $10,490 (9) | $5,345 (10) | $4,200 (9) |
+| Varied, fair tax all through | $41,810 (12) | $35,905 (12) | $32,700 (12) | $26,415 (12) | $18,930 (8) | $17,040 (12) |
+| Varied, no hands | $69,345 (12) | $62,015 (12) | $58,035 (12) | $52,485 (12) | $42,390 (11) | $39,390 (12) |
+| Varied, no tax, then high just before pay day | $65,970 (12) | none left | $57,555 (12) | none left | $50,215 (10) | none left |
+| Boats, houses and workshops, the same tax trick | $99,990 (12) | none left | $99,990 (12) | none left | $99,990 (11) | none left |
+| Workshops first, nine of them | $99,990 (12) | $29,875 (12) | $99,990 (12) | $21,875 (12) | $77,765 (10) | $7,990 (12) |
+| Workshops everywhere, few houses | $99,990 (12) | $11,505 (12) | $99,990 (12) | $6,260 (12) | $34,590 (4) | -$2,750 (5) |
+| Houses, boats and eleven workshops | $99,990 (12) | $48,875 (12) | $99,990 (12) | $39,055 (12) | $29,450 (10) | $18,975 (12) |
+| Varied, but no workshops | $12,160 (12) | $41,665 (12) | $10,310 (11) | $34,985 (12) | $12,190 (3) | $25,640 (12) |
+| Varied, but one farm | $45,390 (12) | $37,170 (12) | $33,865 (12) | $30,500 (12) | $23,425 (10) | $17,820 (11) |
+| Varied, but no boats | $66,155 (12) | $56,470 (11) | $48,150 (12) | $41,000 (12) | $29,350 (10) | $21,855 (10) |
+| Varied, but no sea walls | $83,175 (12) | $56,720 (12) | $72,250 (12) | $48,645 (12) | $55,145 (12) | $33,800 (11) |
+| Varied, but no clinic | $58,820 (12) | $52,935 (12) | $50,905 (12) | $43,625 (12) | $37,820 (9) | $30,075 (12) |
+
+"Slow" stands about for a good part of the time, and "very slow" for most of it.
+
+A varied island is now the best way to play: farms, boats, houses, a few workshops and a clinic. Leaving out the farms, the boats or the workshops costs money on every level, except the boats on easy, where it makes little difference. Three workshops are worth having. A dozen make a poorer island with too few people for the top ranks.
+
+300 made-up plans on normal, 300 on hard and 200 on easy, and a search that changes one plan a little at a time and keeps what does better, found nothing that beat the varied island by more than chance and no plan that reached the till's limit. The nearest was a mixed island with ten workshops on nearly $12,000 of credit, worth $47,720 on normal. It has fewer people and a lower rank.
+
+What is still open:
+
+- Four sea walls built in 1724 or 1725 pay for themselves on normal, and cost about $1,000 more than they save on hard. Built in 1721, when money is short, they are a loss of $3,000 to $7,000. They stop about one wreck in five.
+- A clinic is worth a few thousand dollars at most.
+- A very slow player lost 3 games in 12 on normal, where none were lost before. With a high tax set and the stores empty, the mood can fall from 80 to 0 inside a season, and the tax cannot be cut until the next. A very slow player who never asks for a high tax with less than six weeks' food in the stores kept all of 40 games on normal, against 34 of 40 for one who looks only at the mood.
+- Pulling buildings down in the last weeks saves the last season's upkeep, a thousand dollars or so, and costs the EVERY KIND badge.
 
 ## Left out for now
 

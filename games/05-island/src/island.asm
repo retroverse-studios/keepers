@@ -65,7 +65,8 @@ Hungry          ds 1            ; not 0: the stores once ran short
 People          ds 1
 Food            ds 2
 Mood            ds 1            ; 0-99
-Tax             ds 1            ; 0-3
+Tax             ds 1            ; 0-3: this season's rate
+NextTax         ds 1            ; and the one that starts with the next
 Turn            ds 1            ; the row whose turn it is
 Dry             ds 1            ; this year, a farm grows on this many of its turns in four
 Over            ds 1            ; 0 playing, 1 recalled, 2 ten years, 3 resigned, 4 sent home
@@ -1315,7 +1316,9 @@ SeasonEnd
         lda #1                  ; over the limit: recalled
         sta Over
         rts
-.open   inc Season
+.open   lda NextTax             ; the rate chosen since the last pay day starts now
+        sta Tax
+        inc Season
         lda Season
         cmp #SEASONS
         bcc SetDry
@@ -1540,6 +1543,7 @@ InitGame
         sta Mood
         lda #START_TAX
         sta Tax
+        sta NextTax
         lda #START_AT
         sta Sq
         lda #1                  ; the button that started the game is not a new press
@@ -1738,11 +1742,11 @@ ShopOp
         jmp .infoD
 .n12    cmp #14
         bne .n14
-        lda Tax                 ; ---- the next rate of tax, and round       (set_tax)
+        lda NextTax             ; ---- the next rate of tax, and round: from next season (set_tax)
         clc
         adc #1
         and #3
-        sta Tax
+        sta NextTax
 .n14    jmp .info
 .act    cmp #1
         bne .not1
@@ -1810,6 +1814,14 @@ ShopOp
         jsr .spare
         beq .toInfo2            ; no one to hire
         ldx ShSlot
+        ldy SC_R+SKIND,x        ; a season's wage on hiring, on the debt if the till is empty
+        sec
+        lda Cash
+        sbc WageTab,y
+        sta Cash
+        bcs .waged
+        dec Cash+1
+.waged  jsr Owe
         lda SC_R+SFLAG,x
         ora #1
         bne .hand               ; always
@@ -2905,7 +2917,7 @@ Books   lda #$62
         sta T2
         ldx #LINE_BOOKS
         jsr DrawLine
-        TGAP 2
+        TGAP 1
         lda #$0A
         sta T2
         ldx #LAB_CASH
@@ -2926,7 +2938,7 @@ Books   lda #$62
         ldx #LAB_WORTH
         ldy #ShNum+12
         jsr DrawLab
-        TGAP 3
+        TGAP 1
         lda #0
         jsr MenuCol
         ldx #LINE_BORROW
@@ -2937,11 +2949,28 @@ Books   lda #$62
         jsr DrawLine
         lda #2
         jsr MenuCol
-        lda #LINE_TAX0
+        lda #LINE_TAX0          ; the rate chosen
         clc
-        adc Tax
+        adc NextTax
         tax
         jsr DrawLine
+        lda NextTax             ; and under it, if it is not this season's, when it starts
+        cmp Tax
+        beq .same
+        lda #$3A
+        sta T2
+        lda Season
+        and #3
+        clc
+        adc #LINE_FROM0
+        tax
+        jsr DrawLine
+        jmp .taxed
+.same   ldx #14                 ; as many lines as the words take
+.gapT   sta WSYNC
+        dex
+        bne .gapT
+.taxed
         lda #3
         jsr MenuCol
         ldx #LINE_GOBACK

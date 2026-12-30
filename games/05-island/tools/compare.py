@@ -1,6 +1,6 @@
 """Hold the cartridge to the Python rules, tick by tick.
 
-    python3 tools/compare.py [--ticks N] [--seed S] [--level L] [--idle] [--greedy] [--sellat SEASON] [--hightax]
+    python3 tools/compare.py [--ticks N] [--seed S] [--level L] [--idle] [--greedy] [--sellat SEASON] [--hightax] [--fickle]
 
 A code player walks the Python version's island. The same stick pushes are
 fed to the cartridge in an emulator, and after every tick the cartridge's
@@ -16,7 +16,39 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "sims"))
 from island_model import Island, NONE, FARM, BOAT, TICKS_PER_WEEK, WEEKS  # noqa: E402
-from bots import Walker                                                    # noqa: E402
+from bots import Pages, Walker                                                # noqa: E402
+
+class Fickle(Walker):
+    """He asks for another rate of tax every week or two, and lets his hands go
+    before pay day to hire them again after it. If the till is low he pays all of
+    it to the Company first, so that the hand's wage goes on the debt."""
+    asked = let_go = on_debt = 0
+
+    def set_rate(self, g):
+        self.tax = (g.week * 3 // 2 + g.season) % 4 if g.week < 12 else (3 if g.mood >= 70 else 2 if g.mood >= 45 else 0)
+
+    def wants_hand(self, g, sq):
+        return g.week < 10 and super().wants_hand(g, sq)
+
+    def visit(self, g):
+        before = g.next_tax
+        if g.week >= 10 and g.hand[g.sq]:
+            p = Pages(g, g.sq)
+            p.hand()
+            self.let_go += 1
+            return p.leave()
+        if self.wants_hand(g, g.sq) and 0 < g.cash <= 1000 < g.debt:
+            p = Pages(g, g.sq)
+            while g.cash:
+                p.repay()
+            p.close_books()
+            p.hand()
+            self.on_debt += 1
+            return p.leave()
+        keys = super().visit(g)
+        self.asked += g.next_tax != before
+        return keys
+
 
 BUILD = os.path.join(HERE, "..", "build")
 
@@ -49,6 +81,7 @@ def main():
     ap.add_argument("--sellat", type=int, default=None, help="resign in this season or after")
     ap.add_argument("--hightax", action="store_true", help="a high tax all through: the people send him home")
     ap.add_argument("--moodtax", action="store_true", help="a high tax while the people are content, a low one when they are not")
+    ap.add_argument("--fickle", action="store_true", help="another rate of tax every week or two, and hands let go before pay day")
     args = ap.parse_args()
     sym = symbols()
 
@@ -70,6 +103,8 @@ def main():
         bot = Walker(max_debt=11500, reserve=0, food_first=False, pulls=True)
     elif args.hightax:
         bot = Walker(pause=(22, 35), tax=3)
+    elif args.fickle:
+        bot = Fickle(pause=(22, 35), pulls=True)
     elif args.moodtax:
         bot = Walker(pause=(22, 35), tax_plan="mood", pulls=True)
     else:
@@ -136,7 +171,8 @@ def main():
         sys.exit(2)
     seasons = len(ticks) / (TICKS_PER_WEEK * WEEKS)
     print(f"seed {args.seed}: {len(ticks)} ticks match ({seasons:.1f} seasons{end}), {pages} visits to a page, "
-          f"{sum(k != 6 for k in g.kind)} buildings, {info['frames']} frames all 262 lines, {time.time() - t0:.0f}s")
+          f"{sum(k != 6 for k in g.kind)} buildings, {info['frames']} frames all 262 lines, {time.time() - t0:.0f}s"
+          + (f", {bot.asked} changes of tax, {bot.let_go} hands let go, {bot.on_debt} hired on the debt" if args.fickle else ""))
 
 
 if __name__ == "__main__":

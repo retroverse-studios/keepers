@@ -33,14 +33,14 @@ def test_pages():
     assert g.set_hand(16, True) and g.set_hand(12, True), "sixteen people, two hands"
     assert not g.set_hand(START_FARM, True), "no third hand"
     assert not g.set_hand(START_HOUSES, True), "nothing to gather at the houses"
-    assert g.pull_down(16) and g.kind[16] == NO_KIND and not g.hand[16] and g.cash == 19000
+    assert g.pull_down(16) and g.kind[16] == NO_KIND and not g.hand[16] and g.cash == 18900, "two hands' wages, a farm sold"
     g.cash, g.debt = 0, 0
     g.borrow(99999)
     assert g.debt == g.L["credit"]
     g.repay(500)
     assert g.debt == g.L["credit"] - 500
     g.set_tax(9)
-    assert g.tax == 3
+    assert g.next_tax == 3 and g.tax == START_TAX, "a new rate waits for the next season"
 
 
 def test_gather_and_spoil():
@@ -149,9 +149,52 @@ def test_season_end():
     assert g.cash - cash == row[1] - row[2] or g.debt > debt
     g = clear(Island(1))
     g.food, g.debt, g.cash = 400, g.L["credit"], 0
-    g.set_tax(0)
+    g.tax = 0
     run(g, TICKS_PER_WEEK * WEEKS)
     assert g.over == "recalled" and g.rank() == 5
+
+
+def test_no_tax_trick():
+    """The rate the people live under all season is the rate they pay at the end of it."""
+    def season(eve):
+        g = clear(Island(1))
+        g.food, g.tax, g.next_tax = 400, 0, 0
+        run(g, TICKS_PER_WEEK * WEEKS - 1)
+        if eve:
+            g.set_tax(2)
+            g.set_tax(0)                         # the last choice is the one that counts
+            g.set_tax(3)
+        run(g, 1)
+        return g
+    plain, eve = season(False), season(True)
+    assert eve.log == plain.log and eve.log[0][1] == 0, "a high tax on the eve of pay day brings in nothing"
+    assert eve.mood == plain.mood and (plain.tax, eve.tax) == (0, 3), "it starts with the next season"
+    people, mood = eve.people, eve.mood
+    run(eve, TICKS_PER_WEEK)
+    assert eve.mood == mood - 1, "and so does what the people think of it"
+    eve.set_tax(0)
+    run(eve, TICKS_PER_WEEK * (WEEKS - 1))
+    assert eve.log[1][1] == eve.people * 50 >= people * 50 and eve.tax == 0, "a high season pays in full"
+
+
+def test_no_pay_day_trick():
+    """A hand let go before pay day and hired again after it costs the same as one who is kept."""
+    def seasons(dodge):
+        g = clear(Island(1))
+        g.food, g.cash = 400, 5000
+        assert g.set_hand(START_FARM, True) and g.cash == 4950, "his first wage is paid on hiring"
+        run(g, TICKS_PER_WEEK * WEEKS - 1)
+        if dodge:
+            g.set_hand(START_FARM, False)
+        run(g, 1)
+        if dodge:
+            g.set_hand(START_FARM, True)
+        return g
+    assert seasons(True).cash == seasons(False).cash
+    g = Island(1)
+    g.cash = 20
+    g.set_hand(START_FARM, True)
+    assert g.cash == 0 and g.debt == START_DEBT + 30, "on the debt, if the till is empty"
 
 
 def test_ranks():
