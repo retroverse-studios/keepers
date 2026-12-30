@@ -8,6 +8,8 @@ make play       play it in a terminal
 make balance    how eight kinds of code player get on
 make            build the cartridge (make run opens it in Stella)
 make compare    play the cartridge beside the Python version
+make strange    the report's code, of games no one would play
+make crowd      the time left over at the busiest
 ```
 
 **Status, 2026-12-30:** a whole game on a cartridge, in an early build. The rules were written and tuned with code players only. Every number here is a starting point.
@@ -214,13 +216,14 @@ What this shows, and does not:
 
 ## The cartridge
 
-`src/line.asm`, 32K with a Superchip. `make compare` holds it to the Python version: a code player works the junction and the office in Python, the same stick pushes and button presses go to the cartridge in an emulator, and the cartridge's memory is compared with the Python version after every tick.
+`src/line.asm`, 32K, type 3E, with 4K of memory. `make compare` holds it to the Python version: a code player works the junction and the office in Python, the same stick pushes and button presses go to the cartridge in an emulator, and the cartridge's memory is compared with the Python version after every tick.
 
 - **The picture.** Each track is a band of 36 lines. A band draws the engine with one sprite and the stationmaster or the washout with the other. The second sprite's colour changes line by line, so the stationmaster wears the arcade attendant's clothes. The background is written twice a line, so the junction and the far station can differ.
 - **The rules** run in eight slices over the four frames of a tick, one before the picture and one after it in each frame: the stationmaster, the four trains, the clock, the money for the top line, and the stick.
 - **Prices.** The list price for each level, place, good and season is in a table, and so is the price after each step of glut. Nothing is multiplied while a train unloads.
-- **Memory.** The trains' slower-changing state, the yard, the stations' stock and the 25 gluts are in the Superchip.
-- **Banks:** 0 the junction's picture, 1 the rules, 2 the top line, 3 the title and the end screen, 5 the office, 6 the prices. Banks 4 and 7 are empty.
+- **Memory.** The trains' slower-changing state, the yard, the stations' stock and the 25 gluts are in the cartridge's own memory, and so are the notes for the report.
+- **The report.** After the end screen a menu has REPORT CODE and PLAY AGAIN. `tools/report.py` says what the code holds.
+- **Slices of 2K:** 0 the junction's picture, 1 the rules, 2 the top line, 3 the title, 4 to 6 the office, the end screen and their words, 7 and 8 the prices, 9 the sums, 10 to 12 the report's code, 15 the one that is always there. 13 and 14 are empty.
 
 Rough edges: an engine is one small drawing and pulls no wagons you can see; there is no music; the rank and badges on the end screen are worked out by the cartridge alone and are outside the comparison (the ranks were checked another way on 2026-12-30: the ends of 66 games were written into the emulated console's memory, and the worth and rank it showed were the Python version's).
 

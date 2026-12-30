@@ -18,6 +18,7 @@
     <a href="#play" aria-current="page">Play</a>
     <a href="#rules">How to play</a>
     <a href="manual.html">Manual</a>
+    <a href="eight-lines.html">Strategy guide</a>
     <a href="#download">Download</a>
     <a href="../#games">The series</a>
   </nav>
@@ -35,6 +36,7 @@
     <div class="buttons">
       <a class="btn primary" href="#play">Play in the browser</a>
       <a class="btn" href="manual.html">Read the manual</a>
+      <a class="btn" href="eight-lines.html">Strategy guide</a>
       <a class="btn" href="#download">Download</a>
       <!-- third-voice:cta --><a class="btn" href="#song">Listen to the song</a><!-- /third-voice:cta -->
     </div>
@@ -44,7 +46,7 @@
 
 <section id="play">
   <h2>Play in the browser</h2>
-  <p>This is an early build. The whole game is there, and it has rough edges: the engines are simple drawings and pull no wagons you can see. It was last changed on 30 December 2026.</p>
+  <p>This is an early build. The whole game is there, and it has rough edges: the engines are simple drawings and pull no wagons you can see. It was last changed on 31 December 2026: a finished game can be read on your phone, as <a href="#report">a report</a>.</p>
   <div class="player">
     <div class="screen" id="screen" tabindex="0" aria-label="The game screen. Click it, then use the arrow keys and Space.">
       <canvas id="tv"></canvas>
@@ -63,6 +65,7 @@
         <tr><td><kbd>Space</kbd> out on the track</td><td>Mend the broken-down engine or the washout beside you</td></tr>
         <tr><td><kbd>←</kbd> at the platform end</td><td>Open the office for that track</td></tr>
         <tr><td>In the office</td><td><kbd>↑</kbd> <kbd>↓</kbd> choose a line, <kbd>Space</kbd> does it</td></tr>
+        <tr><td>When the game is over</td><td><kbd>↑</kbd> <kbd>↓</kbd> choose the report's code or another game, <kbd>Space</kbd> does it, and <kbd>Space</kbd> comes back from the code</td></tr>
         <tr><td>On the title</td><td><kbd>↑</kbd> <kbd>↓</kbd> choose level or sound, <kbd>←</kbd> <kbd>→</kbd> change it, <kbd>Space</kbd> starts</td></tr>
       </table>
       <p class="keys">Click the screen first, so the keys go to the game. A gamepad works too.</p>
@@ -89,7 +92,7 @@
   <ul class="facts">
     <li><b>Trains wait for you</b>A train that comes in earns nothing until you walk to its platform and press fire. With four tracks open there is always one waiting.</li>
     <li><b>Five goods</b>The town makes mail, the mine coal, the farm grain, the forest timber and the port fish. A place buys everything but what it makes.</li>
-    <li><b>Send it on</b>The town pays least. Mark a good KEEP in the yard and set another track to load it. Coal to the port is the best run on the map.</li>
+    <li><b>Send it on</b>The town pays least for coal, grain and timber. Mark a good KEEP in the yard and set another track to load it. Coal to the port is the best run on the map.</li>
     <li><b>Prices move</b>With the season: coal in winter, mail in summer. With the year: down hard from 1893 to 1896. And with the glut: each wagon sold to a place lowers its price for a while.</li>
     <li><b>Engines wear</b>Service one in the office for $20 before its condition falls below 50. If it breaks down, you walk out along the track to mend it, and that costs $80.</li>
     <li><b>Washouts</b>Rain takes out a stretch of track, mostly in spring and autumn. The train waits until you walk out and mend it.</li>
@@ -97,6 +100,29 @@
     <li><b>The loan</b>Borrow $500 at a time from the books, up to a limit. Interest is charged every season. One track alone gets by. All four, run well, are worth about three times as much.</li>
     <li><b>The end</b>Close, sell the line, or reach the end of 1899, and you get a rank from what the line is worth, from IN THE RED up to RAILWAY KING, and badges: DEBT FREE, NEVER SHORT, FOUR TRACKS, NO BREAKDOWN.</li>
   </ul>
+</section>
+
+<section id="report">
+  <h2>The report</h2>
+  <p>When a game is over, choose REPORT CODE. The cartridge draws a square code. Point your phone's camera at it and your line opens as a small railway company's papers: a map of the tracks, the engine on each one season by season, what was sold where, and what each track earned.</p>
+  <p>Name it, print it, keep it. A line you save stays in your own browser and nowhere else.</p>
+  <div class="shots">
+    <figure><img src="pictures/end.png" width="640" height="424" alt="The end screen: still open, season 40, worth $40,450, RAILWAY KING, debt free, four tracks, no breakdown, and a menu of REPORT CODE and PLAY AGAIN" loading="lazy"><figcaption>The end of a game.</figcaption></figure>
+    <figure><img src="pictures/code.png" width="640" height="424" alt="A square QR code on a pale ground, with SCAN WITH YOUR PHONE and FIRE BACK under it" loading="lazy"><figcaption>The code. This one works. It is from a game a program played.</figcaption></figure>
+    <figure><img src="pictures/report.png" width="800" height="625" alt="The report: a map of the line, with the town and four tracks to the mine, the farm, the forest and the port, and the words Ten years, and a railway king" loading="lazy"><figcaption>The report it opens.</figcaption></figure>
+  </div>
+  <div class="buttons"><a class="btn" href="https://reports.retroverse.studio/junction/samples.html">See eight finished games</a></div>
+</section>
+
+<section id="guide">
+  <h2>Eight Lines</h2>
+  <p>A strategy guide. Programs ran eight railways, each in its own style. Each game was then finished again and again from every season, to find where it was won or lost and what would have changed it.</p>
+  <p>At the back: what a line is worth season by season, what 51 habits are worth, and ten things to try.</p>
+  <div class="buttons">
+    <a class="btn primary" href="eight-lines.html">Read the guide</a>
+    <a class="btn" href="eight-lines.pdf" download>PDF <small>25 pages</small></a>
+  </div>
+  <div class="shots" style="margin-top:1rem;grid-template-columns:minmax(0,40rem)"><figure><a href="eight-lines.html"><img src="pictures/guide.png" width="880" height="540" alt="A page of the guide: what the line was worth season by season and how many finishes were still running" loading="lazy"></a></figure></div>
 </section>
 
 <!-- third-voice:song -->
@@ -149,14 +175,14 @@ Turn her round</p></details>
 
 <section id="download">
   <h2>Download</h2>
-  <p>The cartridge file runs in a 2600 emulator such as Stella, or on a real console through a flash cartridge such as a Harmony. It is a 32K cartridge with a Superchip (type F4SC), for NTSC consoles.</p>
+  <p>The cartridge file runs in a 2600 emulator such as Stella, or on a real console through a flash cartridge such as a Harmony. It is a 32K cartridge with memory of its own (type 3E), for NTSC consoles.</p>
   <div class="buttons">
     <a class="btn primary" href="line.bin" download>Cartridge file <small>line.bin · 32 KB</small></a>
     <a class="btn" href="https://github.com/retroverse-studios/keepers/tree/main/games/02-junction">Source <small>MIT</small></a>
     <a class="btn" href="manual.html">Manual</a>
     <a class="btn" href="https://github.com/retroverse-studios/keepers/blob/main/games/02-junction/docs/01-spec.md">The rules in full</a>
   </div>
-  <p class="keys">In Stella: the arrow keys walk, <kbd>Space</kbd> is fire, <kbd>F1</kbd> is SELECT and <kbd>F2</kbd> is RESET. If Stella does not pick the cartridge type itself, set it to F4SC in the game's properties.</p>
+  <p class="keys">In Stella: the arrow keys walk, <kbd>Space</kbd> is fire, <kbd>F1</kbd> is SELECT and <kbd>F2</kbd> is RESET. If Stella does not pick the cartridge type itself, set it to 3E in the game's properties.</p>
   <div class="buttons">
     <a class="btn" href="../">See the whole series</a>
   </div>

@@ -4,16 +4,6 @@ The rules of these games have changed in `games/`, and their pages still have th
 
 Paddock, Roadside, Junction, Island and Airfield went up on 2026-12-30.
 
-## Junction, when its report code has been scanned
-
-Publish *Eight Lines* with it. Michael has said yes to the guide: `python3 -B tools/eightlines.py publish` in the reports repo. These tips in MANUAL.md are wrong by the simulations. New words:
-
-- **3:** "The town pays least for coal, grain and timber. Mark them KEEP and send them on to another station. Sell fish in the town."
-- **8:** "Go to the nearest job first, a train or a washout. Do not walk back to the platforms to turn a train before you mend what is beside you. Never leave a washout."
-- **9:** "Send mail to the farm and the forest in summer. Keep the autumn's grain for winter and spring. Coal pays most in winter, but keep it all for the port."
-- **10:** "Pay the loan down whenever the till can spare it, and stay $2,000 under the bank's limit. In the slump you may still buy what earns, if the loan has room."
-- **11:** "The Heavy engine comes out in 1894, when prices are poor. On easy and normal, buy one for the forest and one for the port at once. On hard, you can wait a year. Leave Goods engines at the mine and the farm."
-
 ## Roadside, when its guide and report code are ready
 
 The guide is *Eight Towns*: `python3 -B tools/eighttowns.py publish` in the reports repo. These parts of MANUAL.md are wrong by the simulations. New words:

@@ -31,7 +31,7 @@
 <p>Your job is to still be running trains on the last day of 1899.</p>
 <h2>GETTING STARTED</h2>
 <ol>
-<li>Put the cartridge in and switch on. On a flash cartridge or in an emulator, the file is <code>line.bin</code>. It is a 32K cartridge with a Superchip (type F4SC) for NTSC consoles.</li>
+<li>Put the cartridge in and switch on. On a flash cartridge or in an emulator, the file is <code>line.bin</code>. It is a 32K cartridge with memory of its own (type 3E) for NTSC consoles.</li>
 <li>Plug a joystick into the left port.</li>
 <li>On the title screen, push the stick <strong>up or down</strong> to choose a line and <strong>left or right</strong> to change it:</li>
 <li><strong>LEVEL</strong>: easy, normal or hard. SELECT also changes it.</li>
@@ -350,7 +350,42 @@
 </tr>
 </tbody>
 </table>
-<p>Press fire on the end screen to go back to the title.</p>
+<p>Under them is a menu. Push the stick <strong>up or down</strong> to choose, and press <strong>fire</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>REPORT CODE</td>
+<td>Shows the report of your line as a square code</td>
+</tr>
+<tr>
+<td>PLAY AGAIN</td>
+<td>Back to the title screen</td>
+</tr>
+</tbody>
+</table>
+<h2>THE REPORT ON YOUR PHONE</h2>
+<p>Choose REPORT CODE and wait about four seconds while the code settles. Point your phone's camera at it and open the address it finds. Fire goes back to the end screen, and you can look at the code again.</p>
+<p><img alt="The code" src="pictures/code.png"></p>
+<p>The code above works. It is from a game a program played.</p>
+<p>The report opens as the papers of a small railway company, with a map of your line under its name. It has:</p>
+<ul>
+<li>the engine on each track, season by season, over the takings and the bills;</li>
+<li>what was sold where, and what the glut took;</li>
+<li>what each track earned, and what its engine did with its time;</li>
+<li>where the money came from, and where it went;</li>
+<li>what is worth another look;</li>
+<li>a logbook of the ten years in words.</li>
+</ul>
+<p>You can give the line a name, save the report, print it or keep it as a PDF. Saved lines can be sorted and compared.</p>
+<p>The code holds the game and nothing about you. The cartridge packs the whole report into the address, after the #, and that part is never sent to the site. A report you save stays in your own browser.</p>
+<p>After a long game with everything open, not everything fits. Then some of the detail is left out, and the report says what.</p>
+<p>You can look at <a href="https://reports.retroverse.studio/junction/samples.html">eight finished games</a>, and read <a href="https://keepers.retroverse.studio/junction/eight-lines.html"><em>Eight Lines</em></a>, the strategy guide made from them.</p>
 <h2>CONSOLE SWITCHES</h2>
 <ul>
 <li><strong>RESET</strong> goes back to the title screen.</li>
@@ -361,15 +396,15 @@
 <ol>
 <li>One track with a Goods engine gets by, and no more. A junction with all four tracks open and running well is worth about three times as much. Borrow early and open the farm track while prices are good.</li>
 <li>Watch the loan from the middle of 1892. A line that is near the bank's limit when prices fall is the one that closes.</li>
-<li>The town pays least for everything. Mark a good KEEP and send it on to another station.</li>
+<li>The town pays least for coal, grain and timber. Mark them KEEP and send them on to another station. Sell fish in the town.</li>
 <li>Coal to the port is the best run on the map: $200 a wagon, more in winter. It needs the mine track and the port track both working.</li>
 <li>There is not enough mail for four trains. Give each track something different to carry.</li>
 <li>Watch the glut. A big engine on a short track floods its market. Spread loads across stations.</li>
 <li>Service at 60, not at 40. A service is $20 at the platform. A breakdown is $80, a long walk, and three other trains standing idle.</li>
-<li>Before you walk out to a washout, turn round every train that is in.</li>
-<li>Sell grain in spring, coal in winter and mail in summer when you can hold it for the price.</li>
-<li>In the slump, repay the loan before you buy. Interest is charged every season.</li>
-<li>The Heavy engine comes out in 1894, the worst time to buy it. It earns its price only on a long track with full loads.</li>
+<li>Go to the nearest job first, a train or a washout. Do not walk back to the platforms to turn a train before you mend what is beside you. Never leave a washout.</li>
+<li>Send mail to the farm and the forest in summer. Keep the autumn's grain for winter and spring. Coal pays most in winter, but keep it all for the port.</li>
+<li>Pay the loan down whenever the till can spare it, and stay $2,000 under the bank's limit. In the slump you may still buy what earns, if the loan has room.</li>
+<li>The Heavy engine comes out in 1894, when prices are poor. On easy and normal, buy one for the forest and one for the port at once. On hard, you can wait a year. Leave Goods engines at the mine and the farm.</li>
 </ol>
 <h2>THE SLUMP OF THE 1890s</h2>
 <p>The game's county is invented, and so is its line. The slump is not.</p>
@@ -380,7 +415,7 @@
 <p><strong>Four trains and two sprites.</strong> The console draws the picture a line at a time as the TV's beam crosses the screen, and the program can move a sprite between one line and the next. Each track is a band of the screen. The same two sprites are used again in each band: one is the engine, the other is the stationmaster or the washout, whichever is in that band.</p>
 <p><strong>Stations that do not match.</strong> The 2600's background is 20 blocks wide and the right half of the screen repeats or mirrors the left. The junction and the far station are different, so the program changes the background half-way across each line.</p>
 <p><strong>Words and numbers.</strong> The console has no letters. The office pages use a well-known method that draws the two sprites three times each, close together, and changes their shapes as the beam passes, to make a line of twelve characters.</p>
-<p><strong>Memory.</strong> The cartridge holds a Superchip, a part Atari used in some of its own later cartridges, which adds 128 bytes. The trains, the yard, the stations' stock and the 25 gluts live there.</p>
+<p><strong>Memory.</strong> This cartridge brings 4,096 bytes more. Its type, 3E, is one the 2600's own programmers worked out, many years after the console was new. The game itself needs 128 of them, for the trains, the yard, the stations' stock and the 25 gluts. The rest are for the report: the notes it takes as you play, and the code.</p>
 <p><strong>Sums.</strong> The 6507 processor cannot multiply. Every price in the game, for each place, good, season and year, was worked out when the cartridge was built and is looked up in a table. The rules are done a slice at a time in the gaps before and after each picture, so the picture never has to wait for them.</p>
 <p>None of these methods is new. They were worked out and written up over many years by the people who program the 2600, then and now, and this cartridge leans on what they published.</p>
 <h2>ABOUT THIS CARTRIDGE</h2>

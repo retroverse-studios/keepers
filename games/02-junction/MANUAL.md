@@ -21,7 +21,7 @@ Your job is to still be running trains on the last day of 1899.
 
 ## GETTING STARTED
 
-1. Put the cartridge in and switch on. On a flash cartridge or in an emulator, the file is `line.bin`. It is a 32K cartridge with a Superchip (type F4SC) for NTSC consoles.
+1. Put the cartridge in and switch on. On a flash cartridge or in an emulator, the file is `line.bin`. It is a 32K cartridge with memory of its own (type 3E) for NTSC consoles.
 2. Plug a joystick into the left port.
 3. On the title screen, push the stick **up or down** to choose a line and **left or right** to change it:
    - **LEVEL**: easy, normal or hard. SELECT also changes it.
@@ -184,7 +184,37 @@ A line that closed is ranked by its last year: GONE IN 1890 to GONE IN 1899.
 | FOUR TRACKS | All four tracks open |
 | NO BREAKDOWN | No engine ever broke down |
 
-Press fire on the end screen to go back to the title.
+Under them is a menu. Push the stick **up or down** to choose, and press **fire**:
+
+| Line | What it does |
+| --- | --- |
+| REPORT CODE | Shows the report of your line as a square code |
+| PLAY AGAIN | Back to the title screen |
+
+## THE REPORT ON YOUR PHONE
+
+Choose REPORT CODE and wait about four seconds while the code settles. Point your phone's camera at it and open the address it finds. Fire goes back to the end screen, and you can look at the code again.
+
+![The code](../../site/junction/pictures/code.png)
+
+The code above works. It is from a game a program played.
+
+The report opens as the papers of a small railway company, with a map of your line under its name. It has:
+
+- the engine on each track, season by season, over the takings and the bills;
+- what was sold where, and what the glut took;
+- what each track earned, and what its engine did with its time;
+- where the money came from, and where it went;
+- what is worth another look;
+- a logbook of the ten years in words.
+
+You can give the line a name, save the report, print it or keep it as a PDF. Saved lines can be sorted and compared.
+
+The code holds the game and nothing about you. The cartridge packs the whole report into the address, after the #, and that part is never sent to the site. A report you save stays in your own browser.
+
+After a long game with everything open, not everything fits. Then some of the detail is left out, and the report says what.
+
+You can look at [eight finished games](https://reports.retroverse.studio/junction/samples.html), and read [*Eight Lines*](https://keepers.retroverse.studio/junction/eight-lines.html), the strategy guide made from them.
 
 ## CONSOLE SWITCHES
 
@@ -196,15 +226,15 @@ Press fire on the end screen to go back to the title.
 
 1. One track with a Goods engine gets by, and no more. A junction with all four tracks open and running well is worth about three times as much. Borrow early and open the farm track while prices are good.
 2. Watch the loan from the middle of 1892. A line that is near the bank's limit when prices fall is the one that closes.
-3. The town pays least for everything. Mark a good KEEP and send it on to another station.
+3. The town pays least for coal, grain and timber. Mark them KEEP and send them on to another station. Sell fish in the town.
 4. Coal to the port is the best run on the map: $200 a wagon, more in winter. It needs the mine track and the port track both working.
 5. There is not enough mail for four trains. Give each track something different to carry.
 6. Watch the glut. A big engine on a short track floods its market. Spread loads across stations.
 7. Service at 60, not at 40. A service is $20 at the platform. A breakdown is $80, a long walk, and three other trains standing idle.
-8. Before you walk out to a washout, turn round every train that is in.
-9. Sell grain in spring, coal in winter and mail in summer when you can hold it for the price.
-10. In the slump, repay the loan before you buy. Interest is charged every season.
-11. The Heavy engine comes out in 1894, the worst time to buy it. It earns its price only on a long track with full loads.
+8. Go to the nearest job first, a train or a washout. Do not walk back to the platforms to turn a train before you mend what is beside you. Never leave a washout.
+9. Send mail to the farm and the forest in summer. Keep the autumn's grain for winter and spring. Coal pays most in winter, but keep it all for the port.
+10. Pay the loan down whenever the till can spare it, and stay $2,000 under the bank's limit. In the slump you may still buy what earns, if the loan has room.
+11. The Heavy engine comes out in 1894, when prices are poor. On easy and normal, buy one for the forest and one for the port at once. On hard, you can wait a year. Leave Goods engines at the mine and the farm.
 
 ## THE SLUMP OF THE 1890s
 
@@ -224,7 +254,7 @@ The Atari 2600 was built in 1977 to play bat-and-ball and tank games. It has 128
 
 **Words and numbers.** The console has no letters. The office pages use a well-known method that draws the two sprites three times each, close together, and changes their shapes as the beam passes, to make a line of twelve characters.
 
-**Memory.** The cartridge holds a Superchip, a part Atari used in some of its own later cartridges, which adds 128 bytes. The trains, the yard, the stations' stock and the 25 gluts live there.
+**Memory.** This cartridge brings 4,096 bytes more. Its type, 3E, is one the 2600's own programmers worked out, many years after the console was new. The game itself needs 128 of them, for the trains, the yard, the stations' stock and the 25 gluts. The rest are for the report: the notes it takes as you play, and the code.
 
 **Sums.** The 6507 processor cannot multiply. Every price in the game, for each place, good, season and year, was worked out when the cartridge was built and is looked up in a table. The rules are done a slice at a time in the gaps before and after each picture, so the picture never has to wait for them.
 
