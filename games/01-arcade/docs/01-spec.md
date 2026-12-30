@@ -1,6 +1,6 @@
 # Arcade, the rules
 
-First pass, 2026-12-12. The Python version in `sims/arcade_model.py` is the authority: where this page and the code differ, the code is right and this page needs fixing. The prices, the rent and what brings the crowd were changed on 2026-12-30: [02-balance.md](02-balance.md) says why. Those numbers have been tried only by code players. The cartridge on the game's page still has the ones before them.
+First pass, 2026-12-12. The Python version in `sims/arcade_model.py` is the authority: where this page and the code differ, the code is right and this page needs fixing. The prices, the rent and what brings the crowd were changed on 2026-12-30: [02-balance.md](02-balance.md) says why.
 
 ```
 make play       play the Python version in a terminal

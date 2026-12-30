@@ -39,7 +39,7 @@ Michael plays every game in Stella, in the browser, and from a Harmony cartridge
 
 The programs, which each of the six games has in its own folder:
 
-1. `make test` checks the Python rules: eight checks for the arcade and ten each for the railway, the park, the highway town and the island, and fourteen for the airfield, among them that the same seed gives the same game and that the numbers make a game that can be won and lost.
+1. `make test` checks the Python rules: ten checks for the arcade and ten each for the railway, the park, the highway town and the island, and fourteen for the airfield, among them that the same seed gives the same game and that the numbers make a game that can be won and lost.
 2. `make balance` plays whole games with each of several code players, careful to lazy, and reports how many stay open.
 3. `make check` runs the cartridge in an emulator and counts the lines of every frame. An NTSC frame must be 262 lines.
 4. `make compare` plays the Python version with a code player that walks, does the jobs and uses the menus. It feeds the same stick pushes and button presses to the cartridge in an emulator, and compares the cartridge's memory with the Python version after every step of the rules. Any difference fails.

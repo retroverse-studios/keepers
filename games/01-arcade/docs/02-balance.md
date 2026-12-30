@@ -1,6 +1,6 @@
 # Arcade, new numbers
 
-2026-12-30. Michael agreed to try them the same day. They are in `sims/arcade_model.py` and in a test cartridge, `make`. The cartridge on the game's page has the numbers before them until he has played this one. `make plans` plays both sets of rules.
+2026-12-30. Michael agreed to try them the same day. They are in `sims/arcade_model.py`, and in the cartridge on the game's page since the same day. `make plans` plays both sets of rules.
 
 ## What was wrong
 
@@ -56,6 +56,6 @@ Then 220 plans made up at random were played, to look for one nobody had thought
 
 These are code players. They never tire, and only play by a person will say whether it is a better game.
 
-## Still to do if he keeps them
+## Held to it
 
-The manual's prices, rents and tips, the game's page and its cartridge file (`make site`), and edition 1 of the report's link written again, which is safe while no cartridge makes one. Until then `tools/report.py check` says that the rules are not those of its edition.
+`sims/test_model.py` now plays the good plan, the Silverball plan and the 50c plan, and fails if either of the last two pays. `make compare` holds the cartridge to the Python version, now with two whole games of 36 months by players who swap machines.

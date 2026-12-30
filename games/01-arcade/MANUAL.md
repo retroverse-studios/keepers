@@ -63,7 +63,7 @@ The shop shows one machine from the catalogue: its picture, its name, what it co
 | SEE BOOKS | Opens the books |
 | BACK TO WORK | Closes the shop |
 
-**Pull** is the number that matters. It is how strongly a machine draws the crowd. A child choosing where to play picks by pull, and the pull of the whole floor added together decides how many children come in at all.
+**Pull** is the number that matters. It is how strongly a machine draws the crowd. A child choosing where to play picks by pull. And the strong machines, those with a pull above 3, are what bring children in at all.
 
 ## MAINTENANCE
 
@@ -117,28 +117,28 @@ If the till cannot pay, the rest is added to the loan. **If the loan passes $8,0
 
 | | Easy | Normal | Hard |
 | --- | --- | --- | --- |
-| Cash at the start | $5,000 | $3,500 | $3,000 |
-| Rent in 1981 | $350 | $420 | $430 |
-| Rent in 1982 | $600 | $700 | $720 |
-| Rent in 1983 | $850 | $1,000 | $1,020 |
+| Cash at the start | $4,500 | $3,500 | $3,000 |
+| Rent in 1981 | $300 | $300 | $350 |
+| Rent in 1982 | $480 | $500 | $590 |
+| Rent in 1983 | $680 | $720 | $840 |
 | Troublemakers | few | some | many |
 
 Every game starts with a loan of $3,000.
 
 ## THE MACHINES
 
-Each machine is shown with its pull and its price in the shop in four months of the game.
+Each machine is shown with its pull and its price in the shop, when it comes out (January 1981 for the two that are older) and later on.
 
-| Machine | Comes out | Jan 1981 | Jan 1982 | Jan 1983 | Dec 1983 | Wears |
+| Machine | Comes out | When it comes out | Jan 1982 | Jan 1983 | Dec 1983 | Wears |
 | --- | --- | --- | --- | --- | --- | --- |
-| Silverball | before 1981 | 4 / $500 | 4 / $500 | 3 / $360 | 3 / $360 | a little faster |
-| Rock Storm | before 1981 | 5 / $1,060 | 3 / $640 | 1 / $200 | 1 / $200 | normal |
-| Maze Mouse | Jan 1981 | 9 / $2,200 | 6 / $1,460 | 3 / $720 | 1 / $240 | normal |
-| Dusk Rally | Jun 1981 | not out | 6 / $1,860 | 3 / $920 | 1 / $300 | normal |
-| Girder Gus | Oct 1981 | not out | 9 / $2,520 | 5 / $1,400 | 1 / $280 | normal |
-| Bug Garden | Mar 1982 | not out | not out | 6 / $1,860 | 3 / $920 | normal |
-| Star Picket | Sep 1982 | not out | not out | 8 / $2,400 | 4 / $1,200 | normal |
-| Laser Lanes | Jun 1983 | not out | not out | not out | 8 / $3,320 | fast |
+| Silverball | before 1981 | 4 / $400 | 4 / $400 | 3 / $300 | 3 / $300 | a little faster |
+| Rock Storm | before 1981 | 5 / $520 | 3 / $320 | 1 / $100 | 1 / $100 | normal |
+| Maze Mouse | Jan 1981 | 9 / $1,100 | 6 / $720 | 3 / $360 | 1 / $120 | normal |
+| Dusk Rally | Jun 1981 | 9 / $1,100 | 7 / $840 | 3 / $360 | 1 / $120 | normal |
+| Girder Gus | Oct 1981 | 10 / $1,400 | 9 / $1,260 | 5 / $700 | 1 / $140 | normal |
+| Bug Garden | Mar 1982 | 9 / $1,300 | not out | 6 / $860 | 3 / $420 | normal |
+| Star Picket | Sep 1982 | 10 / $1,500 | not out | 8 / $1,200 | 4 / $600 | normal |
+| Laser Lanes | Jun 1983 | 12 / $2,500 | not out | not out | 8 / $1,660 | fast |
 
 **Pull fades.** From the month a machine comes out, its pull falls in a straight line, whoever owns it. A machine bought late is no fresher than one bought on the first day.
 
@@ -148,7 +148,7 @@ Each machine is shown with its pull and its price in the shop in four months of 
 
 **Where a machine stands does not matter.** A machine by the door draws no more than one in the corner, and two of the same kind draw the same as two different ones. The one thing that does matter: an aisle holds three children. Six machines in one row can never all be busy.
 
-**25c or 50c.** At 50c a machine takes twice the money a play, but children count it as weaker by 4 pull, and a child with one quarter left cannot play it.
+**25c or 50c.** At 50c a machine takes twice the money a play, but children count it as weaker by 4 pull, both when they choose where to play and when they decide whether to come in. A child with one quarter left cannot play it.
 
 ## THE CROWD
 
@@ -157,7 +157,7 @@ How many children come in depends on four things:
 - **The month.** The crowd grows through 1981, is at its height in the middle of 1982, and falls all through 1983 to about a tenth of what it was.
 - **The day.** Twice as many come at weekends.
 - **Your name.** It rises when children leave with their money spent and falls when they leave with it unspent, or when a troublemaker is left alone. A good name brings half as many again; a bad one, half as many.
-- **Your floor.** The pull of every working machine, added up. A total of about 56 brings the full crowd, and more than that brings no more.
+- **Your floor.** Take each working machine's pull above 3, less 4 if it is at 50c, and add them up. A machine at pull 9 counts 6, and one at 3 or less counts nothing. A total of 28 brings the full crowd, about five new machines, and more than that brings no more.
 
 ## THE END
 
@@ -195,14 +195,15 @@ There are four badges:
 ## TIPS
 
 - **Borrow early.** A machine earns far more than the 1.5% a month its loan costs. An empty room earns nothing and the rent is due anyway.
-- **Buy cheap pull first.** In January 1981 a Silverball gives a point of pull for about $125 and a Maze Mouse for about $245. Old machines are good fillers. New ones are what the crowd comes for.
-- **Aim for a floor pull near 56,** and no more. Past that, another machine costs power and brings nobody.
+- **Buy a hit first.** In January 1981 a Maze Mouse brings in six times as many children as a Silverball, for less than three times the price.
+- **Then fill up with old ones.** A Silverball brings hardly anyone in, but children who are there will play it, and that keeps them from leaving. Nine children can be inside at once, so have at least ten machines.
+- **Swap weak for strong.** When a new kind comes out, sell the weakest machine and put the new one in its place. A machine that has dropped to pull 3 brings nobody.
 - **Spread your machines over the rows.** Three to a row is the most that can be busy at once.
 - **Empty boxes before they fill,** and before the weekend more than after it. A full box on a Saturday is the dearest mistake in the game.
 - **Fix it first.** A broken machine earns nothing, and a child who finds nowhere to play takes your good name out of the door.
 - **Save 50c for your strongest machines.** At pull 9 or more a machine will stand it. A weak one will stand empty.
 - **Watch FIXES.** After three repairs a machine is in the workshop more than it is worth. Sell it and buy another, even of the same kind.
-- **Sell on the way down.** A machine's price falls with its pull. One that has dropped to pull 2 is worth little, and it still costs $20 a month in power.
+- **Sell on the way down.** A machine's price falls with its pull, so sell it while somebody would still want it.
 - **Keep cash for January.** The rent jumps at the start of 1982 and again in 1983.
 - **Do not buy late in 1983.** The newest machine has the strongest pull and the highest price, and it wears three times as fast. By the time it comes out, there is hardly a crowd left to pay for it.
 - **Pay the loan down in 1982,** while the till is full. Interest is small, but in 1983 the bank's limit is what closes you.

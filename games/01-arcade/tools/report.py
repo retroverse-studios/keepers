@@ -58,12 +58,12 @@ GAME, MOST = "G", 183
 LETTERS = "0123456789ABCDEFGHIJKLMNOPQRSTUV"
 ENDS = {"closed": 1, "survived": 2, "sold": 3}
 EDITION = 1
-EDITIONS = {1: "ac4805dea108eafe"}
+EDITIONS = {1: "b26cfefff6861e84"}
 
 
 def edition_data():
     """What the page needs of the rules."""
-    return dict(kinds=[list(k) for k in A.KINDS], demand=A.DEMAND, power=A.POWER, debt=A.START_DEBT, fix=A.FIX_COST,
+    return dict(kinds=[list(k) for k in A.KINDS], demand=A.DEMAND, power=A.POWER, over=A.DRAW_OVER, per=A.DRAW_PER, dear=A.DEAR, debt=A.START_DEBT, fix=A.FIX_COST,
                 levels=[[lv["start_cash"], lv["credit"], *lv["rent"]] for lv in A.LEVELS], worth=A.RANK_WORTH,
                 ranks=[r.title().replace(" In ", " in ") for r in A.RANKS], good=A.GOOD_NAME)
 

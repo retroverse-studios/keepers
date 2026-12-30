@@ -185,4 +185,4 @@ The report has the ledger for each machine that the Superchip had no room for. I
 | The player who buys the machine with the most pull stays open in 33 of the same 48 | Its middle game is worth $8,605 on easy, and less than nothing on normal and hard |
 | A dearer Silverball, or one that fades sooner, does not mend it | Every other plan fills its floor with them, and all did worse when it was tried |
 
-Nothing in the rules has been changed.
+Michael said to retune it first. What was wrong, what changed and what it does are in `games/01-arcade/docs/02-balance.md`: a machine now brings in children by its pull above 3, a 50c price puts them off at the door as well, and machines and rent cost less. He had it put on the game's page the same day, and asked for the other five games to be searched for tricks in the same way.

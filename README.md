@@ -6,6 +6,7 @@ Six management games for the Atari 2600. In each one you keep something going: a
 
 **Status, 2026-12-13:** all six are whole games on a cartridge, in early builds, each with a title, its pages, rules and sound. They stay early builds until other people have played them.
 
+- Arcade's numbers were tuned again on 2026-12-30, after a program found that buying only the cheapest machine beat every other plan ([what changed](games/01-arcade/docs/02-balance.md)).
 - Paddock's numbers were tuned by code players and then changed after Michael played it.
 - The numbers of Junction, Roadside, Island and Airfield have been tuned by code players only.
 - Roadside, Island and Airfield have first-draft pictures.
