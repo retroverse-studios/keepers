@@ -186,3 +186,16 @@ The report has the ledger for each machine that the Superchip had no room for. I
 | A dearer Silverball, or one that fades sooner, does not mend it | Every other plan fills its floor with them, and all did worse when it was tried |
 
 Michael said to retune it first. What was wrong, what changed and what it does are in `games/01-arcade/docs/02-balance.md`: a machine now brings in children by its pull above 3, a 50c price puts them off at the door as well, and machines and rent cost less. He had it put on the game's page the same day, and asked for the other five games to be searched for tricks in the same way.
+
+## Paddock: the goal is to fill the park, 2026-12-30
+
+A search for tricks in the other five games found that Paddock was best played with three cheap dinosaurs and wire fences. Every animal after that lost money. Michael said the goal should be to fill the park.
+
+| Changed | Why |
+| --- | --- |
+| The triceratops draws less, the allosaur and the tyrannosaur more | A fourth animal earns a $2 ticket, and a full park with the tyrannosaur a $3 one |
+| Half the crowd pays a $3 ticket, not 7 in 16 | It was hardly worth more than a $2 ticket |
+| Lower wages for the four biggest animals, and lower prices for three of them | Their wages were more than they brought in |
+| WORLD FAMOUS needs an animal in all five pens | The top rank should be for the goal |
+
+The numbers before and after are in `games/03-paddock/docs/01-spec.md`. The page keeps the old cartridge until Michael has played the new one.

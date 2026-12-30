@@ -2192,12 +2192,19 @@ EndSums
         bne .rank
 .got    inx
         txa
-        ldy Over                ; sold: the top rank is for a park that lasted the ten years
-        cpy #4
-        bne .ranked
-        cmp #4
+        cmp #4                  ; the top rank is for a park that lasted the ten years, and is full
         bcc .ranked
-        lda #3
+        ldy Over
+        cpy #4
+        beq .third
+        ldx #PENS-1
+.full   ldy PKind,x
+        cpy #NO_KIND
+        beq .third
+        dex
+        bpl .full
+        bmi .ranked
+.third  lda #3
 .ranked sta ERank
         ldx #ShNum+3
         jsr NumDisp

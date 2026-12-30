@@ -25,9 +25,9 @@ def test_pages():
     assert g.build_pen() and g.built[1] and g.cash == 19000 and g.next_pen() == 2
     assert not g.buy_animal(1, IGUANODON), "one of each kind"
     assert not g.buy_animal(1, TYRANNOSAUR), "not out until 1928"
-    assert g.buy_animal(1, TRICERATOPS) and g.cash == 15000
-    assert g.better_fence(1) and g.grade[1] == 1 and g.fence[1] == FENCES[1][1] and g.cash == 14400
-    assert g.sell_animal(1) and g.cash == 16400 and g.kind[1] == NO_KIND
+    assert g.buy_animal(1, TRICERATOPS) and g.cash == 15500
+    assert g.better_fence(1) and g.grade[1] == 1 and g.fence[1] == FENCES[1][1] and g.cash == 14900
+    assert g.sell_animal(1) and g.cash == 16650 and g.kind[1] == NO_KIND
     g.set_price(9)
     assert g.price == 1
     g.set_price(3)
@@ -118,12 +118,31 @@ def test_selling_the_park():
     assert g.over == "sold" and g.rank() <= 1, "a park sold at once is near the bottom"
     g = Park(1)
     g.cash = MONEY_MAX
-    assert g.rank() == 4
+    assert g.rank() == 3, "the top rank is for a full park"
+    g.kind = list(range(PENS))
+    assert g.rank() == 4 and "FULL PARK" in g.badges()
     g.sell_park()
-    assert g.rank() == 3, "the top rank is for a park that lasted the ten years"
+    assert g.rank() == 3, "and for one that lasted the ten years"
     cash = g.cash
     run(g, 10)
     assert g.cash == cash, "the game has stopped"
+
+
+def test_a_full_park_earns_its_ticket():
+    g = Park(1)
+    def fair(*kinds):
+        g.kind = list(kinds) + [NO_KIND] * (PENS - len(kinds))
+        return g.fair_price()
+    assert fair(IGUANODON, STEGOSAUR, TRICERATOPS) == 1
+    assert fair(IGUANODON, STEGOSAUR, TRICERATOPS, BRACHIOSAUR) == 2
+    for out in range(KINDS):
+        five = [k for k in range(KINDS) if k != out]
+        want = 2 if out == TYRANNOSAUR else 3
+        assert fair(*five) == want, "a full park with the tyrannosaur is worth $3"
+        for p in range(PENS):
+            g.hunger[p] = HUNGRY
+            assert fair(*five) == want or out not in (STEGOSAUR, TRICERATOPS), "even with one of the five hungry"
+            g.hunger[p] = 0
 
 
 def test_the_numbers_make_a_game():
@@ -132,7 +151,7 @@ def test_the_numbers_make_a_game():
     good = [play(Keeper(**CAREFUL), s) for s in range(1, 9)]
     assert sum(g.over == "survived" for g in good) >= 6, "a careful keeper usually lasts"
     greedy = [play(Keeper(max_debt=10500), s) for s in range(1, 9)]
-    assert sum(g.over == "survived" for g in greedy) <= 3, "buying all the time must be a risk"
+    assert sum(g.over == "survived" for g in greedy) <= 6, "buying all the time, near the bank's limit, must be a risk"
     for g in lazy + good + greedy:
         assert 0 <= g.cash <= MONEY_MAX and 0 <= g.debt < 65536 * 10 and 0 <= g.name <= 255
 

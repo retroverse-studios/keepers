@@ -30,14 +30,16 @@ class Plan(Hand):
     fence: the best grade he puts up, and spare: the cash he must have left after it.
     bail: from winter 1929 sells his dearest when the till will not cover the season.
     last: week of the last winter from which he sells every animal. leave: sells the park then.
+    swap: once every pen has an animal, sells the stegosaur to make room for the tyrannosaur.
     dawdle: the chance each tick that he stands about for a second or two."""
 
     def __init__(self, want=ALL, pick="dear", buy=(GOOD, LATE), when=(0, 1, 2, 3), debt=6000, reserve=500,
                  sell=None, price="fair", top=99, fence=2, spare=4000, bail=False, last=99, leave=99,
-                 repay=3000, feed=96, mend=120, alarm=CLEAR_PATH, vets=True, dawdle=0, seed=1):
+                 repay=3000, feed=96, mend=120, alarm=CLEAR_PATH, vets=True, dawdle=0, seed=1, swap=False):
         super().__init__(feed_at=feed, mend_at=mend, vets=vets, max_debt=debt, reserve=reserve)
         self.want, self.pick, self.spans, self.when, self.sell, self.price, self.top = want, pick, buy, when, sell, price, top
         self.fence, self.spare, self.bail, self.last, self.leave, self.pay_at = fence, spare, bail, last, leave, repay
+        self.swap = swap
         self.answer, self.dawdle, self.rnd, self.rest, self.pushed = alarm, dawdle, random.Random(seed), 0, NONE
 
     # ---- what he wants
@@ -47,6 +49,7 @@ class Plan(Hand):
 
     def options(self, g):
         out = [k for k in self.want if not g.owned(k) and ANIMALS[k][1] <= g.season // 4]
+        if self.swap: out = [k for k in out if k != (S if g.season >= 12 else X)]
         return out if self.pick == "listed" else sorted(out, reverse=self.pick == "dear")
 
     def best(self, g):
@@ -62,6 +65,9 @@ class Plan(Hand):
             return pens
         if self.sell and g.season >= self.sell[0] and not (self.buying(g) and g.season > self.sell[0]):
             return [p for p in pens if g.kind[p] not in self.sell[1]]
+        if (self.swap and g.season >= 12 and self.buying(g) and g.owned(S) and not g.owned(X) and g.full()
+                and g.kind.index(S) in pens and self.room(g) + resale(S) >= ANIMALS[X][2]):
+            return [g.kind.index(S)]
         if self.bail and g.season >= 19 and g.week >= 9 and g.cash < sum(g.costs()) and len(pens) > 1:
             return [max(pens, key=lambda q: g.kind[q])]
         return []
@@ -153,7 +159,9 @@ PLANS = {
     "five, wire only": dict(pick="cheap", fence=0, buy=(GOOD,)),
     "five, 3 in 1929, wire": dict(pick="cheap", fence=0, sell=(18, (I, S, T)), buy=(GOOD,)),
     "no tyrannosaur": dict(want=(I, S, T, B, A)), "no stegosaur": dict(want=(I, T, B, A, X)),
-    "cheap first": dict(pick="cheap"), "spring and summer": dict(when=(0, 1)),
+    "cheap first": dict(pick="cheap"), "fills the park": dict(pick="cheap", swap=True),
+    "fills the park, wire": dict(pick="cheap", swap=True, fence=0),
+    "fills the park, slower": dict(pick="cheap", swap=True, feed=140, mend=110, dawdle=.03), "spring and summer": dict(when=(0, 1)),
     "loan to the limit": dict(debt=12000), "no new loan": dict(debt=0), "never repays": dict(repay=99999),
     "never stops buying": dict(buy=((0, 39),)), "stops for good 1929": dict(buy=(GOOD,)),
     "sells up to 3 in 1929": dict(sell=(18, (I, S, T))), "sells up to 1 in 1929": dict(sell=(18, (I,))),
@@ -169,14 +177,14 @@ PLANS = {
 
 
 # Changes to try. Each is made in memory; park_model.py is not touched.
-def wages(*new):
-    return [a[:10] + (w,) for a, w in zip(BASE, new)]
+def animals(*new):
+    """The animals with other prices, draws and wages."""
+    return [a[:2] + (price, draw) + a[4:10] + (wage,) for a, (price, draw, wage) in zip(BASE, new)]
 
 
 BASE = list(ANIMALS)
-RULES = {"now": BASE, "lower wages": wages(200, 400, 800, 700, 900, 1300),
-         "wages down a third": wages(200, 400, 800, 900, 1200, 1700), "wages down a fifth": wages(200, 400, 800, 1100, 1400, 2000),
-         "triceratops draws 17": [a if a[0] != "TRICERATOPS" else a[:3] + (17,) + a[4:] for a in BASE]}
+RULES = {"now": BASE,                           # and the numbers up to 30 December 2026, when three animals beat five
+         "before": animals((1500, 28, 200), (2500, 18, 400), (4000, 20, 800), (6000, 22, 1400), (8000, 26, 1800), (12000, 30, 2600))}
 
 
 def use(rules):

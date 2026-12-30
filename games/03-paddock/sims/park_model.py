@@ -15,16 +15,20 @@ SEASON_NAMES = ["SPR", "SUM", "AUT", "WIN"]
 PENS = 5
 
 # ---- the animals. One of each kind at most: visitors come for variety.
+# The draws are set against the fair price, a dollar for each 64: three cheap
+# animals fall just short of a $2 ticket, a fourth earns it, and a full park
+# with the tyrannosaur earns $3. If the one left out is the stegosaur or the
+# triceratops, it earns it even while one of the five is hungry.
 #   name, year out (0 = 1925), price, draw, feed $, appetite a week, fence wear a week,
 #   danger (chance in 256 that a visitor is hurt, each scare), ticks to a move when loose,
 #   meat-eater, hands' wages a season
 ANIMALS = [
     ("IGUANODON",   0, 1500, 28, 30, 16, 2,  6, 24, False, 200),
     ("STEGOSAUR",   0, 2500, 18, 50, 14, 2, 10, 28, False, 400),
-    ("TRICERATOPS", 0, 4000, 20, 80, 18, 3, 20, 20, False, 800),
-    ("BRACHIOSAUR", 1, 6000, 22, 200, 22, 3,  8, 32, False, 1400),
-    ("ALLOSAUR",    1, 8000, 26, 150, 18, 5, 48, 12, True,  1800),
-    ("TYRANNOSAUR", 3, 12000, 30, 250, 20, 6, 72, 10, True, 2600),
+    ("TRICERATOPS", 0, 3500, 17, 80, 18, 3, 20, 20, False, 600),
+    ("BRACHIOSAUR", 1, 5000, 22, 200, 22, 3,  8, 32, False, 800),
+    ("ALLOSAUR",    1, 7000, 28, 150, 18, 5, 48, 12, True,  1100),
+    ("TYRANNOSAUR", 3, 12000, 44, 250, 20, 6, 72, 10, True, 2000),
 ]
 KINDS = len(ANIMALS)
 NO_KIND = KINDS
@@ -63,7 +67,7 @@ NAME_ESCAPE, NAME_SCARE, NAME_HURT, NAME_DEATH = 8, 2, 24, 16
 # ---- visitors
 SEASON_CROWD = [10, 16, 10, 4]           # spring, summer, autumn, winter
 PRICE_MAX = 4                            # a ticket is $1 to $4
-PRICE_CROWD = [0, 16, 10, 7, 6]          # sixteenths of the crowd that pay each price
+PRICE_CROWD = [0, 16, 10, 8, 6]          # sixteenths of the crowd that pay each price
 START_NAME = 128
 HIDES_SHIFT = 2                          # a hungry or sick animal hides: its draw less draw >> this (a quarter)
 STALL_SHIFT = 4                          # the stalls: each animal worth seeing adds a visitor's dollar >> this
@@ -263,7 +267,11 @@ class Park:
         if self.over in ("closed", "shut"):
             return 5 + self.season // 4
         r = sum(self.worth() >= w for w in RANK_WORTH)
-        return min(r, len(RANKS) - 2) if self.over == "sold" else r     # the top rank is for ten years
+        top = self.over != "sold" and self.full()     # the top rank is for ten years and a full park
+        return r if top else min(r, len(RANKS) - 2)
+
+    def full(self):
+        return all(k != NO_KIND for k in self.kind)
 
     def sell_park(self):
         """The owner sells up: the game ends, and the park is ranked by what it is worth."""
@@ -272,7 +280,7 @@ class Park:
 
     def badges(self):
         return [name for name, won in (("DEBT FREE", self.debt == 0), ("NEVER SHORT", not self.short),
-                                       ("FULL PARK", all(k != NO_KIND for k in self.kind)),
+                                       ("FULL PARK", self.full()),
                                        ("NO ESCAPE", not self.escapes)) if won]
 
     # ---- one tick

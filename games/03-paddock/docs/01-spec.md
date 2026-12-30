@@ -3,16 +3,18 @@
 The rules of the third Keepers game, as they stand in `sims/park_model.py`. That file is the authority: where this page and the file differ, the file is right. The cartridge, `src/park.asm`, is held to it.
 
 ```
-make test       nine checks on the rules
+make test       eleven checks on the rules
 make play       play it in a terminal
 make balance    how fourteen kinds of code player get on
 make run        the cartridge, in Stella
 make compare    the cartridge beside the Python rules, tick by tick
 ```
 
-**Status, 2026-12-12:** a whole game on a cartridge, in an early build. The rules were written and tuned with code players only. Every number here is a starting point.
+**Status, 2026-12-30:** a whole game on a cartridge, in an early build. The rules were written and tuned with code players only. Every number here is a starting point.
 
 ## The idea
+
+**The goal is to fill the park:** five pens, five animals, and still open at the end of 1934.
 
 It is spring 1925. An expedition has come back from a lost valley with living dinosaurs, and you keep the park that shows them. You start with one pen, one iguanodon and a loan.
 
@@ -50,10 +52,10 @@ He does one job at a time and cannot stop one once begun. A fence is a walk of 4
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Iguanodon | 1925 | $1,500 | 28 | $30 | 8 | 2 | 6 in 256 | Plants | $200 |
 | Stegosaur | 1925 | $2,500 | 18 | $50 | 10 | 2 | 10 in 256 | Plants | $400 |
-| Triceratops | 1925 | $4,000 | 20 | $80 | 8 | 3 | 20 in 256 | Plants | $800 |
-| Brachiosaur | 1926 | $6,000 | 22 | $200 | 6 | 3 | 8 in 256 | Plants | $1,400 |
-| Allosaur | 1926 | $8,000 | 26 | $150 | 8 | 5 | 48 in 256 | Meat | $1,800 |
-| Tyrannosaur | 1928 | $12,000 | 30 | $250 | 7 | 6 | 72 in 256 | Meat | $2,600 |
+| Triceratops | 1925 | $3,500 | 17 | $80 | 8 | 3 | 20 in 256 | Plants | $600 |
+| Brachiosaur | 1926 | $5,000 | 22 | $200 | 6 | 3 | 8 in 256 | Plants | $800 |
+| Allosaur | 1926 | $7,000 | 28 | $150 | 8 | 5 | 48 in 256 | Meat | $1,100 |
+| Tyrannosaur | 1928 | $12,000 | 44 | $250 | 7 | 6 | 72 in 256 | Meat | $2,000 |
 
 The iguanodon draws more than its price suggests: it is the park's first animal, and one pen must earn a little by itself.
 
@@ -99,7 +101,7 @@ Each week the gate takes money for the week's visitors:
 2. Times the year, in sixteenths (below).
 3. Times the park's draw: the sum of its animals' draws, with a hungry or sick animal at a quarter less and a loose one at nothing.
 4. Times the park's name, 0 to 255, in 256ths.
-5. Times the share who will pay the ticket price: $1: 16/16, $2: 10/16, $3: 7/16, $4: 6/16.
+5. Times the share who will pay the ticket price: $1: 16/16, $2: 10/16, $3: 8/16, $4: 6/16.
 
 and only for the part of the week the path was open.
 
@@ -139,7 +141,7 @@ The park is worth its cash, less its debt, plus each animal at its resale price 
 | $0 or more | GETTING BY |
 | $10,000 or more | FINE PARK |
 | $30,000 or more | COUNTY PRIDE |
-| $60,000 or more | WORLD FAMOUS |
+| $60,000 or more, with an animal in all five pens | WORLD FAMOUS |
 
 A park that closed or was shut is ranked by the year: GONE IN 1925 to GONE IN 1934.
 
@@ -152,28 +154,45 @@ A park that closed or was shut is ranked by the year: GONE IN 1925 to GONE IN 19
 
 ## How the code players get on
 
-`make balance`, 12 games each, normal level, after the retune of 2026-12-12 (below):
+`make balance`, 12 games each, normal level, with the numbers of 2026-12-30:
 
 | Player | Still open | Worth, middle game | Escapes a game |
 | --- | --- | --- | --- |
 | Does nothing | 0 of 12 | | 0.2 |
 | Stays at the first gate | 0 | | 1.0 |
 | One pen, walks | 12 | $8,680 | 0.0 |
-| Careful: buys nothing from 1929 to autumn 1932 | 12 | $27,820 | 0.8 |
-| Careful, but slow to feed and mend | 12 | $18,700 | 2.2 |
-| Careful, but very slow | 3 | $2,140 | 4.0 |
-| Greedy: buys whenever the bank allows | 2 | | 0.3 |
-| Timid: borrows nothing more | 0 | | 0.4 |
-| Timid, and sells animals when the till runs short in the slump | 12 | $6,770 | 0.2 |
-| Never mends a fence | 0 | | 28.8 |
-| Mends very late, stays open in an escape | 0 (8 shut down) | | 14.8 |
-| Mends very late, always calls the wardens | 1 | | 25.5 |
-| Feeds very late | 4 | -$5,750 | 0.1 |
+| Careful: buys nothing from 1929 to autumn 1932 | 12 | $69,410 | 0.7 |
+| Careful, but slow to feed and mend | 12 | $59,590 | 2.1 |
+| Careful, but very slow | 12 | $10,890 | 3.5 |
+| Greedy: buys whenever the bank allows | 7 | $73,230 | 0.7 |
+| Timid: borrows nothing more | 12 | $36,690 | 0.7 |
+| Never mends a fence | 0 | | 28.9 |
+| Mends very late, stays open in an escape | 0 (7 shut down) | | 15.8 |
+| Mends very late, always calls the wardens | 3 | $3,110 | 29.2 |
+| Feeds very late | 3 | -$5,880 | 0.5 |
 | Charges the top price always | 0 | | 0.1 |
 
-On easy the careful player always lasts, at about $66,000, the slow one at about $54,000, and the very slow one 11 times in 12, at about $10,600. On hard the careful player lasts 8 times in 12, at about $10,600; the slow ones do not last.
+These players shop without walking to a gate. The players in `sims/plans.py` walk to every page, as a person must.
 
-**The retune.** Michael played the first cartridge and found it too tight: one pen never paid off its loan, and the park seemed always in debt. The code players agreed once a slower one was added: a player who fed and mended a little late closed every time. What changed:
+**The goal is a full park, 2026-12-30.** `plans.py` was written to look for a plan that beats the game, and found one: keep the three cheapest animals behind wire fences and buy no more. The big animals' wages were more than they brought in. Michael said the goal should be to fill the park. The middle game in 12, for players who walk:
+
+| Animals kept | Easy, before | Easy, now | Normal, before | Normal, now | Hard, before | Hard, now |
+| --- | --- | --- | --- | --- | --- | --- |
+| Three cheapest | $85,180 | $61,355 | $57,000 | $36,615 | $46,430 | $28,300 |
+| Five cheapest, bought cheapest first | $80,035 | over $99,000 | $34,030 | $68,950 | $10,550 | $45,630 |
+| The same, then the stegosaur sold for the tyrannosaur | | over $99,000 | | $84,050 | | $67,825 |
+
+What changed:
+
+- The triceratops draws 17, not 20. Three cheap animals then draw 63, one short of a $2 ticket. The fourth animal earns it.
+- The tyrannosaur draws 44, not 30, and the allosaur 28, not 26. A full park with the tyrannosaur in it earns a $3 ticket. If the animal left out is the stegosaur or the triceratops, it earns it even while one of the five is hungry.
+- At $3, half the crowd pays, not 7 in 16, so a $3 ticket is worth having.
+- The four biggest animals' hands cost less: $600, $800, $1,100 and $2,000 a season, not $800, $1,400, $1,800 and $2,600. The triceratops, the brachiosaur and the allosaur are $500 to $1,000 cheaper to buy.
+- WORLD FAMOUS is only for a full park.
+
+A slow player on hard is still better off without the tyrannosaur: 5 games in 12 stayed open with it, and 11 with the five cheaper animals. Borrowing to the bank's limit still closes nearly every park.
+
+**The first retune, 2026-12-12.** Michael played the first cartridge and found it too tight: one pen never paid off its loan, and the park seemed always in debt. The code players agreed once a slower one was added: a player who fed and mended a little late closed every time. What changed:
 
 - A hungry animal no longer costs the park's name; it only stops it rising. Starving, sickness and escapes still do.
 - A hungry or sick animal hides a quarter of its draw, not half.
@@ -200,7 +219,7 @@ What this shows, and does not:
 - **Memory.** The pens' state and the accounts are in the console's own memory. The Superchip holds each band's plan for the picture, the fences' grades, sickness, and where a loose animal is.
 - **Banks:** 0 the park's picture, 1 the rules, 2 the top line, 3 the title and the end screen, 5 the pages. Banks 4, 6 and 7 are empty.
 
-Rough edges: there is no music; the rank and badges on the end screen are worked out by the cartridge alone and are outside the comparison; one frame is a line too long when the end screen is left.
+Rough edges: there is no music; the badges on the end screen are worked out by the cartridge alone and are outside the comparison; one frame is a line too long when the end screen is left.
 
 ## Not decided
 
