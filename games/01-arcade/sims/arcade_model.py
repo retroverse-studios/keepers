@@ -16,29 +16,32 @@ MONTH_NAMES = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()
 
 # name, month it comes out, price new, pull when new, months to fade, wear a play
 KINDS = [
-    ("SILVERBALL", -24, 750, 6, 120, 3),
-    ("ROCK STORM", -10, 1500, 7, 40, 2),
-    ("MAZE MOUSE", 0, 2200, 9, 36, 2),
-    ("DUSK RALLY", 5, 2500, 8, 36, 2),
-    ("GIRDER GUS", 9, 2800, 10, 32, 2),
-    ("BUG GARDEN", 14, 2800, 9, 32, 2),
-    ("STAR PICKET", 20, 3000, 10, 28, 2),
-    ("LASER LANES", 29, 5000, 12, 18, 6),
+    ("SILVERBALL", -24, 600, 6, 120, 3),
+    ("ROCK STORM", -10, 750, 7, 40, 2),
+    ("MAZE MOUSE", 0, 1100, 9, 36, 2),
+    ("DUSK RALLY", 5, 1100, 9, 32, 2),
+    ("GIRDER GUS", 9, 1400, 10, 32, 2),
+    ("BUG GARDEN", 14, 1300, 9, 32, 2),
+    ("STAR PICKET", 20, 1500, 10, 28, 2),
+    ("LASER LANES", 29, 2500, 12, 18, 6),
 ]
 
 # Children arriving, as a chance in 256 each tick, before the other factors.
 DEMAND = [16, 17, 18, 18, 19, 20, 21, 21, 22, 23, 24, 24,     # 1981
           25, 26, 27, 28, 30, 32, 32, 31, 30, 29, 28, 27,     # 1982
           24, 21, 18, 15, 12, 10, 8, 7, 6, 5, 4, 3]         # 1983
+DRAW_OVER = 3                # children come for a machine's pull above this
+DRAW_PER = 2                 # so much of it for each sixteenth of the crowd; two come anyway
+DEAR = 4                     # at 50c a machine counts as this much weaker
 POWER = 20                   # a machine, a month
 START_DEBT = 3000
 
 # What the difficulty changes: 0 easy, 1 normal, 2 hard. Chosen on the title screen.
 LEVEL_NAMES = ["EASY", "NORMAL", "HARD"]
 LEVELS = [
-    dict(start_cash=5000, credit=8000, rent=[350, 600, 850], pest_chance=12),
-    dict(start_cash=3500, credit=8000, rent=[420, 700, 1000], pest_chance=24),
-    dict(start_cash=3000, credit=8000, rent=[430, 720, 1020], pest_chance=48),
+    dict(start_cash=4500, credit=8000, rent=[300, 480, 680], pest_chance=12),
+    dict(start_cash=3500, credit=8000, rent=[300, 500, 720], pest_chance=24),
+    dict(start_cash=3000, credit=8000, rent=[350, 590, 840], pest_chance=48),
 ]
 assert all(v % 10 == 0 for lv in LEVELS for v in [lv["start_cash"], lv["credit"], *lv["rent"]]), \
     "the cartridge counts money in tens of dollars"
@@ -68,6 +71,11 @@ def pull_of(kind, month):
     _, out, _, base, fade, _ = KINDS[kind]
     age = max(0, month - out)
     return max(1, base * (fade - age) // fade) if age < fade else 1
+
+
+def draw(pull, dear):
+    """How much a machine adds to the crowd that comes in."""
+    return max(0, pull - (DEAR if dear else 0) - DRAW_OVER)
 
 
 def cost(kind, month):
@@ -211,8 +219,8 @@ class Arcade:
                 self._day_start()
 
     def _day_start(self):
-        floor = sum(pull_of(m.kind, self.month) for m in self.slots if m and not m.broken)
-        attract = min(16, 2 + floor // 4)
+        floor = sum(draw(pull_of(m.kind, self.month), m.price == 2) for m in self.slots if m and not m.broken)
+        attract = min(16, 2 + floor // DRAW_PER)
         rate = DEMAND[self.month] * (2 if self.day % 7 >= 5 else 1)
         rate = rate * (self.rep + 128) >> 8
         self.rate = min(255, rate * attract >> 4)
@@ -313,7 +321,7 @@ class Arcade:
             w = 0
             if (m and not m.broken and not m.user and m.price <= kid.coins
                     and m.box + m.price <= BOX_MAX and in_aisle[i // COLS] < AISLE_KIDS):
-                w = pull_of(m.kind, self.month) - (4 if m.price == 2 else 0)
+                w = pull_of(m.kind, self.month) - (DEAR if m.price == 2 else 0)
                 w = max(0, w)
             weights.append(w)
             total += w

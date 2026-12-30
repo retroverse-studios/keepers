@@ -1154,7 +1154,7 @@ Choose
         ldy KindT
         lda (PullPtr),y
         sec
-        sbc #4
+        sbc #DEAR
         bcs .set
 .zero   lda #0
         beq .set
@@ -1318,20 +1318,29 @@ DayStart
         lda #0
         sta T0
         ldx #17
-.floor  lda SC_R+MKIND,x
+.floor  lda SC_R+MKIND,x        ; each working machine's pull above DRAW_OVER,
         bmi .skip
+        and #$10                ; and DEAR less at 50c
+        beq .cheap
+        lda #<(-DEAR)
+.cheap  sta T1
+        lda SC_R+MKIND,x
         and #$0F
         cmp #8
         beq .skip
         tay
         lda (PullPtr),y
         clc
+        adc T1
+        sec
+        sbc #DRAW_OVER
+        bmi .skip
+        clc
         adc T0
         sta T0
 .skip   dex
         bpl .floor
         lda T0
-        lsr
         lsr
         clc
         adc #2

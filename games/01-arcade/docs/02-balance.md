@@ -1,6 +1,6 @@
-# Arcade, new numbers proposed
+# Arcade, new numbers
 
-2026-12-30. Not in the cartridge, nor in `sims/arcade_model.py`. `make plans` plays both sets of rules.
+2026-12-30. Michael agreed to try them the same day. They are in `sims/arcade_model.py` and in a test cartridge, `make`. The cartridge on the game's page has the numbers before them until he has played this one. `make plans` plays both sets of rules.
 
 ## What was wrong
 
@@ -56,6 +56,6 @@ Then 220 plans made up at random were played, to look for one nobody had thought
 
 These are code players. They never tire, and only play by a person will say whether it is a better game.
 
-## If it goes in
+## Still to do if he keeps them
 
-The rules' tables and two short pieces of code in the cartridge, `sims/arcade_model.py`, the rules page, and the manual's prices and tips. `make compare` then holds the cartridge to it as before. The report's link needs edition 1 written again, which is safe while no cartridge makes one.
+The manual's prices, rents and tips, the game's page and its cartridge file (`make site`), and edition 1 of the report's link written again, which is safe while no cartridge makes one. Until then `tools/report.py check` says that the rules are not those of its edition.

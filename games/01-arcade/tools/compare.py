@@ -48,6 +48,7 @@ def main():
     ap.add_argument("--furnished", action="store_true", help="the old test: a furnished floor and no shopping")
     ap.add_argument("--idle", action="store_true", help="the attendant never moves")
     ap.add_argument("--sellat", type=int, default=None, help="sell the arcade in this month or after")
+    ap.add_argument("--plan", help="a player from sims/plans.py, such as 'by pull, swaps'")
     args = ap.parse_args()
     sym = symbols()
 
@@ -67,7 +68,11 @@ def main():
         bot = Keeper(shops=False, walks=not args.idle)
     else:
         g = Arcade(args.seed, level=args.level)
-        bot = Shopper(walks=not args.idle)
+        if args.plan:
+            import plans
+            bot = plans.Plan(seed=args.seed, **plans.PLANS[args.plan])
+        else:
+            bot = Shopper(walks=not args.idle)
         bot.sell_at = args.sellat
     shopped = 0
     schedule, expected = [], []

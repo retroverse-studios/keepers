@@ -1,11 +1,12 @@
 # Arcade, the rules
 
-First pass, 2026-12-12. The Python version in `sims/arcade_model.py` is the authority: where this page and the code differ, the code is right and this page needs fixing. Every number here is a first guess that has been tried only by code players, not by a person.
+First pass, 2026-12-12. The Python version in `sims/arcade_model.py` is the authority: where this page and the code differ, the code is right and this page needs fixing. The prices, the rent and what brings the crowd were changed on 2026-12-30: [02-balance.md](02-balance.md) says why. Those numbers have been tried only by code players. The cartridge on the game's page still has the ones before them.
 
 ```
 make play       play the Python version in a terminal
 make test       the checks on the Python version
 make balance    how five kinds of code player get on
+make plans      many more plans, under the rules before 2026-12-30 and now
 make            build the cartridge, build/arcade.bin
 make run        the cartridge in Stella
 make compare    hold the cartridge to the Python version, tick by tick
@@ -84,14 +85,14 @@ The names are invented and are working names.
 
 | Machine | Comes out | Price when new | Pull when new | Months to fade | Wear a play |
 | --- | --- | --- | --- | --- | --- |
-| Silverball | before 1981 | $740 | 6 | 120 | 3 |
-| Rock Storm | before 1981 | $1,500 | 7 | 40 | 2 |
-| Maze Mouse | Jan 1981 | $2,200 | 9 | 36 | 2 |
-| Dusk Rally | Jun 1981 | $2,500 | 8 | 36 | 2 |
-| Girder Gus | Oct 1981 | $2,800 | 10 | 32 | 2 |
-| Bug Garden | Mar 1982 | $2,800 | 9 | 32 | 2 |
-| Star Picket | Sep 1982 | $3,000 | 10 | 28 | 2 |
-| Laser Lanes | Jun 1983 | $5,000 | 12 | 18 | 6 |
+| Silverball | before 1981 | $600 | 6 | 120 | 3 |
+| Rock Storm | before 1981 | $740 | 7 | 40 | 2 |
+| Maze Mouse | Jan 1981 | $1,100 | 9 | 36 | 2 |
+| Dusk Rally | Jun 1981 | $1,100 | 9 | 32 | 2 |
+| Girder Gus | Oct 1981 | $1,400 | 10 | 32 | 2 |
+| Bug Garden | Mar 1982 | $1,300 | 9 | 32 | 2 |
+| Star Picket | Sep 1982 | $1,500 | 10 | 28 | 2 |
+| Laser Lanes | Jun 1983 | $2,500 | 12 | 18 | 6 |
 
 **Pull** is how strongly a machine draws players. It falls in a straight line from the month the machine came out, whoever owns it, down to 1. This is the reason to keep buying: a floor bought in 1981 is dull by 1983.
 
@@ -124,7 +125,7 @@ At most 9 children are inside, and at most 3 in one aisle. The limit comes from 
 - the month: rising through 1981, highest in mid 1982, falling all through 1983 to a tenth of the peak;
 - the day: doubled at weekends;
 - the arcade's name: from half as many to half as many again;
-- the floor: the pull of all working machines added up. About seven good machines bring the full crowd.
+- the floor: each working machine's pull above 3, added up, with 4 taken off first if it is at 50c. 28 in all brings the full crowd, which is about five new machines. A machine at 3 or less brings nobody in, though children who are there will play it.
 
 **The troublemaker.** About one day in eleven, one comes in and kicks a machine for 40 ticks, wearing it badly and keeping players off it. If nobody sees him off, the name drops by 2.
 
@@ -133,7 +134,7 @@ At most 9 children are inside, and at most 3 in one aisle. The limit comes from 
 | | |
 | --- | --- |
 | Start | $3,500 cash, $3,000 owed |
-| Rent a month | $420 in 1981, $700 in 1982, $1,000 in 1983 |
+| Rent a month | $300 in 1981, $500 in 1982, $720 in 1983 |
 | Power | $20 a machine a month |
 | Interest | about 1.5% of the debt a month |
 | Credit limit | $8,000 |
@@ -146,11 +147,11 @@ Chosen on the title screen. These are the only things the level changes.
 
 | | Easy | Normal | Hard |
 | --- | --- | --- | --- |
-| Starting cash | $5,000 | $3,500 | $3,000 |
-| Rent a month, 1981 / 1982 / 1983 | $350 / $600 / $850 | $420 / $700 / $1,000 | $430 / $720 / $1,020 |
+| Starting cash | $4,500 | $3,500 | $3,000 |
+| Rent a month, 1981 / 1982 / 1983 | $300 / $480 / $680 | $300 / $500 / $720 | $350 / $590 / $840 |
 | Chance of a troublemaker each day | 1 in 21 | 1 in 11 | 1 in 5 |
 
-The careful code player survives 16 of 16 on easy (worth about $7,000), 15 of 16 on normal ($3,100) and 9 of 16 on hard (under nothing). The code players never replace a worn machine, so a person who does should beat them. Everything else in this page is the normal level.
+The best kind of code player stays open on all three, worth about $8,300 on easy, $6,300 on normal and a little under nothing on hard. One who dawdles and empties only full boxes nearly always lasts on normal and seldom on hard. Everything else in this page is the normal level.
 
 ## The cartridge's screens
 
@@ -168,19 +169,9 @@ Closed, or still open after December 1983. The score is what the business is wor
 
 ## What the code players show
 
-Forty games each, `make balance`:
+See [02-balance.md](02-balance.md), `make plans` and `make balance`.
 
-| Player | Survived | Worth at the end, middle game |
-| --- | --- | --- |
-| Buys machines, never leaves the door | 0 of 40, closes in late 1981 | |
-| Careful: stops buying in December 1982 | 40 of 40 | $3,200 |
-| Greedy: keeps buying through 1983 | 39 of 40 | $2,800 |
-| Timid: borrows no more than the starting loan | 24 of 40 | $1,200 |
-| Lazy: empties boxes only when full | 29 of 40 | $1,500 |
-
-So walking the floor is needed, borrowing to grow pays, and buying into 1983 costs. The careful player loses money in every one of the last three months, which is the ending the brief asked for.
-
-The code players never tire and always walk the shortest way. A person will do worse, so these numbers may be too hard. Only play will tell.
+The code players never tire and always walk the shortest way. A person will do worse. Only play will tell.
 
 ## The cartridge
 
@@ -221,7 +212,7 @@ An arcade that closed is ranked by the year: GONE IN 1981, 1982 or 1983.
 | GOOD NAME | The arcade's name at 250 or more of 255 |
 | EVERY KIND | Having bought each of the eight kinds of machine at least once |
 
-On normal the careful code player mostly ends at GETTING BY or SOLID TRADE, with GOOD NAME. It never earns NEVER SHORT.
+On normal the best kind of code player mostly ends at LOCAL LEGEND.
 
 ## Not built
 

@@ -13,7 +13,10 @@ def test_shop():
     assert not g.buy(7, 0), "a machine cannot be bought before it comes out"
     assert g.buy(1, 0) and g.cash == START_CASH - cost(1, 0)
     assert not g.buy(0, 0), "the slot is taken"
-    assert g.buy(2, 1) and not g.buy(2, 2), "not enough cash for a second"
+    assert g.buy(2, 1)
+    cash, g.cash = g.cash, cost(2, 0) - 10
+    assert not g.buy(2, 2), "not enough cash for a second"
+    g.cash = cash
     g.sell(1)
     g.sell(0)
     assert g.slots[0] is None and g.cash == START_CASH - cost(1, 0) + resale(1, 0) - cost(2, 0) + resale(2, 0)
@@ -32,6 +35,18 @@ def test_month_end_and_closing():
     while not g.over:
         g.step()
     assert g.over == "closed" and g.debt > CREDIT, "an empty arcade must close"
+
+
+def test_what_brings_children():
+    assert [draw(p, False) for p in (1, 3, 4, 9)] == [0, 0, 1, 6] and [draw(p, True) for p in (4, 7, 9)] == [0, 0, 2]
+
+
+def test_one_cheap_machine_is_no_plan():
+    """plans.py found it: a floor of Silverballs once beat every other plan, and so would 50c for everything."""
+    import statistics
+    import plans
+    worth = {p: statistics.median(plans.play({}, plans.PLANS[p], s, 1)[1] for s in range(1, 7)) for p in ("enough, 10 at least", "only Silverball", "all 50c")}
+    assert worth["enough, 10 at least"] > 3000 and worth["only Silverball"] < 0 and worth["all 50c"] < 0, worth
 
 
 def test_pull_fades():

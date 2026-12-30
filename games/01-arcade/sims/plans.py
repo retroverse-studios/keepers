@@ -1,31 +1,20 @@
 """Many plans played against the rules, to see whether one of them beats the game.
 
-    python3 plans.py                       the rules now and the proposed ones, on normal
-    python3 plans.py proposed -l 0,1,2     on every level
-    python3 plans.py proposed -n 12 -p "only Silverball/all 50c"      more games, and only these plans
+    python3 plans.py                       the rules before 2026-12-30 and now, on normal
+    python3 plans.py now -l 0,1,2          on every level
+    python3 plans.py now -n 12 -p "only Silverball/all 50c"      more games, and only these plans
 
 For each plan: how many of its games stayed open, what the middle one was worth,
-and how many of each kind it bought. The rules proposed on 2026-12-30 are RULES
-below and docs/02-balance.md. They are tried in memory: arcade_model.py is not changed.
+and how many of each kind it bought. To try a change, add it to RULES below: it
+is made in memory, and arcade_model.py is not touched. docs/02-balance.md has what was found.
 """
 import sys, multiprocessing as mp, statistics as st, time
 import arcade_model as A
 from bots import Shopper, NONE
-BASE = dict(kinds=list(A.KINDS), demand=list(A.DEMAND), levels=[dict(l) for l in A.LEVELS], draw=lambda p: p, per=4, power=20, dear=0)
-class G(A.Arcade):
-    def _day_start(self):                      # as the model, but a machine's pull goes through draw()
-        R = self.R
-        floor = sum(R["draw"](A.pull_of(m.kind, self.month) - (R["dear"] if m.price == 2 else 0)) for m in self.slots if m and not m.broken)
-        attract = min(16, 2 + floor // R["per"])
-        rate = A.DEMAND[self.month] * (2 if self.day % 7 >= 5 else 1)
-        rate = rate * (self.rep + 128) >> 8
-        self.rate = min(255, rate * attract >> 4)
-        if self.pest_slot is None and self.rand8() < self.L["pest_chance"]:
-            free = [i for i, m in enumerate(self.slots) if m and not m.broken and not m.user]
-            if free:
-                self.pest_slot = free[self.rand8() % len(free)]; self.pest_timer = A.PEST_TICKS; self.slots[self.pest_slot].user = "pest"
-def use(rules):
-    R = {**BASE, **rules}; A.KINDS[:] = R["kinds"]; A.DEMAND[:] = R["demand"]; A.LEVELS[:] = R["levels"]; A.POWER = R["power"]; G.R = R
+NAMES = "KINDS DEMAND LEVELS POWER DRAW_OVER DRAW_PER DEAR draw".split()
+BASE = {n: getattr(A, n) for n in NAMES}
+def use(rules):                                # the model with some of its numbers changed
+    for n in NAMES: setattr(A, n, rules.get(n, BASE[n]))
 class Plan(Shopper):
     """pick: how it chooses. enough: it stops buying when the floor draws that share of the full crowd (0 to 16) and holds `least` machines. swap: sells a weak machine for a stronger."""
     def __init__(self, pick="pull", only=None, enough=99, least=0, swap=False, price="smart", stop=21, debt=4500, box_at=16, dawdle=.03, seed=1):
@@ -33,9 +22,9 @@ class Plan(Shopper):
         import random
         self.pick, self.only, self.enough, self.least, self.swap, self.price, self.rnd, self.dawdle, self.rest = pick, only, enough, least, swap, price, random.Random(seed), dawdle, 0
     def key(self, g, k):
-        p, c, d = A.pull_of(k, g.month), A.cost(k, g.month), g.R["draw"](A.pull_of(k, g.month))
+        p, c, d = A.pull_of(k, g.month), A.cost(k, g.month), A.draw(A.pull_of(k, g.month), False)
         return {"pull": p, "draw per $": d / c + p / 1e6, "pull per $": p / c, "cheap": -c}[self.pick]
-    def share(self, g): return 2 + sum(g.R["draw"](A.pull_of(m.kind, g.month)) for m in g.slots if m) // g.R["per"]
+    def share(self, g): return 2 + sum(A.draw(A.pull_of(m.kind, g.month), False) for m in g.slots if m) // A.DRAW_PER
     def choose(self, g, extra=0):
         if g.month > self.stop_buying: return None
         can = g.cash + extra + max(0, self.max_debt - g.debt) // 500 * 500 - g.rent()
@@ -93,7 +82,7 @@ PLANS = {
  "only Silverball": dict(only=[0]), "only Maze Mouse": dict(only=[2]), "Silver+new hits": dict(only=[0, 2, 4, 6], swap=True),
  "no loan": dict(debt=0, enough=16, least=10, swap=True), "on into 1983": dict(stop=99, enough=16, least=10, swap=True), "all 25c": dict(price=25, enough=16, least=10, swap=True), "all 50c": dict(price=50, enough=16, least=10, swap=True), "lazy": dict(box_at=32, dawdle=.1, enough=16, least=10, swap=True)}
 def play(rules, plan, seed, level):
-    use(rules); g, p = G(seed, level=level), Plan(seed=seed, **plan); n = [0] * 8
+    use(rules); g, p = A.Arcade(seed, level=level), Plan(seed=seed, **plan); n = [0] * 8
     b = g.buy
     def buy(k, s):
         ok = b(k, s); n[k] += bool(ok); return ok
@@ -105,13 +94,13 @@ def play(rules, plan, seed, level):
     return g.over == "survived", g.worth(), len(g.log), n, sum(t[1] for t in g.log)
 
 def catalogue(*new):                           # price new, pull new, months to fade; the months they come out and the wear stay
-    return [(k[0], k[1], *v, k[5]) for k, v in zip(BASE["kinds"], new)]
+    return [(k[0], k[1], *v, k[5]) for k, v in zip(BASE["KINDS"], new)]
 def levels(*new):
-    return [dict(l, rent=list(rent), start_cash=cash) for l, (cash, rent) in zip(BASE["levels"], new)]
-RULES = {"now": {}, "proposed": dict(
-    draw=lambda p: max(0, p - 3), per=2, dear=4,       # a machine brings in children by its pull above 3, and at 50c it counts as four weaker
-    kinds=catalogue((600, 6, 120), (750, 7, 40), (1100, 9, 36), (1100, 9, 32), (1400, 10, 32), (1300, 9, 32), (1500, 10, 28), (2500, 12, 18)),
-    levels=levels((4500, (300, 480, 680)), (3500, (300, 500, 720)), (3000, (350, 590, 840))))}
+    return [dict(l, rent=list(rent), start_cash=cash) for l, (cash, rent) in zip(BASE["LEVELS"], new)]
+RULES = {"now": {}, "before": dict(            # the rules up to 2026-12-30
+    draw=lambda pull, dear: pull, DRAW_PER=4,
+    KINDS=catalogue((750, 6, 120), (1500, 7, 40), (2200, 9, 36), (2500, 8, 36), (2800, 10, 32), (2800, 9, 32), (3000, 10, 28), (5000, 12, 18)),
+    LEVELS=levels((5000, (350, 600, 850)), (3500, (420, 700, 1000)), (3000, (430, 720, 1020))))}
 def job(a): r, p, s, l = a; return (r, p, l, *play(RULES[r], PLANS[p], s, l))
 def main(names, levels=(1,), seeds=10, plans=None):
     t = time.time(); plans = plans or list(PLANS)
@@ -126,5 +115,5 @@ def main(names, levels=(1,), seeds=10, plans=None):
             print(line, " bought", " ".join(f"{c:.0f}" for c in n))
     print(f"{time.time() - t:.0f}s")
 if __name__ == "__main__":
-    a = sys.argv[1:]; a = a if a and a[0] in RULES else ["now,proposed"] + a; g = lambda f, d: a[a.index(f) + 1] if f in a else d
-    main([x for x in a[0].split(",")], tuple(int(c) for c in g("-l", "1")), int(g("-n", 6)), g("-p", None) and g("-p", None).split("/"))
+    a = sys.argv[1:]; a = a if a and a[0] in RULES else ["before,now"] + a; g = lambda f, d: a[a.index(f) + 1] if f in a else d
+    main([x for x in a[0].split(",")], tuple(int(c) for c in g("-l", "1").split(",")), int(g("-n", 6)), g("-p", None) and g("-p", None).split("/"))

@@ -374,8 +374,9 @@ def main():
              "EMPTY_TICKS": A.EMPTY_TICKS, "STEP_BUSY": A.STEP_TICKS - 1, "AISLE_BUSY": A.AISLE_TICKS - 1,
              "FIX_COST_T": A.FIX_COST // 10, "POWER_T": A.POWER // 10,
              "BOX_MAX": A.BOX_MAX, "PEST_TICKS": A.PEST_TICKS,
-             "PEST_HARM": A.PEST_HARM, "START_DEBT_T": A.START_DEBT // 10, "MAX_KIDS": A.MAX_KIDS, "AISLE_KIDS": A.AISLE_KIDS,
+             "PEST_HARM": A.PEST_HARM, "DRAW_OVER": A.DRAW_OVER, "DEAR": A.DEAR, "START_DEBT_T": A.START_DEBT // 10, "MAX_KIDS": A.MAX_KIDS, "AISLE_KIDS": A.AISLE_KIDS,
              "MONTHS": A.MONTHS, "TICKS_PER_DAY": A.TICKS_PER_DAY, "DAYS_PER_MONTH": A.DAYS_PER_MONTH}
+        assert A.DRAW_PER == 2, "DayStart halves the floor's draw"
         assert A.COIN == 10 and A.POWER == 20, "the cartridge counts money in tens and power as 2 a machine"
         f.write("\n")
         for k, v in c.items():
