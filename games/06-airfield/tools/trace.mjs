@@ -1,12 +1,13 @@
 // Run a ROM with no window, pressing the stick as a schedule says, and write
 // the cartridge's memory after every tick of the game's rules.
 //
-//   node trace.mjs rom.bin schedule.json out.bin TICKNO_ADDR_HEX MAX_TICKS SHOPOPEN_ADDR_HEX
+//   node trace.mjs rom.bin schedule.json out.bin TICKNO_ADDR_HEX MAX_TICKS SHOPOPEN_ADDR_HEX [FRAMES_AFTER]
 //
 // schedule.json: one entry a tick. A number is the stick (0 none 1 left 2 right
 // 3 up 4 down) plus 5 if fire is held. [3, "DDF..."] is a tick that begins with
 // a page: the stick push that opens it, then the buttons to press there, U D L R and F for fire. out.bin: 256 bytes a tick (RAM $80-$FF, then the
 // Superchip's 128), then one last record of how things stood at the end.
+// FRAMES_AFTER: run on this many frames after the last tick, to see the end screen.
 // Prints a line of JSON: ticks written, frames run, frames that were not 262 lines.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -19,12 +20,13 @@ const Board = unwrap(require('6502.ts/lib/machine/stella/Board'));
 const Config = unwrap(require('6502.ts/lib/machine/stella/Config'));
 const CartridgeFactory = unwrap(require('6502.ts/lib/machine/stella/cartridge/CartridgeFactory'));
 
-const [romPath, schedulePath, outPath, addrHex, maxTicksText, shopHex] = process.argv.slice(2);
+const [romPath, schedulePath, outPath, addrHex, maxTicksText, shopHex, afterText] = process.argv.slice(2);
 const rom = new Uint8Array(fs.readFileSync(romPath));
 const schedule = JSON.parse(fs.readFileSync(schedulePath, 'utf8'));
 const tickAddr = parseInt(addrHex, 16);
 const shopAddr = parseInt(shopHex, 16);
 const maxTicks = Number(maxTicksText);
+const after = Number(afterText ?? 0);
 
 const cartridge = await new CartridgeFactory().createCartridge(rom);
 const board = new Board(Config.create({ tvMode: 0 }), cartridge);
@@ -75,7 +77,7 @@ let keys = '';          // buttons still to press in the shop
 let shopFrames = 0;
 let stuck = null;
 const KEY = { L: 1, R: 2, U: 3, D: 4 };
-while (lastTick < maxTicks && quiet < 60 && !stuck) {
+while (((lastTick < maxTicks && quiet < 60) || quiet < after) && !stuck) {
   if (frames !== frameSeen) {
     frameSeen = frames;
     let code = 0;

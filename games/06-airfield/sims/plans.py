@@ -24,19 +24,19 @@ P4 = [P] * 4
 class Plan(Keeper):
     """build: what to build, in order. stop, resume: no building from the one season to the other.
     debt: borrows for building up to this. keep: seasons of bills held in the till before building.
-    hand: hires him at this many places. dodge: lets him go for the last days of each season, when
-    wages are paid, and hires him again after. fuel_at, parts_at: orders when the tank is at this
+    hand: hires him at this many places. months: only in these seasons of the year. dodge: gives him
+    notice in the last days of each season, before wages are paid, and hires him again after. fuel_at, parts_at: orders when the tank is at this
     share, or the boxes at this number. sell_at, sell_worth: gives up the lease then. shuffle: pays
     the bank all he can just before the season ends and borrows it back after. rest: from this season
     he only stands there. slow: how often he stops to think."""
 
     def __init__(self, build=PLAN, stop=18, resume=99, debt=6000, keep=1.0, hand=3, dodge=False, hand_until=99,
                  fuel_at=.5, parts_at=1, mow_at=80, mows=True, mends=True, orders=True, sell_at=None,
-                 sell_worth=None, shuffle=False, repays=True, rest=99, slow=0.0, seed=1):
+                 sell_worth=None, shuffle=False, repays=True, rest=99, slow=0.0, months=(0, 1, 2, 3), flicker=False, seed=1):
         super().__init__(mows=mows, mends=mends, orders=orders, plan=build, mow_at=mow_at)
         self.stop, self.resume, self.debt, self.keep, self.hand, self.dodge = stop, resume, debt, keep, hand, dodge
         self.hand_until, self.fuel_at, self.parts_at, self.sell_when, self.sell_worth = hand_until, fuel_at, parts_at, sell_at, sell_worth
-        self.shuffle, self.repays, self.rest, self.slow = shuffle, repays, rest, slow
+        self.shuffle, self.repays, self.rest, self.slow, self.months, self.flicker = shuffle, repays, rest, slow, months, flicker
         self.rnd, self.wait, self.visited, self.pressed, self.back = random.Random(seed), 0, None, False, 0
 
     # ---- the shed
@@ -48,6 +48,9 @@ class Plan(Keeper):
         if (self.dodge or self.shuffle) and g.week == WEEKS - 1:
             return (g.season, "end") if g.tick >= 24 else self.visited
         return (g.season, g.week // 2) if g.tick >= 5 or g.week == 0 else self.visited
+
+    def wants_hand(self, g, season):
+        return g.places >= self.hand and season < self.hand_until and season % 4 in self.months
 
     def raise_cash(self, g, need, limit):
         while g.cash < need and g.debt + 500 <= min(limit, g.L["credit"]):
@@ -77,7 +80,15 @@ class Plan(Keeper):
                 g.order_fuel()
             if self.mends and g.parts <= self.parts_at and not g.parts_due and g.cash >= PARTS_COST + 100:
                 g.order_parts()
-        g.set_hand(g.places >= self.hand and g.season < self.hand_until)
+        if self.wants_hand(g, g.season) and g.hand == NO_HAND:
+            self.raise_cash(g, HAND_WAGE, 99999)
+            g.set_hand(True)
+        if self.flicker:
+            for _ in range(3):                  # must cost nothing and gain nothing
+                g.set_hand(False)
+                g.set_hand(True)
+        if g.hand != NO_HAND:                   # notice in good time: his wage for the next season goes out as this one ends
+            g.set_hand(self.wants_hand(g, g.season + 1))
         building = not self.stop <= g.season < self.resume
         while building and self.plan:
             what = self.plan[0]
@@ -158,11 +169,14 @@ PLANS = {
     "the same, sold at $18,000": dict(build=GRASS6 + [R], dodge=True, fuel_at=.9, sell_worth=18000),
     "two more places, pay day": dict(build=[P, P], dodge=True, fuel_at=.9),
     "paved, pay day": dict(build=GRASS6 + [R, R], fuel_at=.9, debt=11000, dodge=True),
+    "hand on and off all season": dict(build=GRASS6 + [R], fuel_at=.9, flicker=True),
+    "hand not in winter": dict(build=GRASS6 + [R], fuel_at=.9, months=(0, 1, 2)),
+    "hand in summer only": dict(build=GRASS6 + [R], fuel_at=.9, months=(1,)),
     "repays for one night": dict(shuffle=True, repays=False),
 }
 MENU = dict(                                    # what the hunt picks from
     stop=[7, 11, 14, 16, 18, 20, 24, 99], resume=[28, 32, 99, 99, 99], debt=[0, 3000, 4500, 6000, 8000, 10000, 11500],
-    keep=[0, .5, 1, 1.5, 2], hand=[2, 3, 4, 5, 6, 99], dodge=[False, False, True], hand_until=[20, 24, 99, 99, 99],
+    keep=[0, .5, 1, 1.5, 2], hand=[2, 3, 4, 5, 6, 99], dodge=[False, False, True], months=[(0, 1, 2, 3)] * 3 + [(0, 1, 2), (1, 2), (1,)], hand_until=[20, 24, 99, 99, 99],
     fuel_at=[.25, .5, .75, .9], parts_at=[0, 1, 2, 4], mow_at=[40, 60, 80, 110, 140],
     shuffle=[False, False, True], repays=[True, True, True, False], sell_at=[None] * 9 + [19])
 

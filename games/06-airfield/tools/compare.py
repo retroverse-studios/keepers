@@ -1,6 +1,6 @@
 """Hold the cartridge to the Python rules, tick by tick.
 
-    python3 tools/compare.py [--ticks N] [--seed S] [--level L] [--idle] [--greedy] [--sellat SEASON]
+    python3 tools/compare.py [--ticks N] [--seed S] [--level L] [--idle] [--greedy] [--fidget] [--sellat SEASON]
 
 A code player keeps the Python version's field. The same stick pushes are
 fed to the cartridge in an emulator, and after every tick the cartridge's
@@ -16,8 +16,9 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "sims"))
 from field_model import Field, NONE, TICKS_PER_WEEK, WEEKS  # noqa: E402
-from bots import Walker                                    # noqa: E402
+from bots import Fidget, Walker                              # noqa: E402
 
+END_SCREEN = 240         # frames from the last tick until the end screen is up and its rank worked out
 BUILD = os.path.join(HERE, "..", "build")
 
 
@@ -46,6 +47,7 @@ def main():
     ap.add_argument("--level", type=int, default=1, help="0 easy, 1 normal, 2 hard")
     ap.add_argument("--idle", action="store_true", help="the keeper never moves or builds")
     ap.add_argument("--greedy", action="store_true", help="he builds without stopping, and the bank closes him")
+    ap.add_argument("--fidget", action="store_true", help="he hires the hand, gives him notice and asks him back, over and over")
     ap.add_argument("--sellat", type=int, default=None, help="sell the lease in this season or after")
     args = ap.parse_args()
     sym = symbols()
@@ -66,6 +68,8 @@ def main():
         bot = Walker(fires=False, expand=False, orders=False, hand_from=99)
     elif args.greedy:
         bot = Walker(max_debt=11500, reserve=-3000)
+    elif args.fidget:
+        bot = Fidget(seed=args.seed, pause=(18, 35), sell_at=args.sellat)
     else:
         bot = Walker(pause=(18, 35), sell_at=args.sellat)
     pages = 0
@@ -95,7 +99,7 @@ def main():
     t0 = time.time()
     res = subprocess.run(["node", os.path.join(HERE, "trace.mjs"), rom_path, sched_path, out_path,
                           f"{sym['TickNo']:x}", str(len(expected) + (1 if g.over else 0)),
-                          f"{sym['ShopOpen']:x}"],
+                          f"{sym['ShopOpen']:x}", str(END_SCREEN if g.over else 0)],
                          capture_output=True, text=True)  # one more tick if the game ends: the last one
     if res.returncode:
         sys.exit("the emulator failed:\n" + res.stdout + res.stderr)
@@ -116,16 +120,20 @@ def main():
     end = ""
     if g.over:
         want = g.dump()
-        bad = [(n, want[n], read(final, sym, n)) for n in ("Over", "Season", "Cash", "Cash+1", "Debt", "Debt+1")
+        bad = [(n, want[n], read(final, sym, n)) for n in ("Over", "Season", "Cash", "Cash+1", "Debt", "Debt+1", "Hand")
                if read(final, sym, n) != want[n]]
+        if read(final, sym, "ERank") != g.rank():
+            bad.append(("ERank", g.rank(), read(final, sym, "ERank")))
         if bad:
             print("MISMATCH at the end of the game:", bad)
             sys.exit(1)
-        end = f", to the end of the game ({g.over})"
+        end = f", to the end of the game ({g.over}, rank {g.rank()})"
     if info["oddCount"]:
         print(f"TIMING: {info['oddCount']} frames were not 262 lines. First: {info['odd']} (frame, lines, tick)")
         sys.exit(2)
     seasons = len(ticks) / (TICKS_PER_WEEK * WEEKS)
+    if args.fidget:
+        print(f"the hand: hired {bot.hired} times, given notice {bot.notices}, asked back {bot.kept}, refused for an empty till {bot.refused}")
     print(f"seed {args.seed}: {len(ticks)} ticks match ({seasons:.1f} seasons{end}), {pages} visits to a page, "
           f"{g.places} places, {g.hangars} hangars, runway {g.runway}, {info['frames']} frames all 262 lines, {time.time() - t0:.0f}s")
 

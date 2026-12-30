@@ -378,7 +378,8 @@ def main():
              "STORM": R.STORM, "STORM_ROUGH": R.STORM_ROUGH, "SHOW": R.SHOW, "START_NAME": R.START_NAME,
              "LOST_NAME": R.LOST_NAME, "AWAY_NAME": R.AWAY_NAME, "PARTS_LOT": R.PARTS_LOT,
              "PARTS_COST_T": T(R.PARTS_COST), "FUEL_WEEKS": R.FUEL_WEEKS, "PARTS_WEEKS": R.PARTS_WEEKS,
-             "HAND_WAGE_T": T(R.HAND_WAGE), "PLACE_COST_T": T(R.PLACE_COST), "HANGAR_COST_T": T(R.HANGAR_COST),
+             "HAND_WAGE_T": T(R.HAND_WAGE), "NO_HAND": R.NO_HAND, "HIRED": R.HIRED, "LEAVING": R.LEAVING, "FRESH": R.FRESH,
+             "SOLD_RANK": R.SOLD_RANK, "PLACE_COST_T": T(R.PLACE_COST), "HANGAR_COST_T": T(R.HANGAR_COST),
              "START_DEBT_T": T(R.START_DEBT), "MONEY_MAX_T": T(R.MONEY_MAX), "START_FUEL": R.TANKS[0],
              "START_PARTS": 2, "START_KX": R.PLACE_DOTS // 2, "FIRST_YEAR2": R.FIRST_YEAR % 100,
              "TICKS_PER_WEEK": R.TICKS_PER_WEEK, "WEEKS": R.WEEKS, "SEASONS": R.SEASONS}
@@ -454,11 +455,11 @@ def main():
                  ("NAME3", "LONG RUNWAY "), ("NAME4", "PAVED RUNWAY"), ("NAME5", "PAVED RUNWAY"),
                  ("SHED", "  THE SHED  "), ("BUILDHDR", "   BUILD    "), ("BOOKS", " THE BOOKS  "),
                  ("FUELDUE", "FUEL ON WAY "), ("ORDERPARTS", "PARTS   $200"), ("PARTSDUE", "PARTS ON WAY"),
-                 ("HIRE", "HIRE A HAND "), ("LETGO", "LET HAND GO "), ("BUILD", "   BUILD    "),
+                 ("HIRE", "HIRE    $250"), ("LETGO", "LET HAND GO "), ("KEEPON", "KEEP HAND ON"), ("BUILD", "   BUILD    "),
                  ("SEEBOOKS", " SEE BOOKS  "), ("BACK", "BACK TO WORK"),
                  ("BUILDIT", " BUILD THIS "), ("NEXT", " NEXT KIND  "), ("GOBACK", "  GO BACK   "),
                  ("BORROW", "BORROW  $500"), ("REPAY", "REPAY   $500"), ("SELLUP", " SELL LEASE ")]
-        assert R.PARTS_COST == 200
+        assert R.PARTS_COST == 200 and R.HAND_WAGE == 250
         emit_lines(f, lines, "SLine")
         emit_labels(f, ["CASH", "FUEL", "PARTS", "FILL", "COST", "HAVE", "DEBT", "COSTS", "TAKEN", "WORTH"], "Lab", "LAB_")
 

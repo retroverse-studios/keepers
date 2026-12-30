@@ -1,11 +1,11 @@
 # Airfield: the rules
 
-**Status, 2026-12-13:** a whole game on a cartridge, `src/field.asm`, in an early build, held to this file's rules. The rules were written and tuned with code players only. Every number here is a starting point.
+**Status, 2026-12-30:** a whole game on a cartridge, `src/field.asm`, in an early build, held to this file's rules. The rules were written and tuned with code players only. Every number here is a starting point.
 
 The rules are `sims/field_model.py`. That file is the authority: where this page and the file differ, the file is right. The cartridge is held to it step by step, as the other Keepers cartridges are held to theirs.
 
 ```
-make test       fourteen checks on the rules
+make test       nineteen checks on the rules
 make balance    how seventeen kinds of code player get on
 make run        the cartridge, in Stella
 make compare    the cartridge beside the Python rules, tick by tick
@@ -69,7 +69,8 @@ Time stops on a page.
 | Order fuel | Fills the tank, paid for now at $10 a unit. It comes in two weeks. One order at a time |
 | Order parts | Four boxes for $200, in three weeks |
 | Build | A parking place $1,500. A hangar over a place $2,000. A bigger tank $2,000, then $4,000 (24, 48, 96 units). A longer runway $4,000, then paved $9,000 |
-| Hire a hand | $250 a season. He fuels any plane that needs only fuel, a second and a half after it parks. He does not mend or mow |
+| Hire | A hand, for $250 a season, paid ahead. He fuels any plane that needs only fuel, a second and a half after it parks. He does not mend or mow |
+| Let hand go | Gives him notice. He works out the season he is paid for and leaves as it ends. Until then the line reads KEEP HAND ON, which costs nothing |
 | Borrow, repay | $500 at a time, up to the credit limit |
 | Give up the lease | Ends the game |
 
@@ -79,10 +80,12 @@ At the end of each season:
 
 - the lease: $300 a season in 1946, rising by $100 a year to $800;
 - upkeep: $100 a place, $200 a hangar, $100 for each size of tank above the first, $300 for long grass or $1,000 for a paved runway;
-- the hand's $250;
+- the hand's $250 for the season to come, unless he is under notice or the game is over;
 - interest of about 3% on the debt.
 
-What the till cannot pay goes on the debt. If the debt is then over the credit limit, the bank takes the field.
+A hand is paid for the season he is hired in on the day he is hired, however late in it that is. The till must have the $250, as for anything else in the shed.
+
+What the till cannot pay at the season's end goes on the debt. If the debt is then over the credit limit, the bank takes the field.
 
 | Level | Cash | Credit | The lean years |
 | --- | --- | --- | --- |
@@ -102,40 +105,78 @@ Worth is cash, less debt, plus half of what was built.
 | $18,000 | AIR PARK |
 | $30,000 | AIRPORT |
 
+A lease that was sold ranks FLYING CLUB at best, whatever the field is worth. AIR PARK and AIRPORT are for a field held to the end of 1955.
+
 Badges: DEBT FREE, NEVER SHORT (the till always paid the season's bill), FULL APRON (six places), PAVED.
 
 ## What the code players found
 
-Eight games each on normal. "Careful" builds as money allows, keeps a season's bills in the till, and builds nothing from late 1950 to 1954.
+`make balance`, twelve games each on normal, with the rules of 2026-12-30. "Careful" builds as money allows, keeps a season's bills in the till, and builds nothing from late 1950 to 1954.
 
 | Player | Still open | Worth at the end, middle game |
 | --- | --- | --- |
-| Does nothing | 0 of 8 | |
-| Fuels planes, never orders fuel | 0 of 8 | |
-| Builds nothing | 8 of 8 | $6,400 |
-| Builds nothing, never mows | 0 of 8 | |
-| Builds nothing, never mends | 0 of 8 | |
-| Four places, no runway work | 8 of 8 | $14,600 |
-| Careful | 8 of 8 | $17,800 |
-| Careful, never paves | 8 of 8 | $19,100 |
-| Careful, never mows | 0 of 8 | |
-| Careful, never mends | 0 of 8 | |
-| Careful, no hand | 3 of 8 | $3,900 |
-| Runway before parking places | 8 of 8 | $3,600 |
-| Hangars before parking places | 8 of 8 | $5,400 |
-| Greedy: borrows to the limit | 7 of 8 | $14,500 |
-| Timid: borrows nothing more | 8 of 8 | $19,600 |
+| Does nothing | 0 of 12 | |
+| Fuels planes, never orders fuel | 0 of 12 | |
+| Builds nothing | 12 of 12 | $4,720 |
+| Builds nothing, never mows | 0 of 12 | |
+| Builds nothing, never mends | 10 of 12 | -$9,630 |
+| Four places, no runway work | 12 of 12 | $13,400 |
+| Careful | 12 of 12 | $19,030 |
+| Careful, never paves | 12 of 12 | $18,920 |
+| Careful, never mows | 0 of 12 | |
+| Careful, never mends | 0 of 12 | |
+| Careful, no hand | 12 of 12 | $10,110 |
+| Runway before parking places | 12 of 12 | $3,240 |
+| Hangars before parking places | 12 of 12 | $4,230 |
+| Greedy: borrows to the limit | 12 of 12 | $33,970 |
+| Timid: borrows nothing more | 12 of 12 | $17,560 |
 
-On easy the greedy player does best. On hard it closes 7 times in 8.
+On easy the greedy player does best too, at $43,630. On hard the bank closes it 12 times in 12.
 
-What this says, and what is still wrong:
+## What changed on 2026-12-30
 
-- Neglect loses. A field that is never mown is shut by 1949, and one that never mends loses its name.
+`sims/plans.py` was written to look for a plan that beats the game. That search, and a count of what the random numbers really gave, found three faults.
+
+**The hand worked for nothing.** His wage went out as each season ended, so a player who let him go on the last day and hired him again the next morning never paid it. On normal that took the manual's plan from $28,225 to $38,990. Now a season's wage is paid when he is hired, and the next season's as each season ends. Let go, he works out the season he is paid for, and can be asked to stay until it ends. Hiring and letting go over and over costs nothing and gains nothing.
+
+**Planes came in with trouble too often.** The cartridge's random numbers come from a shift register, and one number after another is mostly the same bits moved along. A plane comes when the number is low, so the next number, which says whether it needs mending, was likely to be low too. The weather was drawn in the same way. Now the register is stepped seven times before each of these numbers. Forty games on normal, with a field that is paved in the end:
+
+| | Meant | Before | Now |
+| --- | --- | --- | --- |
+| Planes that need mending | 16 in 100 | 25 | 16 |
+| Weeks with a storm, until the runway is paved | 4.7 in 100 | 11.6 | 4.6 |
+| Fog in spring | 3.9 in 100 | 9.4 | 3.7 |
+| Fog in autumn | 9.4 in 100 | 12.6 | 8.9 |
+| Fog in winter | 18.8 in 100 | 21.6 | 19.0 |
+
+**A field sold early could be an AIR PARK.** A field worth $18,000 in 1950 could be sold for the second rank from the top. A sold lease now ranks FLYING CLUB at best.
+
+No prices or marks were changed. Fewer planes to mend is less money, and fewer storms is less mowing and fewer planes turned away; for most plans the two nearly cancel. The middle game in 12, from `plans.py`. Every plan here stayed open in all 12 games but the ones marked:
+
+| Plan | Easy, before | Easy, now | Normal, before | Normal, now | Hard, before | Hard, now |
+| --- | --- | --- | --- | --- | --- | --- |
+| Builds nothing | $8,970 | $6,635 | $7,000 | $4,680 | $5,190 | $2,760 |
+| Six places and a tank | $24,440 | $24,910 | $21,660 | $19,275 | $13,620 | $13,475 |
+| The manual's plan | $35,085 | $32,575 | $28,225 | $25,540 | $19,910 | $15,500 |
+| The same, by a slow player | $23,295 | $29,635 | $20,260 | $23,175 | $13,375 | $14,210 |
+| The same, by a very slow player | $3,585 (8) | $16,885 | $2,550 (9) | $12,795 | -$900 (9) | $4,840 (11) |
+| The same, hand let go on pay day | $44,375 | $31,880 | $38,990 | $23,905 | $27,650 | $15,535 |
+| Six places, a tank and long grass | $39,860 | $40,215 | $30,610 | $31,930 | $23,640 | $22,660 |
+| The same, then paved | $46,690 | $47,715 | $37,445 | $35,330 | $21,470 (7) | $23,350 (7) |
+| The same, hand let go on pay day | $60,650 | $47,420 | $49,715 | $33,025 | $36,190 (11) | $19,650 (10) |
+
+A number in brackets is how many of the 12 games stayed open, when it was not all of them.
+
+Then 1,440 plans made up at random were tried, 420 on easy, 420 on hard and 600 on normal. The best on every level was the same one: six places, a tank, long grass, then paved, bought without a new loan, with no hand in winter. With two hangars at the end it does better still: $56,520 on easy, $43,745 on normal and $31,200 on hard, the middle of 24 games.
+
+What this says, and what is still open:
+
+- Building the field up is the best plan on every level. Standing still is safe, and ranks low.
 - Order matters. Parking places first, then the runway. A long runway with two places to park earns little.
-- A field that builds nothing always survives, with a low rank. The other games make standing still a risk; this one does not yet.
-- Paving does not pay on normal: the player who stops at long grass ends a little richer. It should be a real choice, not a trap.
-- Without the hand a six-place field cannot be kept up. That may be too strong a push to hire him.
-- Nobody has reached AIRPORT.
+- AIRPORT, at $30,000, is reached on normal by the best plans in nearly every game, by a slow player with the best plan in about half, and by the manual's plan in 2 of 24.
+- On normal the bank's money is less of a danger than it was. A player who borrows to the limit but keeps the bills in the till now always lasts. One who spends the whole loan at once is closed in the first year on every level.
+- A player who pays the bank off the day before the season ends, and borrows it back the day after, saves the interest. It is worth under $1,000 a game to the best plan and about $1,600 to the manual's, and was left alone.
+- The first two or three hangars pay for themselves on a paved field. All six do not.
 
 ## Not written yet
 

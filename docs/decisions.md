@@ -214,3 +214,15 @@ Michael said to fix all the cartridges and have the QR code working at the end o
 The rules, the pictures and the sound are as they were, and `tools/compare.py` holds them to the Python version as before. It now goes on past the end of a game and checks the report's letters, message and squares too. `tools/strange.py` does that for made-up games that no one would play.
 
 The code's screen and the code maker are in `shared/qr/`, for the other five games to use. The page keeps the F4SC cartridge until Michael has scanned the new one.
+
+## Airfield: the hand is paid on hiring, and the draws are fair, 2026-12-30
+
+Michael said to fix all the cartridges. The search for tricks had found that the hand could be let go the day before pay day and hired again the day after.
+
+| Changed | Why |
+| --- | --- |
+| The hand's $250 is paid on hiring, and then at each season's end for the next. Given notice, he works out his season | Nobody can have his work for nothing |
+| The draws for mending, storms, fog and the air show are taken seven steps of the generator apart | One step only moves the bits along, so a plane's coming made it likelier to want mending: 25 in 100, not the 16 meant. Storms came in 12 weeks of 100, not 5 |
+| A field that is sold ranks FLYING CLUB at best | AIR PARK and AIRPORT are for ten years served |
+
+The best plan is now to build the field up, on every level. The numbers are in `games/06-airfield/docs/01-spec.md`.

@@ -83,7 +83,7 @@ Rough           ds 1            ; how long the grass is
 Tank            ds 1            ; 0-2
 Fuel            ds 1
 Parts           ds 1
-Hand            ds 1            ; 1: a hand is hired
+Hand            ds 1            ; 0 none, 1 a hand is hired, 2 he leaves when the season ends
 Air             ds 1            ; the kind of plane in the circuit, or 3
 AirTicks        ds 1            ; ticks until it lands
 Closed          ds 1            ; 1: fog this week
@@ -898,6 +898,13 @@ SndMode .byte 0,  3,  0,  1,  1,  2,  0,  2
 ; ------------------------------------------------------------ the rules
 ; Each routine is the Python method named beside it.
 
+; Fresh8: a random number that owes nothing to the last one: seven
+; steps of the generator (FRESH). One step only moves the bits along.
+; Keeps X and Y.                                              (fresh8)
+Fresh8
+        REPEAT FRESH-1
+        jsr Rand8
+        REPEND
 ; Rand8: the next random number in A. Keeps X and Y.          (rand8)
 Rand8
         lsr Rand+1
@@ -1236,7 +1243,7 @@ DoSky
         sta SC_W+PWAIT,x
         lda #NO_PLANE
         sta Air
-        jsr Rand8
+        jsr Fresh8              ; not one step on from the draw that brought it
         cmp TroubleTab,y
         lda #WANT_FUEL
         bcs .want
@@ -1345,7 +1352,7 @@ TickEnd
         lda Runway              ; the grass grows, and a storm roughens it more
         cmp #2
         bcs .paved
-        jsr Rand8
+        jsr Fresh8
         cmp #STORM
         lda #0
         bcs .calm
@@ -1358,7 +1365,7 @@ TickEnd
         bcc .rough
         lda #255
 .rough  sta Rough
-.paved  jsr Rand8               ; fog shuts the field for the week
+.paved  jsr Fresh8              ; fog shuts the field for the week
         ldx T2
         cmp FogTab,x
         lda #0
@@ -1369,7 +1376,7 @@ TickEnd
         sta Show
         cpx #1                  ; in summer, perhaps an air show
         bne .noShow
-        jsr Rand8
+        jsr Fresh8
         cmp #SHOW
         bcs .noShow
         inc Show
@@ -1391,7 +1398,12 @@ SeasonEnd
         jsr Owe                 ; the till is short: it goes on the debt
         lda #1
         sta Short
-.paid   lda #0
+.paid   ldx Hand                ; a hand under notice has worked out his season
+        cpx #LEAVING
+        bne .stays
+        lda #NO_HAND
+        sta Hand
+.stays  lda #0
         sta Takings
         sta Takings+1
         lda #SND_SEASON
@@ -1426,7 +1438,11 @@ Costs
         sta T0
         lda #0
         sta T1
-        lda Hand
+        lda Hand                ; the hand's wage for the season to come, if there is one
+        cmp #HIRED
+        bne .noHand
+        lda Season
+        cmp #SEASONS-1
         beq .noHand
         lda #HAND_WAGE_T
         jsr .add
@@ -1781,7 +1797,7 @@ TestMode .byte 0, 1             ; 1: skip the title. Then the level
 
 ; ------------------------------------------------------------ the pages' sums
 ; ShopOp. ShAct says what was asked for:
-;   1 build   2 order fuel   3 hire the hand or let him go   4 borrow   5 repay
+;   1 build   2 order fuel   3 hire the hand, let him go or keep him   4 borrow   5 repay
 ;   6 the next thing to build   7 the one before   8 the page has just opened
 ;   10 nothing, but the screen has changed
 ;   13 sell the lease   15 order parts
@@ -1891,8 +1907,16 @@ ShopOp
         bne .toInfo             ; always
 .not15  cmp #3
         bne .not3
-        lda Hand                ; ---- hire the hand, or let him go              (set_hand)
-        eor #1
+        ; ---- hire the hand: a season's wage, paid now. Then give him notice,
+        ; or ask him to stay after all, which cost nothing              (set_hand)
+        lda Hand
+        bne .notice
+        lda #HAND_WAGE_T
+        sta T0
+        jsr .pay8
+        bcc .toInfo2
+        lda #LEAVING
+.notice eor #HIRED^LEAVING      ; 1 and 2 change places; a new hand is 1
         sta Hand
 .toInfo2
         jmp .info
@@ -2174,11 +2198,11 @@ EndSums
         bne .rank
 .got    inx
         txa
-        cpy #3                  ; sold: the top rank is for ten years served
+        cpy #3                  ; sold: the two top ranks are for ten years served
         bne .ranked
-        cmp #4
+        cmp #SOLD_RANK
         bcc .ranked
-        lda #3
+        lda #SOLD_RANK
 .ranked sta ERank
         jmp CallEnd
 
@@ -3141,8 +3165,9 @@ EndScreen
         sta EFrames
         lda #$FF
         sta EPrev
-        jmp EndLoop
-        ALIGN 8                 ; keeps the waits inside one page
+        jmp EndIn
+        ALIGN 16                ; keeps the waits inside one page
+EndIn   OVERSCAN_END            ; see out the field's last frame
 EndLoop
         FRAME_START
         inc EFrames

@@ -17,6 +17,8 @@ SEASON_NAMES = ["SPR", "SUM", "AUT", "WIN"]
 NONE, LEFT, RIGHT, UP, DOWN = 0, 1, 2, 3, 4      # the stick, as the cartridge numbers it
 RUNWAY, APRON = 0, 1                             # where the keeper is
 
+NO_HAND, HIRED, LEAVING = 0, 1, 2                # the hand: leaving, he works out the season he is paid for
+
 PLACES = 6
 PLACE_DOTS = 8
 LENGTH = PLACES * PLACE_DOTS
@@ -44,7 +46,7 @@ RUNWAY_COST = [0, 4000, 9000]
 RUNWAY_UPKEEP = [0, 300, 1000]
 PLACE_COST, PLACE_UPKEEP = 1500, 100
 HANGAR_COST, HANGAR_UPKEEP = 2000, 200
-HAND_WAGE = 250
+HAND_WAGE = 250                     # a season, paid ahead: on hiring, then as each season ends for the next
 TANK_UPKEEP = 100                   # for each size above the first
 
 STAY = 128                          # ticks a plane stays: two weeks. It must be seen to in that time
@@ -63,12 +65,14 @@ FOG = [10, 0, 24, 48]               # of 256: the field is closed for the week, 
 SHOW = 20                           # of 256: an air show week in summer, with twice the planes
 START_NAME = 128
 LOST_NAME = 4                       # a plane that waited and left
+FRESH = 7                           # steps of the generator before a draw that must owe nothing to the last
 AWAY_NAME = 2                       # a plane turned away by long grass
 SEASON_AIR = [8, 13, 8, 3]        # how busy the sky is, by season
 
 START_DEBT = 3000
 MONEY_MAX = 99990
 RANK_WORTH = [0, 10000, 18000, 30000]
+SOLD_RANK = 2                       # the best a lease given up can be: FLYING CLUB
 RANKS = ["IN THE RED", "GETTING BY", "FLYING CLUB", "AIR PARK", "AIRPORT"]
 
 LEVELS = [
@@ -97,7 +101,7 @@ class Field:
         self.fuel = TANKS[0]
         self.parts = 2
         self.fuel_due = self.parts_due = 0      # weeks until an order comes; 0 none
-        self.hand = False
+        self.hand = NO_HAND
         self.air = NO_PLANE                     # the plane in the circuit
         self.air_ticks = 0
         self.closed = False                     # fog this week
@@ -120,6 +124,13 @@ class Field:
         r = (r >> 1) ^ (0xB400 if r & 1 else 0)
         self.rand = r
         return (r ^ (r >> 8)) & 0xFF
+
+    def fresh8(self):
+        """A number that owes nothing to the one before it. One step only moves the bits along, so after
+        a low number (a plane has come) the next is likely to be low too (and it wants mending)."""
+        for _ in range(FRESH - 1):
+            self.rand8()
+        return self.rand8()
 
     def _earn(self, n):
         self.cash = min(MONEY_MAX, self.cash + n)
@@ -186,7 +197,18 @@ class Field:
         return True
 
     def set_hand(self, on):
-        self.hand = bool(on)
+        """Hire the hand, or give him notice. A season's wage is paid on hiring, whenever in the season
+        that is. Given notice, he works out the season he is paid for, and until it ends he can be asked
+        to stay for nothing more."""
+        if on and self.hand == LEAVING:
+            self.hand = HIRED
+        elif on and self.hand == NO_HAND and self._buy(HAND_WAGE):
+            self.hand = HIRED
+        elif not on and self.hand == HIRED:
+            self.hand = LEAVING
+        else:
+            return False
+        return True
 
     def borrow(self, n):
         n = max(0, min(n, self.L["credit"] - self.debt))
@@ -205,7 +227,8 @@ class Field:
     def costs(self):
         upkeep = (self.places * PLACE_UPKEEP + self.hangars * HANGAR_UPKEEP + self.tank * TANK_UPKEEP
                   + RUNWAY_UPKEEP[self.runway])
-        return (LEASE[self.season // 4], HAND_WAGE if self.hand else 0, upkeep, (self.debt // 10 >> 5) * 10)
+        wage = HAND_WAGE if self.hand == HIRED and self.season < SEASONS - 1 else 0    # for the season to come
+        return (LEASE[self.season // 4], wage, upkeep, (self.debt // 10 >> 5) * 10)
 
     def worth(self):
         built = ((self.places - START_PLACES) * PLACE_COST + self.hangars * HANGAR_COST
@@ -219,7 +242,7 @@ class Field:
         if w < 0:
             return 0
         r = sum(1 for mark in RANK_WORTH if w >= mark)
-        return min(r, 3) if self.over == "sold" else r
+        return min(r, SOLD_RANK) if self.over == "sold" else r
 
     def badges(self):
         b = []
@@ -242,7 +265,7 @@ class Field:
              "Short": int(self.short), "Name": self.name, "Places": self.places, "Hangars": self.hangars,
              "Runway": self.runway, "Rough": self.rough, "Tank": self.tank, "Fuel": self.fuel,
              "Parts": self.parts, "FuelDue": self.fuel_due, "PartsDue": self.parts_due,
-             "Hand": int(self.hand), "Air": self.air, "Closed": int(self.closed), "Show": int(self.show),
+             "Hand": self.hand, "Air": self.air, "Closed": int(self.closed), "Show": int(self.show),
              "Over": {None: 0, "closed": 1, "survived": 2, "sold": 3}[self.over],
              "Side": self.side, "KX": self.x, "Busy": self.busy,
              "Job": {None: 0, "fuel": 1, "mend": 2, "mow": 3}[self.job[0] if self.job else None],
@@ -356,7 +379,7 @@ class Field:
                 kind, self.air = self.air, NO_PLANE
                 self.plane[i] = kind
                 self.wait[i] = STAY
-                self.want[i] = WANT_FUEL | (WANT_MEND if self.rand8() < PLANES[kind][5] else 0)
+                self.want[i] = WANT_FUEL | (WANT_MEND if self.fresh8() < PLANES[kind][5] else 0)
                 self._earn(PLANES[kind][2])
             return
         if self.closed or self.rand8() >= self.traffic() * self.name >> 8:
@@ -387,9 +410,9 @@ class Field:
                 self.parts += PARTS_LOT
         s = self.season % 4
         if self.runway < 2:
-            self.rough = min(255, self.rough + GRASS[s] + (STORM_ROUGH if self.rand8() < STORM else 0))
-        self.closed = self.rand8() < FOG[s]
-        self.show = s == 1 and self.rand8() < SHOW
+            self.rough = min(255, self.rough + GRASS[s] + (STORM_ROUGH if self.fresh8() < STORM else 0))
+        self.closed = self.fresh8() < FOG[s]
+        self.show = s == 1 and self.fresh8() < SHOW
         self.week += 1
         if self.week == WEEKS:
             self.week = 0
@@ -402,6 +425,8 @@ class Field:
             self.debt -= self.cash
             self.cash = 0
             self.short = True
+        if self.hand == LEAVING:
+            self.hand = NO_HAND
         self.log.append((self.season, self.takings, costs, self.cash, self.debt, self.places, self.hangars,
                          self.runway, self.name))
         self.takings = 0

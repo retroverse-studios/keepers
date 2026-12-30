@@ -1,4 +1,5 @@
 """Code players for the airfield. They walk, fuel, mend, mow and use the books."""
+import random
 from field_model import *
 
 PLAN = ["place", "place", "tank", "runway", "place", "place", "hangar", "hangar", "tank", "runway",
@@ -40,8 +41,7 @@ class Keeper:
                 if g.order_parts():
                     done.append("parts")
         want_hand = g.places >= self.hand_from and not (self.lets_go and g.season >= 20)
-        if want_hand != g.hand:
-            g.set_hand(want_hand)
+        if want_hand != (g.hand == HIRED) and g.set_hand(want_hand):
             done.append("hand")
         paused = self.pause and self.pause[0] <= g.season <= self.pause[1]
         while self.expand and not paused and self.plan:
@@ -185,3 +185,33 @@ class Walker(Keeper):
         for op in done:
             p.do(op)
         return p.keys if g.over else p.close()
+
+
+class Fidget(Walker):
+    """A walker who also hires the hand, gives him notice and asks him back, over and over, and
+    sometimes pays the bank until the till cannot hire him. For holding the cartridge to the wage."""
+
+    def __init__(self, seed=1, **kw):
+        super().__init__(**kw)
+        self.rnd, self.hired, self.refused, self.notices, self.kept = random.Random(seed), 0, 0, 0, 0
+
+    def books(self, g):
+        hand, self.hand_from = self.hand_from, 99 if g.hand != HIRED else 0      # leave the hand to the lines below
+        done = super().books(g)
+        self.hand_from = hand
+        if g.over:
+            return done
+        if self.rnd.random() < .15 and g.debt:
+            while g.cash >= HAND_WAGE and g.debt:
+                g.repay(500)
+                done.append("repay")
+        for _ in range(self.rnd.choice((0, 0, 1, 1, 2, 3))):
+            was = g.hand
+            if g.set_hand(was != HIRED):
+                self.hired += was == NO_HAND
+                self.notices += was == HIRED
+                self.kept += was == LEAVING
+            else:
+                self.refused += 1
+            done.append("hand")                 # he presses, whether or not the till can pay
+        return done
