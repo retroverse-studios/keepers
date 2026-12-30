@@ -16,8 +16,8 @@ class Keeper:
 
     COST = {"place": lambda g: PLACE_COST, "hangar": lambda g: HANGAR_COST,
             "tank": lambda g: TANK_COST[min(2, g.tank + 1)], "runway": lambda g: RUNWAY_COST[min(2, g.runway + 1)]}
-    DO = {"place": Field.build_place, "hangar": Field.build_hangar, "tank": Field.build_tank,
-          "runway": Field.build_runway}
+    DO = {"place": lambda g: g.build_place(), "hangar": lambda g: g.build_hangar(), "tank": lambda g: g.build_tank(),
+          "runway": lambda g: g.build_runway()}         # through g, so that a field that takes notes sees them
 
     def can(self, g, what):
         return {"place": g.places < PLACES, "hangar": g.hangars < g.places, "tank": g.tank < 2,
