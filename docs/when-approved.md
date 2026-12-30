@@ -2,6 +2,10 @@
 
 The rules of these games have changed in `games/`, and their pages still have the old cartridges and manuals. For each: change MANUAL.md as listed, run `make site` in the game's folder, take the page's pictures again, and check the page's own words. `site/build.py` makes every game's manual page, so change a MANUAL.md only when its cartridge goes up.
 
+## Airfield, when its report code has been scanned
+
+Publish *Eight Fields* with it: `python3 -B tools/eightfields.py publish` in the reports repo. Michael has said yes to the guide.
+
 ## Island
 
 - Line 66: houses have no upkeep. Line 67: a workshop costs $2,500, makes $120, and its hand costs $50. Line 68: a sea wall costs $400 and has no upkeep.
