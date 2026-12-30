@@ -209,14 +209,14 @@ Press fire on the end screen to go back to the title.
 ## TIPS
 
 1. One iguanodon pays its way and little more. Fill the park: borrow early, build the next pen and put the cheapest animal you do not have in it, while the crowds are growing.
-2. Feed on your way past. An animal will eat as soon as it is a little hungry, and a fed animal is easy on its fence.
-3. Mend before the fence flashes. Once it flashes you are betting on the week.
-4. When you are at the fences, do them all. The walk out is what costs.
+2. Feed an animal a little before it turns grey. A feed costs the same whether it is a little hungry or very hungry, so feeding too soon wastes money. Feeding too late wears the fence and makes it sick.
+3. Mend a fence when it is down to two rails. A mend costs the same however worn the fence is. Once it flashes you are betting on the week.
+4. When you are at the fences, look at them all. The walk out is what costs.
 5. After a storm, look at every fence.
 6. Keep the ticket at the fair price. A dearer ticket pays this week and costs the park's name every week.
 7. Borrow a part of what the bank allows, never all of it. Half the limit fills a park. A park that borrows to the limit has nothing left for a thin winter, and nearly always closes.
 8. Keep the park full through the slump. Fewer people come, but they still pay the dearer ticket and still spend at the stalls. A park that sells down to three animals in 1929 ends up worth much less than one that keeps five.
-9. When all five pens have an animal and you can find the money, sell the stegosaur and buy the tyrannosaur. It draws half as many again as any other animal, and it brings the $3 ticket. It is also the hardest on fences: on the hard level, a keeper who falls behind does better without it.
+9. When all five pens have an animal and you can find the money, sell the triceratops and buy the tyrannosaur. (The stegosaur draws as well, and costs less to feed and to look after.) It draws half as many again as any other animal, and it brings the $3 ticket. It is also the hardest on fences: on the hard level, a keeper who falls behind does better without it.
 10. If a meat-eater is out and you are far away, clear the path. A lost week of gate money is cheaper than a visitor hurt.
 11. The wardens cost $400. They are worth it when two animals are out, or when the one that is out is faster than you.
 
