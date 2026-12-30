@@ -196,17 +196,17 @@ class Cells:
                 self.order.append(cell(p))
         self.groups.append((label, [self.order.index(cell(p)) for p in pairs]))
 
-    def emit(self, f, cell_name="Cell"):
-        f.write("\n        ALIGN 256\n; Cells of two characters. None crosses a page: the text loop\n; counts on five cycles for each read.\n")
-        for i, c in enumerate(self.order):
-            if i and i % 51 == 0:
-                f.write("        .byte 0\n")
-            f.write(f"{cell_name}{i}  .byte " + ", ".join(f"${v:02X}" for v in c) + "\n")
-        for label, idx in self.groups:
-            for half, op in (("Lo", "<"), ("Hi", ">")):
-                f.write(f"{label}{half}\n")
-                for i in range(0, len(idx), 8):
-                    f.write("        .byte " + ", ".join(f"{op}{cell_name}{j}" for j in idx[i:i + 8]) + "\n")
+
+def packed(f, cells, name, whole=False):
+    """Cells.emit, with the cells begun wherever the slice has got to: where one would cross a page it moves to the next."""
+    for i, c in enumerate(cells.order):
+        f.write("        IF (* & $FF) > $FB\n        ALIGN 256\n        ENDIF\n")
+        f.write(f"{name}{i}  .byte " + ", ".join(f"${v:02X}" for v in c) + "\n")
+    for label, idx in cells.groups:
+        for half, op in (("Lo", "<"), ("Hi", ">")):
+            if whole:                                           # and the tables may not either: DrawLab counts cycles
+                f.write(f"        IF (* & $FF) + {len(idx)} > 256\n        ALIGN 256\n        ENDIF\n")
+            table(f, label + half, [f"{op}{name}{j}" for j in idx])
 
 
 def rows(art):
@@ -309,15 +309,49 @@ def main():
     assert R.PLACES == 6 and R.PLACE_DOTS == 8 and R.FIRST_YEAR == 1946 and R.TICKS_PER_WEEK == 64
     assert R.STAY == 128 and R.APPROACH == 16 and R.FUEL_BUY == 10 and len(P) == 3
 
-    with open(os.path.join(out, "tables0.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit.\n\n")
-        f.write(f"SIGN_H = {SIGN_H}\n")
-        f.write(f"MX = {MX}\nROW_H = {ROW_H}\nAISLE_H = {AISLE_H}\nFIELD_H = {FIELD_H}\nRW_H = {RW_H}\n")
-        f.write(f"KEEP_B = {KEEP_B}\nKPAD = {FIELD_H}\nNO_PLANE0 = {R.NO_PLANE}\nAPPROACH0 = {R.APPROACH}\n")
-        f.write(f"PLACES0 = {R.PLACES}\nROUGH_MAX0 = {R.ROUGH_MAX}\nMOW0 = {R.MOW}\n\n")
+    def begin(name, what):
+        f = open(os.path.join(out, name), "w")
+        f.write(f"; Made by tools/make_tables.py. Do not edit. {what}\n")
+        return f
+
+    c = {"NO_PLANE": R.NO_PLANE, "WANT_FUEL": R.WANT_FUEL, "WANT_MEND": R.WANT_MEND, "PLACES": R.PLACES,
+         "LENGTH": R.LENGTH, "START_PLACES": R.START_PLACES, "STAY": R.STAY, "HAND_TICKS": R.HAND_TICKS,
+         "APPROACH": R.APPROACH, "ROW_TICKS": R.ROW_TICKS, "MOW": R.MOW, "ROUGH_MAX": R.ROUGH_MAX,
+         "STORM": R.STORM, "STORM_ROUGH": R.STORM_ROUGH, "SHOW": R.SHOW, "START_NAME": R.START_NAME,
+         "LOST_NAME": R.LOST_NAME, "AWAY_NAME": R.AWAY_NAME, "PARTS_LOT": R.PARTS_LOT,
+         "PARTS_COST_T": T(R.PARTS_COST), "FUEL_WEEKS": R.FUEL_WEEKS, "PARTS_WEEKS": R.PARTS_WEEKS,
+         "HAND_WAGE_T": T(R.HAND_WAGE), "NO_HAND": R.NO_HAND, "HIRED": R.HIRED, "LEAVING": R.LEAVING, "FRESH": R.FRESH,
+         "SOLD_RANK": R.SOLD_RANK, "PLACE_COST_T": T(R.PLACE_COST), "HANGAR_COST_T": T(R.HANGAR_COST),
+         "START_DEBT_T": T(R.START_DEBT), "MONEY_MAX_T": T(R.MONEY_MAX), "START_FUEL": R.TANKS[0],
+         "START_PARTS": 2, "START_KX": R.PLACE_DOTS // 2, "FIRST_YEAR2": R.FIRST_YEAR % 100,
+         "TICKS_PER_WEEK": R.TICKS_PER_WEEK, "WEEKS": R.WEEKS, "SEASONS": R.SEASONS}
+    g = R.Field(1)
+    assert (g.fuel, g.parts, g.x, g.side) == (c["START_FUEL"], c["START_PARTS"], c["START_KX"], R.APRON)
+    assert (R.RUNWAY, R.APRON) == (0, 1) and T(R.PARTS_COST) < 256 and T(R.HANGAR_COST) < 256
+    with begin("consts.inc", "The pictures' sizes and the rules' numbers.") as f:
+        for k, v in dict(SIGN_H=SIGN_H, MX=MX, ROW_H=ROW_H, AISLE_H=AISLE_H, FIELD_H=FIELD_H, RW_H=RW_H, KEEP_B=KEEP_B, KPAD=FIELD_H, **c).items():
+            f.write(f"{k} = {v}\n")
+
+    names = []
+    with begin("tables0.inc", "The sky's pictures and the runway's colours, slice 0.") as f:
+        # the runway's colours, a line at a time: mown, grown, too long; then the same for the long runway; then paved
+        bands = [runway(12, 0xDA), runway(12, 0xC8), runway(12, 0xC2), runway(18, 0xDA), runway(18, 0xC8),
+                 runway(18, 0xC2), runway(18, 0x06, line=0x0C)]
+        f.write("\n        ALIGN 256\nRwPage\n")
+        for i, b in enumerate(bands):
+            f.write(f"Rw{i}\n        .byte " + ", ".join(b) + "\n")
+        f.write("        IF (>RwPage) != (>(. - 1))\n            ECHO \"the runway's colours must share a page\"\n            ERR\n        ENDIF\n")
+        padded(f, "KGovPage", rows(GOVERNOR))
+        padded(f, "KWorkPage", rows(WORKING))
+        padded(f, "KColPage", cols(GOVERNOR), True)
+        for k in range(3):
+            lines = AIR[k].strip().splitlines()
+            assert len(lines) == PLANE_H
+            padded(f, f"PlanePage{k}", lines)
+
+    with begin("tables4.inc", "The apron's pictures, and what is planned there, slice 1.") as f:
         f.write("; The parked planes' pictures, all in one page: the kernel keeps one high byte for them all.\n")
         f.write("        ALIGN 256\nSqGfx\n")
-        names = []
         for k in ("LIGHT", "TWIN", "LINER"):
             for trouble in (False, True):
                 for hangar in (False, True):
@@ -335,104 +369,86 @@ def main():
         emit(f, "GfxGov", rows(GOVERNOR), AISLE_H)
         emit(f, "GfxWorking", rows(WORKING), AISLE_H)
         emit(f, "ColGov", cols(GOVERNOR), AISLE_H, True)
-        # the runway's colours, a line at a time: mown, grown, too long; then the same for the long runway; then paved
-        bands = [runway(12, 0xDA), runway(12, 0xC8), runway(12, 0xC2), runway(18, 0xDA), runway(18, 0xC8),
-                 runway(18, 0xC2), runway(18, 0x06, line=0x0C)]
-        for i, b in enumerate(bands):
-            f.write(f"Rw{i}\n        .byte " + ", ".join(b) + "\n")
-        f.write("RwLo    ; by the runway * 3 + how long the grass is\n        .byte "
-                + ", ".join(f"<Rw{i}" for i in (0, 1, 2, 3, 4, 5, 6, 6, 6)) + "\n")
-        f.write("        IF (>AisleGfx) != (>(. - 1))\n            ECHO \"the path's pictures and the runway's colours must share a page\"\n            ERR\n        ENDIF\n")
-        padded(f, "KGovPage", rows(GOVERNOR))
-        # small tables go in the room left in that page
-        f.write("ShedPics\n")
         emit(f, "ShedGfx", rows(SHED), AISLE_H)
         emit(f, "ShedCol", cols(SHED), AISLE_H, True)
-        f.write("        IF (>ShedPics) != (>(. - 1))\n            ECHO \"the shed's picture crosses a page\"\n            ERR\n        ENDIF\n")
+        f.write("        IF (>AisleGfx) != (>(. - 1))\n            ECHO \"the path's pictures must share a page\"\n            ERR\n        ENDIF\n")
+        table(f, "RwLo", [f"<Rw{i}" for i in (0, 1, 2, 3, 4, 5, 6, 6, 6)], "by the runway * 3 + how long the grass is")
+        table(f, "PlaneHi", [f">PlanePage{k}" for k in range(3)])
+
+    with begin("tables15.inc", "What the last slice needs: the parking places' plan, and the rules for a plane.") as f:
         table(f, "GM", [0, 8, 12, 14, 15], "a gauge in the low half of a byte, lit from its high bit down")
         table(f, "GMH", [0, 0x80, 0xC0, 0xE0, 0xF0], "and in the high half")
         table(f, "GL", [0, 1, 3, 7, 15], "lit from its low bit up")
         table(f, "GLH", [0, 0x10, 0x30, 0x70, 0xF0])
-        padded(f, "KWorkPage", rows(WORKING))
-        f.write("SignLo  ; by what the plane wants: nothing, fuel, mending\n        .byte <SgNONE, <SgFUEL, <SgMEND\n")
-        f.write("PicLo   ; by kind * 4 + 2 for trouble + 1 for a hangar\n        .byte " + ", ".join(f"<{n}" for n in names) + "\n")
-        padded(f, "KColPage", cols(GOVERNOR), True)
-        for k in range(3):
-            lines = AIR[k].strip().splitlines()
-            assert len(lines) == PLANE_H
-            padded(f, f"PlanePage{k}", lines)
-        f.write("PlaneHi\n        .byte >PlanePage0, >PlanePage1, >PlanePage2\n")
-
-    with open(os.path.join(out, "tables1.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The rules' tables, bank 1.\n\n")
-        # the stores, as playfield: parts are dots with a gap between, fuel is a bar of sixteen
-        table(f, "PaA", [sum(0x08 >> (2 * i) for i in range(min(n, 2))) for n in range(7)], "parts in stock, the first two")
-        table(f, "PaB", [sum(1 << (2 * i) for i in range(max(0, n - 2))) for n in range(7)], "the other four")
-        bar = lambda n, lo, hi: [i for i in range(lo, hi) if i < n]
-        table(f, "FuA", [sum(0x10 << i for i in bar(n, 0, 4)) for n in range(17)], "the fuel bar's first four dots")
-        table(f, "FuB", [sum(0x80 >> (i - 4) for i in bar(n, 4, 12)) for n in range(17)], "the next eight")
-        table(f, "FuC", [sum(1 << (i - 12) for i in bar(n, 12, 16)) for n in range(17)], "the last four")
-        c = {"NO_PLANE": R.NO_PLANE, "WANT_FUEL": R.WANT_FUEL, "WANT_MEND": R.WANT_MEND, "PLACES": R.PLACES,
-             "LENGTH": R.LENGTH, "START_PLACES": R.START_PLACES, "STAY": R.STAY, "HAND_TICKS": R.HAND_TICKS,
-             "APPROACH": R.APPROACH, "ROW_TICKS": R.ROW_TICKS, "MOW": R.MOW, "ROUGH_MAX": R.ROUGH_MAX,
-             "STORM": R.STORM, "STORM_ROUGH": R.STORM_ROUGH, "SHOW": R.SHOW, "START_NAME": R.START_NAME,
-             "LOST_NAME": R.LOST_NAME, "AWAY_NAME": R.AWAY_NAME, "PARTS_LOT": R.PARTS_LOT,
-             "PARTS_COST_T": T(R.PARTS_COST), "FUEL_WEEKS": R.FUEL_WEEKS, "PARTS_WEEKS": R.PARTS_WEEKS,
-             "HAND_WAGE_T": T(R.HAND_WAGE), "NO_HAND": R.NO_HAND, "HIRED": R.HIRED, "LEAVING": R.LEAVING, "FRESH": R.FRESH,
-             "SOLD_RANK": R.SOLD_RANK, "PLACE_COST_T": T(R.PLACE_COST), "HANGAR_COST_T": T(R.HANGAR_COST),
-             "START_DEBT_T": T(R.START_DEBT), "MONEY_MAX_T": T(R.MONEY_MAX), "START_FUEL": R.TANKS[0],
-             "START_PARTS": 2, "START_KX": R.PLACE_DOTS // 2, "FIRST_YEAR2": R.FIRST_YEAR % 100,
-             "TICKS_PER_WEEK": R.TICKS_PER_WEEK, "WEEKS": R.WEEKS, "SEASONS": R.SEASONS}
-        g = R.Field(1)
-        assert (g.fuel, g.parts, g.x, g.side) == (c["START_FUEL"], c["START_PARTS"], c["START_KX"], R.APRON)
-        assert (R.RUNWAY, R.APRON) == (0, 1) and T(R.PARTS_COST) < 256 and T(R.HANGAR_COST) < 256
-        for k, v in c.items():
-            f.write(f"{k} = {v}\n")
-        f.write("\n")
+        table(f, "SignLo", ["<SgNONE", "<SgFUEL", "<SgMEND"], "by what the plane wants: nothing, fuel, mending")
+        table(f, "PicLo", [f"<{n}" for n in names], "by kind * 4 + 2 for trouble + 1 for a hangar")
         table(f, "TakesTab", [p[3] for p in P], "the fuel each kind takes")
         table(f, "FuelPayTab", [T(p[3] * R.FUEL_SELL) for p in P], "and pays for it, in tens of dollars")
         table(f, "FeeTab", [T(p[2]) for p in P], "the landing fee")
-        table(f, "RepairTab", [T(p[4]) for p in P], "what a repair pays")
+        table(f, "RepairTab", [T(p[4]) for p in P], "what a repair pays,")
+        assert all(p[4] % 50 == 0 for p in P)
+        table(f, "RepairNote", [p[4] // 50 for p in P], "and in fifties of dollars, for the report")
         table(f, "TroubleTab", [p[5] for p in P], "the chance in 256 of landing with trouble")
         table(f, "RentTab", [T(p[6]) for p in P], "a visit in a hangar")
         table(f, "MixA", [m[0] for m in R.MIX], "by runway: of 16 planes, this many are light")
         table(f, "MixB", [m[0] + m[1] for m in R.MIX], "and this many light or twin")
-        table(f, "JobTicks", [0, R.FUEL_TICKS, R.MEND_TICKS, R.MOW_TICKS])
-        table(f, "TankTab", R.TANKS)
-        table(f, "GrassTab", R.GRASS, "a week's growth, by season")
-        table(f, "FogTab", R.FOG)
+
+    # Some of the rules' tables are in more than one slice, where they have the
+    # slice's name for a start: macros, so that each is written once.
+    def shared(f, name, *tables):
+        f.write(f"        MAC {name}\n")
+        for label, values, *note in tables:
+            table(f, label, values, *note)
+        f.write("        ENDM\n")
+    lo = lambda vals: [v & 255 for v in vals]
+    hi = lambda vals: [v >> 8 for v in vals]
+    with begin("tables1.inc", "The rules' tables, slices 2 and 5.") as f:
+        # the stores, as playfield: parts are dots with a gap between, fuel is a bar of sixteen
+        bar = lambda n, a, b: [i for i in range(a, b) if i < n]
         traffic = [R.SEASON_AIR[s % 4] * lv["year"][s // 4] // 4 for lv in R.LEVELS for s in range(R.SEASONS)]
         assert max(traffic) < 128
-        table(f, "TrafficTab", traffic, "how busy the sky is, by level and season")
-        table(f, "SeasonBase", [0, R.SEASONS, 2 * R.SEASONS])
-        table(f, "LeaseTab", [T(v) for v in R.LEASE], "tens of dollars a season, by year")
-        table(f, "PlaceUp", [T(n * R.PLACE_UPKEEP) for n in range(7)])
-        table(f, "HangarUp", [T(n * R.HANGAR_UPKEEP) for n in range(7)])
-        table(f, "TankUp", [T(n * R.TANK_UPKEEP) for n in range(3)])
-        table(f, "RunwayUp", [T(v) for v in R.RUNWAY_UPKEEP])
+        assert all(v % 4 == 0 for v in R.TANKS + [p[3] for p in P]) and R.TANKS == [24, 48, 96]
+        shared(f, "TABLES_RULES",
+               ("PaA", [sum(0x08 >> (2 * i) for i in range(min(n, 2))) for n in range(7)], "parts in stock, the first two"),
+               ("PaB", [sum(1 << (2 * i) for i in range(max(0, n - 2))) for n in range(7)], "the other four"),
+               ("FuA", [sum(0x10 << i for i in bar(n, 0, 4)) for n in range(17)], "the fuel bar's first four dots"),
+               ("FuB", [sum(0x80 >> (i - 4) for i in bar(n, 4, 12)) for n in range(17)], "the next eight"),
+               ("FuC", [sum(1 << (i - 12) for i in bar(n, 12, 16)) for n in range(17)], "the last four"),
+               ("DotsTab", [(4 * n + 5) // 6 for n in range(25)], "by the fuel in fours, as a part of 96: dots"),
+               ("JobTicks", [0, R.FUEL_TICKS, R.MEND_TICKS, R.MOW_TICKS]),
+               ("GrassTab", R.GRASS, "a week's growth, by season"),
+               ("FogTab", R.FOG),
+               ("TrafficTab", traffic, "how busy the sky is, by level and season"),
+               ("SeasonBase", [0, R.SEASONS, 2 * R.SEASONS]),
+               ("StartCashLo", lo([T(lv["cash"]) for lv in R.LEVELS])),
+               ("StartCashHi", hi([T(lv["cash"]) for lv in R.LEVELS])))
+        shared(f, "TABLES_BOTH",
+               ("{1}TankTab", R.TANKS),
+               ("{1}CreditLo", lo([T(lv["credit"]) for lv in R.LEVELS])),
+               ("{1}CreditHi", hi([T(lv["credit"]) for lv in R.LEVELS])),
+               ("{1}LeaseTab", [T(v) for v in R.LEASE], "tens of dollars a season, by year"),
+               ("{1}PlaceUp", [T(n * R.PLACE_UPKEEP) for n in range(7)]),
+               ("{1}HangarUp", [T(n * R.HANGAR_UPKEEP) for n in range(7)]),
+               ("{1}TankUp", [T(n * R.TANK_UPKEEP) for n in range(3)]),
+               ("{1}RunwayUp", [T(v) for v in R.RUNWAY_UPKEEP]))
         assert max(T(6 * R.HANGAR_UPKEEP), T(max(R.RUNWAY_UPKEEP)), T(max(R.LEASE))) < 256
         half = lambda v: T(v) // 2
         worth = {"PlaceW": [half(max(0, n - R.START_PLACES) * R.PLACE_COST) for n in range(7)],
                  "HangarW": [half(n * R.HANGAR_COST) for n in range(7)],
                  "TankW": [half(sum(R.TANK_COST[:n + 1])) for n in range(3)],
                  "RunwayW": [half(sum(R.RUNWAY_COST[:n + 1])) for n in range(3)]}
-        for name, vals in worth.items():
-            table(f, name + "Lo", [v & 255 for v in vals], "half of what was spent")
-            table(f, name + "Hi", [v >> 8 for v in vals])
-        table(f, "TankCostLo", [T(v) & 255 for v in R.TANK_COST[1:]], "the next size of tank")
-        table(f, "TankCostHi", [T(v) >> 8 for v in R.TANK_COST[1:]])
-        table(f, "RunwayCostLo", [T(v) & 255 for v in R.RUNWAY_COST[1:]])
-        table(f, "RunwayCostHi", [T(v) >> 8 for v in R.RUNWAY_COST[1:]])
-        table(f, "StartCashLo", [T(lv["cash"]) & 255 for lv in R.LEVELS])
-        table(f, "StartCashHi", [T(lv["cash"]) >> 8 for lv in R.LEVELS])
-        table(f, "CreditLo", [T(lv["credit"]) & 255 for lv in R.LEVELS])
-        table(f, "CreditHi", [T(lv["credit"]) >> 8 for lv in R.LEVELS])
         assert R.RANK_WORTH[0] == 0 and len(R.RANKS) == 5
-        table(f, "RankLo", [T(v) & 255 for v in R.RANK_WORTH[1:]])
-        table(f, "RankHi", [T(v) >> 8 for v in R.RANK_WORTH[1:]])
+        shared(f, "TABLES_SUMS",
+               *((name + "Lo", lo(vals), "half of what was spent") for name, vals in worth.items()),
+               *((name + "Hi", hi(vals)) for name, vals in worth.items()),
+               ("TankCostLo", lo([T(v) for v in R.TANK_COST[1:]]), "the next size of tank"),
+               ("TankCostHi", hi([T(v) for v in R.TANK_COST[1:]])),
+               ("RunwayCostLo", lo([T(v) for v in R.RUNWAY_COST[1:]])),
+               ("RunwayCostHi", hi([T(v) for v in R.RUNWAY_COST[1:]])),
+               ("RankLo", lo([T(v) for v in R.RANK_WORTH[1:]])),
+               ("RankHi", hi([T(v) for v in R.RANK_WORTH[1:]])))
 
-    with open(os.path.join(out, "tables2.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. Words and numbers, bank 2.\n")
+    with begin("tables2.inc", "The strips' words and numbers, slice 3.") as f:
         # ---- the status strips: "SPR 46$1500" and "P02 N128 F24", twelve characters in six cells
         cells = Cells()
         cells.group("StMonA", [s[:2] for s in R.SEASON_NAMES])
@@ -443,14 +459,17 @@ def main():
         cells.group("StD", [f"{d} " for d in range(10)])
         cells.group("StF", [f"N{d}" for d in range(10)])
         cells.group("StM", [" F"])
-        cells.emit(f)
         emit_lines(f, [("RECALLED", "BANK TOOK IT"), ("SURVIVED", " TEN YEARS  "), ("RESIGNED", " LEASE SOLD ")], "Line")
+        packed(f, cells, "Cell")
 
-    with open(os.path.join(out, "tables5.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The pages' words, bank 5.\n")
+    with begin("tables5.inc", "The pages' labels and numbers, and the end screen's, slice 7.") as f:
+        emit_labels(f, ["CASH", "FUEL", "PARTS", "FILL", "COST", "HAVE", "DEBT", "COSTS", "TAKEN", "WORTH", "YEAR", "PLACES"], "Lab", "LAB_")
         cells = Cells()
         number_cells(cells, "Nm")
-        cells.emit(f, "NCell")
+        packed(f, cells, "NCell", whole=True)
+
+    with begin("tables6.inc", "Lines of words for the pages, the end screen and the code's, slice 8.") as f:
+        assert R.PARTS_COST == 200 and R.HAND_WAGE == 250
         lines = [("NAME0", " NEW PLACE  "), ("NAME1", "   HANGAR   "), ("NAME2", "BIGGER TANK "),
                  ("NAME3", "LONG RUNWAY "), ("NAME4", "PAVED RUNWAY"), ("NAME5", "PAVED RUNWAY"),
                  ("SHED", "  THE SHED  "), ("BUILDHDR", "   BUILD    "), ("BOOKS", " THE BOOKS  "),
@@ -459,26 +478,16 @@ def main():
                  ("SEEBOOKS", " SEE BOOKS  "), ("BACK", "BACK TO WORK"),
                  ("BUILDIT", " BUILD THIS "), ("NEXT", " NEXT KIND  "), ("GOBACK", "  GO BACK   "),
                  ("BORROW", "BORROW  $500"), ("REPAY", "REPAY   $500"), ("SELLUP", " SELL LEASE ")]
-        assert R.PARTS_COST == 200 and R.HAND_WAGE == 250
-        emit_lines(f, lines, "SLine")
-        emit_labels(f, ["CASH", "FUEL", "PARTS", "FILL", "COST", "HAVE", "DEBT", "COSTS", "TAKEN", "WORTH"], "Lab", "LAB_")
-
-    with open(os.path.join(out, "tables6.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The end screen's words, bank 6.\n")
-        cells = Cells()
-        number_cells(cells, "En")
-        cells.emit(f, "ECell")
-        lines = [(f"RANK{i}", r.center(12)) for i, r in enumerate(R.RANKS)]
+        lines += [(f"RANK{i}", r.center(12)) for i, r in enumerate(R.RANKS)]
         lines += [("RANK5", "BANK TOOK IT"),
                   ("OPEN", " TEN YEARS  "), ("SHUT", " GAME OVER  "), ("ESOLD", " LEASE SOLD "),
                   ("DEBTFREE", " DEBT FREE  "), ("NEVERSHORT", "NEVER SHORT "),
                   ("FULLAPRON", " FULL APRON "), ("PAVED", "   PAVED    "),
-                  ("AGAIN", " PRESS FIRE ")]
-        emit_lines(f, lines, "ELine")
-        emit_labels(f, ["YEAR", "PLACES", "WORTH"], "ELab", "ELAB_")
+                  ("REPORT", "REPORT CODE "), ("AGAIN", " PLAY AGAIN "),
+                  ("SCAN1", " SCAN WITH  "), ("SCAN2", " YOUR PHONE "), ("FIREBACK", " FIRE  BACK ")]
+        emit_lines(f, lines, "SLine")
 
-    with open(os.path.join(out, "tables3.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The title screen's words, bank 3.\n")
+    with begin("tables3.inc", "The title screen's words, slice 4.") as f:
         emit_lines(f, [("KEEPERS", "  KEEPERS   "), ("ROADSIDE", "  AIRFIELD  "),
                        ("EASY", " LEVEL EASY "), ("NORMAL", "LEVEL NORMAL"), ("HARD", " LEVEL HARD "),
                        ("SOUND_ON", "  SOUND ON  "), ("SOUND_OFF", " SOUND OFF  "),
