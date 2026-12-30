@@ -2,7 +2,7 @@
 CHECK = node $(HOME)/.claude/skills/atari-2600/scripts/check.mjs
 ROM = build/arcade.bin
 
-.PHONY: all run check compare test play balance site clean
+.PHONY: all run check compare test play balance plans site clean
 all: $(ROM)
 
 src/gen/tables0.inc: tools/make_tables.py sims/arcade_model.py
@@ -30,6 +30,8 @@ play:
 	cd sims && python3 play.py
 balance:
 	cd sims && python3 balance.py 40 -v
+plans:
+	cd sims && python3 -B plans.py
 # Copy the cartridge file to its page on the site, and build the manual's page.
 site: $(ROM)
 	cp $(ROM) ../../site/arcade/arcade.bin
