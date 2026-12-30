@@ -3,6 +3,7 @@
 Pictures are drawn here as text, top row first. The kernel counts its line
 number down, so each is written to the file bottom row first.
 """
+import io
 import os
 import sys
 
@@ -129,7 +130,7 @@ def main():
     tens = lambda v: v // 10
 
     with open(os.path.join(out, "tables0.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The floor's pictures, bank 0.\n")
+        f.write("; Made by tools/make_tables.py. Do not edit. The floor's pictures, slice 0.\n")
         f.write(f"BAND_H = {BAND_H}\nX0 = {X0}\n")
         f.write("\n        ALIGN 256\nGfxPage\n")
         f.write("BlankGfx\n        ds %d, 0\n" % BAND_H)
@@ -149,10 +150,8 @@ def main():
         f.write("        IF (* & 255) > %d\n        ALIGN 256\n        ENDIF\nColPage\n" % (255 - 2 * BAND_H))
         table(f, "ColMaster", col)
         table(f, "ColWash", [0x9C] * BAND_H)
-        table(f, "TrainLo", [f"<Train{n.title()}" for n in TRAINS])
         shape(f, "A", ("Pf1R", 0x03, 0x01), 0x00)        # the station at dots 112 to 119, the rail to 111
         shape(f, "B", ("Pf0R", 0xC0, 0x80), 0xFF)        # the station at 144 to 151, the rail to 143
-        table(f, "Map0", [p * 3 // 2 for p in range(M.LENGTH[0] + 1)], "track 1 is drawn half as long again")
         # the sounds, quietest first: frames, AUDC, AUDF, and how far the pitch slides as it plays
         sounds = [("SALE", 6, 4, 12, 0), ("DEPART", 22, 4, 7, 1), ("FIX", 8, 12, 9, 0), ("SEASON", 30, 12, 6, 7),
                   ("WASH", 30, 8, 18, 3), ("BREAK", 40, 6, 22, 7)]
@@ -164,7 +163,7 @@ def main():
         table(f, "SndSlide", [0] + [x[4] for x in sounds])
 
     with open(os.path.join(out, "tables1.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The rules' numbers, bank 1.\n")
+        f.write("; Made by tools/make_tables.py. Do not edit. The rules' numbers, in the last slice.\n")
         for name in ("TICKS_PER_WEEK", "WEEKS", "SEASONS", "STOCK_MAX", "GLUT_MAX", "DWELL", "NEAR", "ROW_TICKS",
                      "TURN_TICKS", "SERVICE_TICKS", "MEND_TICKS", "WASH_TICKS"):
             f.write(f"{name} = {getattr(M, name)}\n")
@@ -204,9 +203,10 @@ def main():
         table(f, "YardStart", g.yard)
         table(f, "StockStart", g.stock)
         assert g.trains[0].kind == M.TANK and g.order == [M.MAIL] * 4
+        table(f, "TrainLo", [f"<Train{n.title()}" for n in TRAINS])
 
     with open(os.path.join(out, "tables2.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The strip's words, bank 2.\n")
+        f.write("; Made by tools/make_tables.py. Do not edit. The strip's words, slice 2.\n")
         cells = Cells()
         cells.group("StSeaA", [n[:2] for n in M.SEASON_NAMES])
         cells.group("StSeaB", [n[2] + " " for n in M.SEASON_NAMES])
@@ -216,33 +216,14 @@ def main():
         emit_lines(f, [("SSHUT", "LINE CLOSED "), ("SOPEN", " STILL OPEN "), ("SSOLD", " LINE SOLD  ")], "Line")
 
     with open(os.path.join(out, "tables3.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The title's and the end's words, bank 3.\n")
-        cells = Cells()
-        number_cells(cells, "En")
-        cells.group("TYear", [f"{(M.FIRST_YEAR + y) % 100:02}" for y in range(10)])
-        cells.emit(f, "ECell")
-        assert len(M.RANKS) == 5
-        lines = [("KEEPERS", "  KEEPERS   "), ("BRANCH", "  JUNCTION  ")]
-        lines += [(n, f"LEVEL {n}".ljust(12)) for n in M.LEVEL_NAMES]
-        lines += [("SOUNDON", "SOUND ON    "), ("SOUNDOFF", "SOUND OFF   "), ("FIRE", " PRESS FIRE "),
-                  ("ESHUT", "LINE CLOSED "), ("EOPEN", " STILL OPEN "), ("ESOLD", " LINE SOLD  ")]
-        lines += [(f"RANK{i}", r.center(12)) for i, r in enumerate(M.RANKS)]
-        lines += [("GONE", f"GONE IN {M.FIRST_YEAR}"), ("DEBTFREE", " DEBT FREE  "), ("NEVERSHORT", "NEVER SHORT "),
-                  ("FOURTRACKS", "FOUR TRACKS "), ("NOBREAK", "NO BREAKDOWN")]
-        emit_lines(f, lines, "TLine")
-        f.write("\n        ALIGN 256\n")
-        for i, name in enumerate(["SEASON", "WORTH "]):
-            f.write(f"TLab{i}    ; \"{name}\"\n")
-            for c in range(3):
-                f.write("        .byte " + ", ".join(f"${v:02X}" for v in cell(name[2 * c:2 * c + 2])) + "\n")
-        table(f, "TLabLo", ["<TLab0", "<TLab1"])
-        table(f, "TLabHi", [">TLab0", ">TLab1"])
-        f.write("TEng    ; the title's engine, bottom row first\n")
+        f.write("; Made by tools/make_tables.py. Do not edit. The title's engine, slice 3.\n")
+        f.write("TEng    ; bottom row first\n")
         for line in reversed(rows(TRAINS["GOODS"])):
             f.write("        .byte %" + line.replace(".", "0").replace("X", "1") + "\n")
 
-    with open(os.path.join(out, "tables5.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The office's words, bank 5.\n")
+    with open(os.path.join(out, "tables6.inc"), "w") as f:
+        f.write("; Made by tools/make_tables.py. Do not edit. Every line of twelve letters, slice 6.\n")
+        assert len(M.RANKS) == 5
         names = ["MINE TRACK", "FARM TRACK", "FOREST TRACK", "PORT TRACK"]
         lines = [(f"NAME{i}", n.ljust(12)) for i, n in enumerate(names)]
         lines += [("CHANGE", "CHANGE LOAD "), ("SERVICE", f"SERVICE ${M.SERVICE_COST} ".ljust(12)),
@@ -250,56 +231,74 @@ def main():
                   ("NEXT", "NEXT ENGINE "), ("BORROW", "BORROW $500 "), ("REPAY", "REPAY $500  "),
                   ("OPEN", "OPEN TRACK  "), ("NOTYET", "NOT YET     "), ("BOOKS", "SEE BOOKS   "),
                   ("GOBACK", "GO BACK     "), ("SELLUP", "SELL LINE   ")]
+        lines += [("KEEPERS", "  KEEPERS   "), ("BRANCH", "  JUNCTION  ")]
+        lines += [(n, f"LEVEL {n}".ljust(12)) for n in M.LEVEL_NAMES]
+        lines += [("SOUNDON", "SOUND ON    "), ("SOUNDOFF", "SOUND OFF   "), ("FIRE", " PRESS FIRE "),
+                  ("ESHUT", "LINE CLOSED "), ("EOPEN", " STILL OPEN "), ("ESOLD", " LINE SOLD  ")]
+        lines += [(f"RANK{i}", r.center(12)) for i, r in enumerate(M.RANKS)]
+        lines += [(f"GONE{y}", f"GONE IN {M.FIRST_YEAR + y}") for y in range(10)]
+        lines += [("DEBTFREE", " DEBT FREE  "), ("NEVERSHORT", "NEVER SHORT "),
+                  ("FOURTRACKS", "FOUR TRACKS "), ("NOBREAK", "NO BREAKDOWN"),
+                  ("REPORT", "REPORT CODE "), ("AGAIN", " PLAY AGAIN "),
+                  ("SCAN1", " SCAN WITH  "), ("SCAN2", " YOUR PHONE "), ("FIREBACK", " FIRE  BACK ")]
         emit_lines(f, lines, "SLine")
+
+    with open(os.path.join(out, "tables5.inc"), "w") as f:
+        f.write("; Made by tools/make_tables.py. Do not edit. Labels of six letters and numbers, slice 5.\n")
+        # seventeen to a page, so the last starts another: SEASON, for the end screen
         labels = ["CASH", "DEBT", "TAKEN", "LAST", "WORTH", "COST", "WAGONS", "COND", "FIXES",
-                  "PAYS", "SELL", "TOWN", "LOADS", "ENGINE"] + [e[0] for e in M.ENGINES]
-        assert len(labels) <= 17 and len(lines) == 17, "a page of labels; the lines' third page is filled below"
+                  "PAYS", "SELL", "TOWN", "LOADS", "ENGINE"] + [e[0] for e in M.ENGINES] + ["SEASON"]
+        assert len(labels) == 18
         f.write("\n        ALIGN 256\n")
         for i, name in enumerate(labels):
+            if i == 17:
+                f.write("        ALIGN 256\n")
             f.write(f"LAB_{name} = {i}\nSLab{i}    ; \"{name}\"\n")
             for c in range(3):
                 f.write("        .byte " + ", ".join(f"${v:02X}" for v in cell(f"{name:6}"[2 * c:2 * c + 2])) + "\n")
-        # the cells last: the lines and labels above fill whole pages
+        table(f, "SLabLo", [f"<SLab{i}" for i in range(len(labels))])
+        table(f, "SLabHi", [f">SLab{i}" for i in range(len(labels))])
         cells = Cells()
         number_cells(cells, "Nm")
         cells.group("YdLab", [f"{g:6}"[2 * c:2 * c + 2] for g in M.GOODS + ["NONE"] for c in range(3)])
         cells.group("YdWord", ["KE", "EP", "SE", "LL", "  ", "  "])
         cells.group("YdCnt", [f"{n} " if n < 10 else str(n) for n in range(M.STOCK_MAX + 1)])
-        cells.emit(f, "NCell")
-        table(f, "SLabLo", [f"<SLab{i}" for i in range(len(labels))])
-        table(f, "SLabHi", [f">SLab{i}" for i in range(len(labels))])
-    # The seventeenth line of words begins a third page, with 192 bytes to spare
-    # after it and its tables. Two of the cells' address tables, which may stand
-    # anywhere, are moved up to fill it: the bank has no other room.
-    path = os.path.join(out, "tables5.inc")
-    text = open(path).read().split("        ALIGN 256\n")
-    assert len(text) == 6
-    for name, after in (("NmPairLo", "NmPairHi"), ("YdLabLo", "YdLabHi")):
-        i, j = text[5].index(name + "\n"), text[5].index(after + "\n")
-        text[3] += text[5][i:j]
-        text[5] = text[5][:i] + text[5][j:]
-    open(path, "w").write("        ALIGN 256\n".join(text))
+        # the pairs' low bytes go in the page SEASON starts, before the cells
+        out5 = io.StringIO()
+        cells.emit(out5, "NCell")
+        text = out5.getvalue()
+        i, j = text.index("NmPairLo\n"), text.index("NmPairHi\n")
+        f.write(text[i:j] + text[:i] + text[j:])
 
-    with open(os.path.join(out, "tables6.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. Bank 6: what each place pays for\n"
-                "; a wagon of each good in each of the 40 seasons, in tens of dollars, before\n"
-                "; the glut. A row for each level, place and good.\n")
-        seen, names = {}, []
-        for level in range(3):
-            for place in range(5):
-                for good in range(5):
-                    row = tuple(tens(M.list_price(place, good, s, level)) for s in range(M.SEASONS))
-                    if row not in seen:
-                        seen[row] = f"Pr{len(seen)}"
-                    names.append(seen[row])
-        for row, name in seen.items():
-            f.write("        IF (* & 255) > %d\n        ALIGN 256\n        ENDIF\n" % (256 - M.SEASONS))
-            table(f, name, row)
-        table(f, "RowLo", [f"<{n}" for n in names], "level * 25 + place * 5 + good")
-        table(f, "RowHi", [f">{n}" for n in names])
+    # What each place pays for a wagon of each good in each of the 40 seasons, in tens of
+    # dollars, before the glut: a row for each level, place and good.
+    seen, names = {}, []
+    for level in range(3):
+        for place in range(5):
+            for good in range(5):
+                row = tuple(tens(M.list_price(place, good, s, level)) for s in range(M.SEASONS))
+                names.append(seen.setdefault(row, len(seen)))
+    top = max(max(row) for row in seen)
+    first, six = 7 * 6, 256 // M.SEASONS                 # rows in the first of the two slices; six fit a page
+    assert six == 6
+    with open(os.path.join(out, "tables7.inc"), "w") as f:
+        f.write("; Made by tools/make_tables.py. Do not edit. What each place pays, slice 7: where the\n"
+                "; row for a level, place and good is, and most of the rows, 40 seasons each.\n")
+        table(f, "RowLo", [f"<Pr{n}" for n in names], "level * 25 + place * 5 + good")
+        table(f, "RowHi", [f">Pr{n}" for n in names])
+        table(f, "RowSl", ["SL_PRICES" if n < first else "SL_GLUT" for n in names])
         table(f, "LevelBy25", [0, 25, 50])
-        # a price after the glut: a row for each glut, read by the list price
-        top = max(max(row) for row in seen)
+        for i, row in enumerate(list(seen)[:first]):
+            if i % six == 0:
+                f.write("        ALIGN 256\n")
+            table(f, f"Pr{i}", row)
+    with open(os.path.join(out, "tables8.inc"), "w") as f:
+        f.write("; Made by tools/make_tables.py. Do not edit. Slice 8: the other rows of prices, and a price\n"
+                "; after the glut: a row for each glut, read by the list price.\n")
+        for i, row in enumerate(list(seen)[first:]):
+            if i % six == 0:
+                f.write("        ALIGN 256\n")
+            table(f, f"Pr{first + i}", row)
         for glut in range(M.GLUT_MAX + 1):
             f.write("        IF (* & 255) > %d\n        ALIGN 256\n        ENDIF\n" % (255 - top))
             table(f, f"Gl{glut}", [max(1, p * (16 - glut) // 16) if p else 0 for p in range(top + 1)])
