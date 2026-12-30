@@ -197,12 +197,12 @@ There are four badges:
 - **Borrow early.** A machine earns far more than the 1.5% a month its loan costs. An empty room earns nothing and the rent is due anyway.
 - **Buy a hit first.** In January 1981 a Maze Mouse brings in six times as many children as a Silverball, for less than three times the price.
 - **Then fill up with old ones.** A Silverball brings hardly anyone in, but children who are there will play it, and that keeps them from leaving. Nine children can be inside at once, so have at least ten machines.
-- **Swap weak for strong.** When a new kind comes out, sell the weakest machine and put the new one in its place. A machine that has dropped to pull 3 brings nobody.
+- **Swap weak for strong.** When a new kind comes out, sell the weakest machine and put the new one in its place. A machine that has dropped to pull 3 brings nobody, so that is the time to let it go.
 - **Spread your machines over the rows.** Three to a row is the most that can be busy at once.
 - **Empty boxes before they fill,** and before the weekend more than after it. A full box on a Saturday is the dearest mistake in the game.
 - **Fix it first.** A broken machine earns nothing, and a child who finds nowhere to play takes your good name out of the door.
 - **Save 50c for your strongest machines.** At pull 9 or more a machine will stand it. A weak one will stand empty.
-- **Watch FIXES.** After three repairs a machine is in the workshop more than it is worth. Sell it and buy another, even of the same kind.
+- **Go on repairing.** A machine that has been repaired breaks more often, but a repair costs $30 and a new machine many times that. Sell a machine for its pull, not for its repairs.
 - **Sell on the way down.** A machine's price falls with its pull, so sell it while somebody would still want it.
 - **Keep cash for January.** The rent jumps at the start of 1982 and again in 1983.
 - **Do not buy late in 1983.** The newest machine has the strongest pull and the highest price, and it wears three times as fast. By the time it comes out, there is hardly a crowd left to pay for it.
