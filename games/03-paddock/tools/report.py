@@ -18,7 +18,7 @@ to 9 and A to V, for 0 to 31.
   2      what was left out to make it fit: 0 nothing, 1 the books are of every second
          year, 2 and the better fences are not told, 3 and the first seasons are not told
   14     the cash at the end, in tens of dollars
-  11     the debt at the end, in tens of dollars
+  11     the debt at the end, in tens of dollars, 2,047 of them at most
   8      the park's name at the end, 0 to 255
   3      visitors hurt
   7      escapes, 127 at most
@@ -189,9 +189,10 @@ def facts(g):
     cut = g.over in ("shut", "sold")
     takings = [t[1] for t in g.log] + ([g.takings] if cut else [])
     n = len(takings)
+    ended = g.weeks() + (0 if cut else P.WEEKS)                 # closed, or open to the end: the season's last week is over, and the season has not moved on
     for e in g.out:
         if e:
-            e["out"] = min(7, g.weeks() - e["since"])
+            e["out"] = min(7, ended - e["since"])
     events = [{k: v for k, v in e.items() if k != "since"} for e in g.events]
     return dict(level=g.level, over=ENDS[g.over], seasons=n, takings=takings, cash=g.cash, debt=g.debt, worth=g.worth(), name=g.name, hurt=g.hurt, escapes=g.escapes,
                 shorts=g.shorts, ends=g.ends, bills=[t[2] for t in g.log], years=g.years[:(n + 3) // 4], events=events, full_up=g.full_up,
@@ -259,7 +260,7 @@ def write(f, left, start):
     def put(v, k):
         assert 0 <= v < 1 << k, (v, k)
         out.append(f"{v:0{k}b}")
-    for v, k in ((EDITION, 3), (f["level"], 2), (f["over"], 2), (f["seasons"], 6), (left, 2), (f["cash"] // 10, 14), (f["debt"] // 10, 11), (f["name"], 8), (f["hurt"], 3),
+    for v, k in ((EDITION, 3), (f["level"], 2), (f["over"], 2), (f["seasons"], 6), (left, 2), (f["cash"] // 10, 14), (min(2047, f["debt"] // 10), 11), (f["name"], 8), (f["hurt"], 3),
                  (min(127, f["escapes"]), 7), (len(f["shorts"]), 6), (f["shorts"][0] + 1 if f["shorts"] else 0, 6)):
         put(v, k)
     for t in f["takings"]:

@@ -201,7 +201,18 @@ def playfield(f):
         for row in range(2, 26):
             v[row] = 0x0C if row in rail_rows[:n] else 0x04
         table(f, f"Rail{n}", v)
-    table(f, "RailLo", [f"<Rail{n}" for n in range(5)])
+
+
+def packed(f, cells, name, whole=False):
+    """Cells.emit, with the cells begun wherever the slice has got to: where one would cross a page it moves to the next."""
+    for i, c in enumerate(cells.order):
+        f.write("        IF (* & $FF) > $FB\n        ALIGN 256\n        ENDIF\n")
+        f.write(f"{name}{i}  .byte " + ", ".join(f"${v:02X}" for v in c) + "\n")
+    for label, idx in cells.groups:
+        for half, op in (("Lo", "<"), ("Hi", ">")):
+            if whole and len(idx) > 100:                         # and the long tables may not either: DrawLab counts cycles
+                f.write(f"        IF (* & $FF) + {len(idx)} > 256\n        ALIGN 256\n        ENDIF\n")
+            table(f, label + half, [f"{op}{name}{j}" for j in idx])
 
 
 def main():
@@ -212,9 +223,33 @@ def main():
     hi = lambda vals: [v >> 8 for v in vals]
     A = M.ANIMALS
 
-    with open(os.path.join(out, "tables0.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The park's pictures, bank 0.\n")
+    def begin(name, what):
+        f = open(os.path.join(out, name), "w")
+        f.write(f"; Made by tools/make_tables.py. Do not edit. {what}\n")
+        return f
+
+    # the sounds, quietest first: frames, AUDC, AUDF, and how far the pitch slides as it plays
+    sounds = [("NO", 4, 6, 28, 0), ("FEED", 8, 12, 14, 0), ("MEND", 10, 8, 6, 0), ("DART", 14, 4, 4, 3), ("SEASON", 30, 12, 6, 7),
+              ("STORM", 40, 8, 24, 3), ("SICK", 50, 12, 20, 7), ("ESCAPE", 60, 4, 10, 7), ("HURT", 40, 6, 20, 7)]
+
+    with begin("consts.inc", "The rules' numbers.") as f:
         f.write(f"BAND_H = {BAND_H}\nX0 = {X0}\nPATH_X = {PATH_X}\nGATE_X = 8\n")
+        for i, snd in enumerate(sounds):
+            f.write(f"SND_{snd[0]} = {i + 1}\n")
+        for i, (name, _) in enumerate(MESSAGES):
+            f.write(f"MSG_{name} = {i + 1}\n")
+        for name in ("TICKS_PER_WEEK", "WEEKS", "SEASONS", "PENS", "KINDS", "NO_KIND", "IN", "LOOSE", "DARTED",
+                     "HUNGRY", "STARVING", "FEED_AT", "SICK_MAX", "SICK_CHANCE", "STARVE_CHANCE", "WEAK",
+                     "CAUGHT_FENCE", "LENGTH", "NEAR", "ROW_TICKS", "FEED_TICKS", "MEND_TICKS", "DART_TICKS",
+                     "WARDEN_TICKS", "NAME_ESCAPE", "NAME_SCARE", "NAME_HURT", "NAME_DEATH", "PRICE_MAX",
+                     "START_NAME"):
+            f.write(f"{name} = {getattr(M, name)}\n")
+        assert M.SCARE_EVERY == 16, "the cartridge masks the tick with 15"
+        assert M.TICKS_PER_WEEK == 64, "and shifts the week's ticks by 6"
+        for name in ("VET", "WARDEN_FEE", "HURT_COST", "START_DEBT", "PEN_UPKEEP", "MONEY_MAX"):
+            f.write(f"{name} = {tens(getattr(M, name))}\n")
+
+    with begin("tables0.inc", "The park's pictures, slice 0.") as f:
         f.write("\n        ALIGN 256\nGfxPage\n")
         f.write("BlankGfx\n        ds %d, 0\n" % BAND_H)
         for name, (_, art) in ANIMALS.items():
@@ -229,22 +264,11 @@ def main():
         table(f, "ColKeeper", col)
         for name, (colour, _) in ANIMALS.items():
             table(f, f"Col{name.title()}", [colour] * BAND_H)
-        table(f, "AnimLo", [f"<Anim{n.title()}" for n in ANIMALS])
-        table(f, "AnimCol", [c for c, _ in ANIMALS.values()], "an animal's colour, as player 0")
-        table(f, "AnimColLo", [f"<Col{n.title()}" for n in ANIMALS], "and its table of colours, as player 1")
-        table(f, "HomeX", [44, 68, 52, 76, 60], "where each pen's animal stands")
-        table(f, "Faint", [g + 2 for g in GROUNDS], "a pen not built: a faint plan of it")
         playfield(f)
-        # the sounds, quietest first: frames, AUDC, AUDF, and how far the pitch slides as it plays
-        sounds = [("NO", 4, 6, 28, 0), ("FEED", 8, 12, 14, 0), ("MEND", 10, 8, 6, 0), ("DART", 14, 4, 4, 3), ("SEASON", 30, 12, 6, 7),
-                  ("STORM", 40, 8, 24, 3), ("SICK", 50, 12, 20, 7), ("ESCAPE", 60, 4, 10, 7), ("HURT", 40, 6, 20, 7)]
-        for i, snd in enumerate(sounds):
-            f.write(f"SND_{snd[0]} = {i + 1}\n")
         table(f, "SndLen", [0] + [x[1] for x in sounds])
         table(f, "SndC", [0] + [x[2] for x in sounds])
         table(f, "SndF", [0] + [x[3] for x in sounds])
         table(f, "SndSlide", [0] + [x[4] for x in sounds])
-
         vis = [line.split() for line in VISITOR.strip().splitlines()]
         f.write("VisGfx  ; a visitor, bottom row first\n")
         for g, _ in reversed(vis):
@@ -252,106 +276,128 @@ def main():
         f.write("VisCol\n")
         for _, c in reversed(vis):
             f.write(f"        .byte ${c}\n")
-    with open(os.path.join(out, "tables1.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The rules' numbers, bank 1.\n")
-        for name in ("TICKS_PER_WEEK", "WEEKS", "SEASONS", "PENS", "KINDS", "NO_KIND", "IN", "LOOSE", "DARTED",
-                     "HUNGRY", "STARVING", "FEED_AT", "SICK_MAX", "SICK_CHANCE", "STARVE_CHANCE", "WEAK",
-                     "CAUGHT_FENCE", "LENGTH", "NEAR", "ROW_TICKS", "FEED_TICKS", "MEND_TICKS", "DART_TICKS",
-                     "WARDEN_TICKS", "NAME_ESCAPE", "NAME_SCARE", "NAME_HURT", "NAME_DEATH", "PRICE_MAX",
-                     "START_NAME"):
-            f.write(f"{name} = {getattr(M, name)}\n")
-        assert M.SCARE_EVERY == 16, "the cartridge masks the tick with 15"
-        assert M.TICKS_PER_WEEK == 64, "and shifts the week's ticks by 6"
-        for name in ("VET", "WARDEN_FEE", "HURT_COST", "START_DEBT", "PEN_UPKEEP", "MONEY_MAX"):
-            f.write(f"{name} = {tens(getattr(M, name))}\n")
-        table(f, "KOut", [a[1] for a in A], "by kind: the year it comes out")
-        table(f, "KPriceLo", lo([tens(a[2]) for a in A]))
-        table(f, "KPriceHi", hi([tens(a[2]) for a in A]))
-        table(f, "KResaleLo", lo([tens(M.resale(k)) for k in range(M.KINDS)]))
-        table(f, "KResaleHi", hi([tens(M.resale(k)) for k in range(M.KINDS)]))
-        table(f, "KDraw", [a[3] for a in A])
-        table(f, "KFeed", [tens(a[4]) for a in A], "tens of dollars")
-        table(f, "KAppetite", [a[5] for a in A])
-        table(f, "KWear", [a[6] for a in A])
-        table(f, "KDanger", [a[7] for a in A])
-        table(f, "KMove", [a[8] for a in A])
+
+    with begin("tables15.inc", "What the last slice needs.") as f:
+        table(f, "AnimLo", [f"<Anim{n.title()}" for n in ANIMALS])
+        table(f, "AnimCol", [c for c, _ in ANIMALS.values()], "an animal's colour, as player 0")
+        table(f, "AnimColLo", [f"<Col{n.title()}" for n in ANIMALS], "and its table of colours, as player 1")
+        table(f, "HomeX", [44, 68, 52, 76, 60], "where each pen's animal stands")
+        table(f, "Ground", GROUNDS, "each pen's ground,")
+        table(f, "Faint", [g + 2 for g in GROUNDS], "and a pen not built: a faint plan of it")
+        table(f, "RailLo", [f"<Rail{n}" for n in range(5)], "the fence's rails, by how many")
+        table(f, "KMove", [a[8] for a in A], "by kind")
         table(f, "KMeat", [int(a[9]) for a in A])
-        table(f, "KWagesLo", lo([tens(a[10]) for a in A]))
-        table(f, "KWagesHi", hi([tens(a[10]) for a in A]))
-        table(f, "FenceMax", [x[1] for x in M.FENCES], "by grade")
-        table(f, "FenceCostLo", lo([tens(x[2]) for x in M.FENCES]))
-        table(f, "FenceCostHi", hi([tens(x[2]) for x in M.FENCES]))
-        table(f, "MendCost", [tens(x[3]) for x in M.FENCES])
-        table(f, "PenCostLo", lo([tens(c) for c in M.PEN_COST]))
-        table(f, "PenCostHi", hi([tens(c) for c in M.PEN_COST]))
+
+    # Some of the rules' tables are in more than one slice, where they have the
+    # slice's name for a start: macros, so that each is written once.
+    def shared(f, name, *tables):
+        f.write(f"        MAC {name}\n")
+        for label, values, *note in tables:
+            table(f, label, values, *note)
+        f.write("        ENDM\n")
+    with begin("tables1.inc", "The rules' tables, slices 1, 4 and 12.") as f:
+        shared(f, "TABLES_RULES",
+               ("KFeed", [tens(a[4]) for a in A], "tens of dollars"),
+               ("KDanger", [a[7] for a in A]),
+               ("MendCost", [tens(x[3]) for x in M.FENCES]),
+               ("RFenceMax", [x[1] for x in M.FENCES], "by grade"),
+               ("HurtMax", [lv["hurt_max"] for lv in M.LEVELS]),
+               ("StartCashLo", lo([tens(lv["start_cash"]) for lv in M.LEVELS])),
+               ("StartCashHi", hi([tens(lv["start_cash"]) for lv in M.LEVELS])),
+               ("RCreditLo", lo([tens(lv["credit"]) for lv in M.LEVELS])),
+               ("RCreditHi", hi([tens(lv["credit"]) for lv in M.LEVELS])))
+        shared(f, "TABLES_COSTS",
+               ("{1}By10", [0, 10, 20]),
+               ("{1}Rates", [tens(r) for lv in M.LEVELS for r in lv["rates"]], "level * 10 + year, tens of dollars"),
+               ("{1}WagesLo", lo([tens(a[10]) for a in A])),
+               ("{1}WagesHi", hi([tens(a[10]) for a in A])))
+        shared(f, "TABLES_DRAW",
+               ("{1}Draw", [a[3] for a in A]))
+        shared(f, "TABLES_WEEK",
+               ("KAppetite", [a[5] for a in A]),
+               ("KWear", [a[6] for a in A]),
+               ("PriceCrowd", M.PRICE_CROWD),
+               ("LevelBy4", [0, 4, 8]),
+               ("LevelBy40", [0, 40, 80]),
+               ("CrowdA", [M.SEASON_CROWD[s % 4] * lv["year"][s // 4] // 4 for lv in M.LEVELS
+                           for s in range(M.SEASONS)], "level * 40 + season: the season's and the year's part of the crowd"),
+               ("Storm", [lv["storm"] * M.STORM_SEASON[s] for lv in M.LEVELS for s in range(4)], "level * 4 + season"))
         half = [0] + [tens(sum(c // 2 for c in M.PEN_COST[:n])) for n in range(1, 6)]
-        table(f, "HalfPensLo", lo(half), "by pens built: half what they cost")
-        table(f, "HalfPensHi", hi(half))
-        table(f, "PriceCrowd", M.PRICE_CROWD)
-        table(f, "LevelBy4", [0, 4, 8])
-        table(f, "LevelBy10", [0, 10, 20])
-        table(f, "LevelBy40", [0, 40, 80])
-        table(f, "Rates", [tens(r) for lv in M.LEVELS for r in lv["rates"]], "level * 10 + year, tens of dollars")
-        table(f, "CrowdA", [M.SEASON_CROWD[s % 4] * lv["year"][s // 4] // 4 for lv in M.LEVELS
-                            for s in range(M.SEASONS)], "level * 40 + season: the season's and the year's part of the crowd")
-        table(f, "Storm", [lv["storm"] * M.STORM_SEASON[s] for lv in M.LEVELS for s in range(4)], "level * 4 + season")
-        table(f, "HurtMax", [lv["hurt_max"] for lv in M.LEVELS])
-        table(f, "StartCashLo", lo([tens(lv["start_cash"]) for lv in M.LEVELS]))
-        table(f, "StartCashHi", hi([tens(lv["start_cash"]) for lv in M.LEVELS]))
-        table(f, "CreditLo", lo([tens(lv["credit"]) for lv in M.LEVELS]))
-        table(f, "CreditHi", hi([tens(lv["credit"]) for lv in M.LEVELS]))
         assert M.RANK_WORTH[0] == 0
-        table(f, "RankLo", lo([tens(w) for w in M.RANK_WORTH[1:]]), "tens of dollars")
-        table(f, "RankHi", hi([tens(w) for w in M.RANK_WORTH[1:]]))
+        shared(f, "TABLES_SUMS",
+               ("KOut", [a[1] for a in A], "by kind: the year it comes out"),
+               ("KPriceLo", lo([tens(a[2]) for a in A])),
+               ("KPriceHi", hi([tens(a[2]) for a in A])),
+               ("KResaleLo", lo([tens(M.resale(k)) for k in range(M.KINDS)])),
+               ("KResaleHi", hi([tens(M.resale(k)) for k in range(M.KINDS)])),
+               ("FenceMax", [x[1] for x in M.FENCES], "by grade"),
+               ("FenceCostLo", lo([tens(x[2]) for x in M.FENCES])),
+               ("FenceCostHi", hi([tens(x[2]) for x in M.FENCES])),
+               ("PenCostLo", lo([tens(c) for c in M.PEN_COST])),
+               ("PenCostHi", hi([tens(c) for c in M.PEN_COST])),
+               ("HalfPensLo", lo(half), "by pens built: half what they cost"),
+               ("HalfPensHi", hi(half)),
+               ("CreditLo", lo([tens(lv["credit"]) for lv in M.LEVELS])),
+               ("CreditHi", hi([tens(lv["credit"]) for lv in M.LEVELS])),
+               ("RankLo", lo([tens(w) for w in M.RANK_WORTH[1:]]), "tens of dollars"),
+               ("RankHi", hi([tens(w) for w in M.RANK_WORTH[1:]])))
         g = M.Park(1)
         assert g.kind[0] == M.IGUANODON and g.fence[0] == M.FENCES[0][1] and g.price == 1
 
-    with open(os.path.join(out, "tables2.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The strip's words, bank 2.\n")
-        cells = Cells()
-        cells.group("StSeaA", [n[:2] for n in M.SEASON_NAMES])
-        cells.group("StSeaB", [n[2] + " " for n in M.SEASON_NAMES])
-        cells.group("StYear", [f"{(M.FIRST_YEAR + y) % 100:02}" for y in range(10)])
-        number_cells(cells, "St")
-        cells.emit(f)
+    with begin("tables2.inc", "The strip's words, slice 2.") as f:
         emit_lines(f, [("SCLOSED", "PARK CLOSED "), ("SOPEN", " STILL OPEN "), ("SSHUT", " SHUT DOWN  "),
                        ("SSOLD", " PARK SOLD  "), ("SALARM", "PATH CLEARED"), ("NNOTBUILT", " NOT BUILT  "), ("NEMPTY", " EMPTY PEN  "),
                        ("NLOOSE", "IT IS LOOSE "), ("NMEND", " MEND FENCE "), ("NVET", "SICK GET VET"),
                        ("NFEED", "FEED AT GATE"), ("NWELL", "ALL IS WELL ")] + [(f"MSG{i + 1}", t) for i, (_, t) in enumerate(MESSAGES)],
                    "Line")
-        for i, (name, _) in enumerate(MESSAGES):
-            f.write(f"MSG_{name} = {i + 1}\n")
-    with open(os.path.join(out, "tables3.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The title's and the end's words, bank 3.\n")
         cells = Cells()
-        number_cells(cells, "En")
-        cells.group("TYear", [f"{(M.FIRST_YEAR + y) % 100:02}" for y in range(10)])
-        cells.emit(f, "ECell")
-        assert len(M.RANKS) == 5
+        cells.group("StSeaA", [n[:2] for n in M.SEASON_NAMES])
+        cells.group("StSeaB", [n[2] + " " for n in M.SEASON_NAMES])
+        cells.group("StYear", [f"{(M.FIRST_YEAR + y) % 100:02}" for y in range(10)])
+        number_cells(cells, "St")
+        packed(f, cells, "Cell")
+
+    with begin("tables3.inc", "The title's words, slice 3.") as f:
         lines = [("KEEPERS", "  KEEPERS   "), ("PADDOCK", "  PADDOCK   ")]
         lines += [(n, f"LEVEL {n}".ljust(12)) for n in M.LEVEL_NAMES]
-        lines += [("SOUNDON", "SOUND ON    "), ("SOUNDOFF", "SOUND OFF   "), ("FIRE", " PRESS FIRE "),
-                  ("ECLOSED", "PARK CLOSED "), ("EOPEN", " STILL OPEN "), ("ESHUT", " SHUT DOWN  "),
-                  ("ESOLD", " PARK SOLD  ")]
-        lines += [(f"RANK{i}", r.center(12)) for i, r in enumerate(M.RANKS)]
-        lines += [("GONE", f"GONE IN {M.FIRST_YEAR // 100}  "), ("DEBTFREE", " DEBT FREE  "),
-                  ("NEVERSHORT", "NEVER SHORT "), ("FULLPARK", " FULL PARK  "), ("NOESCAPE", " NO ESCAPE  ")]
-        assert all(len(t) == 12 for _, t in lines), [t for _, t in lines if len(t) != 12]
+        lines += [("SOUNDON", "SOUND ON    "), ("SOUNDOFF", "SOUND OFF   "), ("FIRE", " PRESS FIRE ")]
         emit_lines(f, lines, "TLine")
-        f.write("\n        ALIGN 256\n")
-        for i, name in enumerate(["SEASON", "WORTH "]):
-            f.write(f"TLab{i}    ; \"{name}\"\n")
-            for c in range(3):
-                f.write("        .byte " + ", ".join(f"${v:02X}" for v in cell(name[2 * c:2 * c + 2])) + "\n")
-        table(f, "TLabLo", ["<TLab0", "<TLab1"])
-        table(f, "TLabHi", [">TLab0", ">TLab1"])
         art = rows(ANIMALS["TYRANNOSAUR"][1])
         f.write(f"TDINO_H = {len(art)}\nTDino    ; the title's tyrannosaur, bottom row first\n")
         for line in reversed(art):
             f.write("        .byte %" + line.replace(".", "0").replace("X", "1") + "\n")
 
-    with open(os.path.join(out, "tables5.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The pages' words, bank 5.\n")
+    with begin("tables5.inc", "The pages' labels and numbers, slice 6.") as f:
+        labels = ["CASH", "DEBT", "COST", "TAKEN", "WORTH", "NAME", "DRAW", "WAGES", "HUNGER", "FENCE", "SELL",
+                  "TIMBER", "STEEL", "TICKET", "FAIR", "STALLS", "SEASON"]
+        assert len(labels) <= 17, "a page of labels"
+        f.write("\n        ALIGN 256\n")
+        for i, name in enumerate(labels):
+            f.write(f"LAB_{name.strip()} = {i}\nSLab{i}    ; \"{name}\"\n")
+            for c in range(3):
+                f.write("        .byte " + ", ".join(f"${v:02X}" for v in cell(f"{name:6}"[2 * c:2 * c + 2])) + "\n")
+        table(f, "SLabLo", [f"<SLab{i}" for i in range(len(labels))])
+        table(f, "SLabHi", [f">SLab{i}" for i in range(len(labels))])
+        cells = Cells()
+        number_cells(cells, "Nm")
+        # three more things to say in a number's place: a price of $1 to $4, where the pairs of
+        # digits have places to spare, and SHORT
+        groups = {name: idx for name, idx in cells.groups}
+
+        def put(name, at, text):
+            if cell(text) not in cells.order:
+                cells.order.append(cell(text))
+            groups[name][at:at + 1] = [cells.order.index(cell(text))]
+        for d in range(1, M.PRICE_MAX + 1):
+            put("NmPair", 0x0A + d, f"${d}")
+        assert len(groups["NmSign"]) == 23 and len(groups["NmLast"]) == 12
+        put("NmSign", 23, " S")
+        put("NmPair", 0x0F, "HO")
+        put("NmLast", 12, "RT")
+        packed(f, cells, "NCell", whole=True)
+
+    with begin("tables6.inc", "Lines of words for the pages, the end screen and the code's, slice 7.") as f:
+        assert len(M.RANKS) == 5
         lines = [(f"PEN{i}", f"PEN {i + 1}".ljust(12)) for i in range(M.PENS)]
         lines += [(f"K{i}", a[0].ljust(12)) for i, a in enumerate(A)]
         lines += [("BUILD", "BUILD PEN   "), ("NOTYET", "NOT YET     "), ("BORROW", "BORROW $500 "),
@@ -362,37 +408,19 @@ def main():
         lines += [("REPAY", "REPAY $500  "), ("GOBACK", "GO BACK     "), ("SELLPARK", "SELL PARK   "), ("ALARM", "   ALARM    "),
                   ("STAY", "STAY OPEN   "), ("CLEAR", "CLEAR PATH  "),
                   ("WARDENS", f"WARDENS ${M.WARDEN_FEE}".ljust(12))]
+        lines += [("ECLOSED", "PARK CLOSED "), ("EOPEN", " STILL OPEN "), ("ESHUT", " SHUT DOWN  "),
+                  ("ESOLD", " PARK SOLD  ")]
+        lines += [(f"RANK{i}", r.center(12)) for i, r in enumerate(M.RANKS)]
+        lines += [("GONE", f"GONE IN {M.FIRST_YEAR // 100}  "), ("DEBTFREE", " DEBT FREE  "),
+                  ("NEVERSHORT", "NEVER SHORT "), ("FULLPARK", " FULL PARK  "), ("NOESCAPE", " NO ESCAPE  "),
+                  ("REPORT", "REPORT CODE "), ("AGAIN", " PLAY AGAIN "),
+                  ("SCAN1", " SCAN WITH  "), ("SCAN2", " YOUR PHONE "), ("FIREBACK", " FIRE  BACK ")]
+        assert all(len(t) == 12 for _, t in lines), [t for _, t in lines if len(t) != 12]
         emit_lines(f, lines, "SLine")
-        labels = ["CASH", "DEBT", "COST", "TAKEN", "WORTH", "NAME", "DRAW", "WAGES", "HUNGER", "FENCE", "SELL",
-                  "TIMBER", "STEEL", "TICKET", "FAIR", " SHORT", "STALLS"]
-        assert len(labels) <= 17, "a page of labels"
-        f.write("\n        ALIGN 256\n")
-        for i, name in enumerate(labels):
-            f.write(f"LAB_{name.strip()} = {i}\nSLab{i}    ; \"{name}\"\n")
-            for c in range(3):
-                f.write("        .byte " + ", ".join(f"${v:02X}" for v in cell(f"{name:6}"[2 * c:2 * c + 2])) + "\n")
-        cells = Cells()
-        number_cells(cells, "Nm")
-        cells.group("Dollar", ["  "] + [f"${i}" for i in range(1, M.PRICE_MAX + 1)])
-        cells.emit(f, "NCell")
-        table(f, "SLabLo", [f"<SLab{i}" for i in range(len(labels))])
-        table(f, "SLabHi", [f">SLab{i}" for i in range(len(labels))])
-    # Eight lines of words fill 240 bytes of a page and leave 16. The pages' small
-    # tables go in the first of those gaps: the bank has no other room for them.
-    path = os.path.join(out, "tables5.inc")
-    text = open(path).read().split("        ALIGN 256\n")
-    small = ("MenuLen  .byte 4, 5, 5, 5, 3      ; lines on each menu: a pen not built, no animal, an animal; the books; the alarm\n"
-             "PageBase .byte 0, 4, 9, 14, 19    ; where each menu's actions begin in Acts\n"
-             "PageCol  .byte $F2, $62, $42      ; the pages' grounds\n")
-    text[1] += small
-    # The fourth page of lines has seven, and room for the labels' addresses but not
-    # for the lines' own: the two tables change places.
-    i = text[4].index("SLineLo")
-    line_tables, text[4] = text[4][i:], text[4][:i]
-    j = text[-1].index("SLabLo")
-    text[4] += text[-1][j:]
-    text[-1] = text[-1][:j] + line_tables
-    open(path, "w").write("        ALIGN 256\n".join(text))
+        f.write("\n        IF (* & $FF) > 206        ; the years' cells, in one page\n        ALIGN 256\n        ENDIF\n")
+        for y in range(10):
+            f.write(f"YCell{y}  .byte " + ", ".join(f"${v:02X}" for v in cell(f"{(M.FIRST_YEAR + y) % 100:02}")) + "\n")
+        table(f, "YearLo", [f"<YCell{y}" for y in range(10)])
     print("tables written.")
 
 
