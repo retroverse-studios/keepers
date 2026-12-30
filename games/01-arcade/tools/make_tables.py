@@ -325,8 +325,8 @@ def main():
     out = os.path.join(here, "..", "src", "gen")
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "tables0.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit.\n\n")
-        f.write(f"MX = {MX}\nROW_H = {ROW_H}\nAISLE_H = {AISLE_H}\nEMPTY_KIND = {len(KINDS)}\n\n")
+        f.write("; Made by tools/make_tables.py. Do not edit. The floor's pictures, slice 0.\n\n")
+        f.write(f"ATT_X0 = {MX - PITCH}\nMX = {MX}\nROW_H = {ROW_H}\nAISLE_H = {AISLE_H}\nEMPTY_KIND = {len(KINDS)}\n\n")
         f.write("        ALIGN 256\nMachineGfx\n")
         for k, kind in enumerate(KINDS):
             emit(f, f"Machine{k}", machine(kind[0]), ROW_H)
@@ -353,7 +353,9 @@ def main():
         emit(f, "ColKid", cols(KID), AISLE_H, True)
         f.write("AisleGfxLo\n        .byte <GfxNone, <GfxAttendant, <GfxKid, <GfxWorking\n")
         f.write("AisleColLo\n        .byte <ColKid, <ColAttendant, <ColKid, <ColAttendant\n")
-        f.write("\n        ALIGN 256\n; by the six-bit mask of places taken in an aisle\n")
+    with open(os.path.join(out, "tables8.inc"), "w") as f:
+        f.write("; Made by tools/make_tables.py. Do not edit. Who draws whom, slice 12.\n\n")
+        f.write("        ALIGN 256\n; by the six-bit mask of places taken in an aisle\n")
         f.write("SplitA  ; the part of the mask the first player draws\n")
         for m in range(64):
             f.write(f"        .byte {split(m)}\n")
@@ -368,7 +370,7 @@ def main():
 
 
     with open(os.path.join(out, "tables1.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The rules' tables, bank 1.\n")
+        f.write("; Made by tools/make_tables.py. Do not edit. The rules' tables, slice 1.\n")
         # ---- the rules' numbers, from the Python version
         c = {"PATIENCE": A.PATIENCE, "PLAY_TICKS": A.PLAY_TICKS, "FIX_TICKS": A.FIX_TICKS,
              "EMPTY_TICKS": A.EMPTY_TICKS, "STEP_BUSY": A.STEP_TICKS - 1, "AISLE_BUSY": A.AISLE_TICKS - 1,
@@ -383,10 +385,6 @@ def main():
             f.write(f"{k} = {v}\n")
 
         f.write("\n        ALIGN 256\n")
-        table(f, "PullTab", [A.pull_of(k, m) for m in range(A.MONTHS) for k in range(8)],
-              "eight kinds a month")
-        f.write("\n        ALIGN 256\n")
-        table(f, "WearTab", [k[5] for k in KINDS])
         table(f, "DemandTab", A.DEMAND)
         table(f, "RentTab", [lv["rent"][m // 12] // 10 for lv in A.LEVELS for m in range(A.MONTHS)],
               "tens of dollars; 36 months for each level")
@@ -395,6 +393,11 @@ def main():
         table(f, "StartCashHi", [lv["start_cash"] // 10 >> 8 for lv in A.LEVELS])
         table(f, "CreditLo", [lv["credit"] // 10 & 255 for lv in A.LEVELS])
         table(f, "CreditHi", [lv["credit"] // 10 >> 8 for lv in A.LEVELS])
+        table(f, "StartKinds", [len(KINDS) if not f_ else f_[0] | (16 if f_[1] == 2 else 0) for f_ in TEST_FLOOR],
+              "the test floor, sims/scenario.py")
+    with open(os.path.join(out, "tables7.inc"), "w") as f:
+        f.write("; Made by tools/make_tables.py. Do not edit. The tables of the rules in the last slice.\n")
+        table(f, "WearTab", [k[5] for k in KINDS])
         table(f, "PestChance", [lv["pest_chance"] for lv in A.LEVELS])
         table(f, "WalkTab", [4 + 2 * (s % 6) + 4 * (2 - s // 6) for s in range(18)],
               "ticks from the door to each place")
@@ -402,10 +405,8 @@ def main():
         table(f, "ColBit", [1 << (s % 6) for s in range(18)])
         table(f, "RowBase", [0, 6, 12])
         table(f, "FixedConds", A.FIXED_CONDS, "the condition a repair restores, by repairs so far")
-        table(f, "StartKinds", [len(KINDS) if not f_ else f_[0] | (16 if f_[1] == 2 else 0) for f_ in TEST_FLOOR],
-              "the test floor, sims/scenario.py")
     with open(os.path.join(out, "tables2.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. Words and numbers, bank 2.\n")
+        f.write("; Made by tools/make_tables.py. Do not edit. Words and numbers, slice 2.\n")
         # ---- the status strip: "JAN 81 $3500", twelve characters in six cells
         months = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()
         cells = Cells()
@@ -418,12 +419,14 @@ def main():
         table(f, "MonOf", [m % 12 for m in range(A.MONTHS)])
         table(f, "YearOf", [m // 12 for m in range(A.MONTHS)])
 
+    with open(os.path.join(out, "pulltab.inc"), "w") as f:
+        f.write("; Made by tools/make_tables.py. Do not edit. Eight kinds a month, 36 months: the end of slices 1 and 4.\n")
+        for m in range(A.MONTHS):
+            f.write("        .byte " + ", ".join(str(A.pull_of(k, m)) for k in range(8)) + "\n")
     with open(os.path.join(out, "tables4.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The shop's sums, bank 4.\n")
+        f.write("; Made by tools/make_tables.py. Do not edit. The shop's sums, slice 4.\n")
         out_months = [max(0, k[1]) for k in KINDS]
         assert out_months == sorted(out_months), "the shop counts on kinds coming out in order"
-        table(f, "Pull4", [A.pull_of(k, m) for m in range(A.MONTHS) for k in range(8)],
-              "PullTab again: eight kinds a month")
         resale = [A.resale(k, m) // 10 for m in range(A.MONTHS) for k in range(8)]
         assert all(0 < r < 256 for r in resale)
         assert all(A.cost(k, m) == 2 * A.resale(k, m) for m in range(A.MONTHS) for k in range(8))
@@ -439,22 +442,13 @@ def main():
         table(f, "YearOf4", [m // 12 for m in range(A.MONTHS)])
 
     with open(os.path.join(out, "tables5.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The shop's words and pictures, bank 5.\n")
+        f.write("; Made by tools/make_tables.py. Do not edit. Labels, numbers and pictures, slice 6.\n")
         cells = Cells()
         number_cells(cells, "Nm")
         cells.emit(f, "NCell")
-        lines = [(f"NAME{k}", kind[0].center(12)) for k, kind in enumerate(KINDS)]
-        lines += [("SHOP", "  THE SHOP  "), ("MAINT", "MAINTENANCE "), ("BOOKS", " THE BOOKS  "),
-                  ("BUY", "BUY THIS ONE"), ("NEXT", "NEXT MACHINE"),
-                  ("PLAY25", "PLAY FOR 25C"), ("PLAY50", "PLAY FOR 50C"),
-                  ("EMPTY", " EMPTY BOX  "), ("FIX", "FIX IT   $30"),
-                  ("SEEBOOKS", " SEE BOOKS  "),
-                  ("BORROW", "BORROW  $500"), ("REPAY", "REPAY   $500"), ("BACK", "BACK TO WORK"),
-                  ("GOBACK", "  GO BACK   "), ("SELLUP", "SELL ARCADE ")]
-        emit_lines(f, lines, "SLine")
         f.write("\n        ALIGN 256\n; labels: the left half of a line, with a number to its right\n")
         labels = ["CASH", "DEBT", "COST", "COINS", "PULL", "SELL", "OWNED", "COND", "FIXES",
-                  "RENT", "TAKEN", "LAST", "WORTH"]
+                  "RENT", "TAKEN", "LAST", "WORTH", "MONTHS"]
         assert len(labels) * 15 <= 256
         for i, name in enumerate(labels):
             text = name.ljust(6)
@@ -468,31 +462,31 @@ def main():
             emit(f, f"ShopPic{k}", machine(kind[0]), ROW_H)
         f.write("ShopPicLo\n        .byte " + ", ".join(f"<ShopPic{k}" for k in range(len(KINDS))) + "\n")
         f.write("ShopPicHi\n        .byte " + ", ".join(f">ShopPic{k}" for k in range(len(KINDS))) + "\n")
-        assert A.FIX_COST == 30, "the shop's FIX IT line says $30"
 
     with open(os.path.join(out, "tables6.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The end screen's words, bank 6.\n")
+        f.write("; Made by tools/make_tables.py. Do not edit. Lines of words for the shop, the end screen and the code's, slice 7.\n")
         f.write(f"GOOD_NAME = {A.GOOD_NAME}\nALL_KINDS = {(1 << len(KINDS)) - 1}\n")
-        cells = Cells()
-        number_cells(cells, "En")
-        cells.emit(f, "ECell")
+        lines = [(f"NAME{k}", kind[0].center(12)) for k, kind in enumerate(KINDS)]
+        lines += [("SHOP", "  THE SHOP  "), ("MAINT", "MAINTENANCE "), ("BOOKS", " THE BOOKS  "),
+                  ("BUY", "BUY THIS ONE"), ("NEXT", "NEXT MACHINE"),
+                  ("PLAY25", "PLAY FOR 25C"), ("PLAY50", "PLAY FOR 50C"),
+                  ("EMPTY", " EMPTY BOX  "), ("FIX", "FIX IT   $30"),
+                  ("SEEBOOKS", " SEE BOOKS  "),
+                  ("BORROW", "BORROW  $500"), ("REPAY", "REPAY   $500"), ("BACK", "BACK TO WORK"),
+                  ("GOBACK", "  GO BACK   "), ("SELLUP", "SELL ARCADE ")]
+        assert A.FIX_COST == 30, "the shop's FIX IT line says $30"
         assert len(A.RANKS) == 8
-        lines = [(f"RANK{i}", r.center(12)) for i, r in enumerate(A.RANKS)]
+        lines += [(f"RANK{i}", r.center(12)) for i, r in enumerate(A.RANKS)]
         lines += [("OPEN", " STILL OPEN "), ("SHUT", "   CLOSED   "), ("ESOLD", "ARCADE SOLD "),
                   ("DEBTFREE", " DEBT FREE  "), ("NEVERSHORT", "NEVER SHORT "),
                   ("GOODNAME", " GOOD NAME  "), ("EVERYKIND", " EVERY KIND "),
-                  ("AGAIN", " PRESS FIRE ")]
-        emit_lines(f, lines, "ELine")
-        f.write("\n        ALIGN 256\n")
-        for i, name in enumerate(["MONTHS", "WORTH "]):
-            f.write(f"ELab{i}    ; \"{name}\"\n")
-            for c in range(3):
-                f.write("        .byte " + ", ".join(f"${v:02X}" for v in cell(name[2 * c:2 * c + 2])) + "\n")
-        f.write("ELabLo\n        .byte <ELab0, <ELab1\nELabHi\n        .byte >ELab0, >ELab1\n")
+                  ("REPORT", "REPORT CODE "), ("AGAIN", " PLAY AGAIN "),
+                  ("SCAN1", " SCAN WITH  "), ("SCAN2", " YOUR PHONE "), ("FIREBACK", " FIRE  BACK ")]
+        emit_lines(f, lines, "WLine")
         assert A.RANK_WORTH[0] == 0
 
     with open(os.path.join(out, "tables3.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The title screen's words, bank 3.\n")
+        f.write("; Made by tools/make_tables.py. Do not edit. The title screen's words, slice 3.\n")
         emit_lines(f, [("KEEPERS", "  KEEPERS   "), ("ARCADE", "   ARCADE   "),
                        ("EASY", " LEVEL EASY "), ("NORMAL", "LEVEL NORMAL"), ("HARD", " LEVEL HARD "),
                        ("SOUND_ON", "  SOUND ON  "), ("SOUND_OFF", " SOUND OFF  "),

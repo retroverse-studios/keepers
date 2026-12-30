@@ -180,7 +180,7 @@ The code players never tire and always walk the shortest way. A person will do w
 - Whole numbers only, and money in tens of dollars. Everything that looks like a sum over months (pull, arrivals, rent) is a table in ROM, made from the Python version by `tools/make_tables.py`.
 - Random numbers come from one 16-bit shift register, drawn in the same order by both.
 - A tick's work is cut into eight parts over four frames, so no frame runs long. The list is at the top of `src/arcade.asm`.
-- Memory: 126 of the Superchip's 128 bytes (machines 72, children 36, scratch 18) and about 100 of the console's 128.
+- Memory: a 3E cartridge since 2026-12-30, with four banks of 1K in use: the floor (machines 72 bytes, children 36, scratch 18) and what has been counted, the ledger of the report, and two for the QR code. About 108 of the console's 128, and 18 for the stack.
 - Of the cartridge's eight banks, seven are in use: the floor's picture in bank 0, the rules in bank 1, the status strip in bank 2, the title screen in bank 3, the shop's and the end's sums in bank 4, the shop's three screens in bank 5 and the end screen in bank 6.
 
 ## Not decided
@@ -216,4 +216,6 @@ On normal the best kind of code player mostly ends at LOCAL LEGEND.
 
 ## Not built
 
-A ledger for each machine (what it cost and has earned: the Superchip has no memory left for it), the door, a child seen walking, and a machine's screen changing while it is played. The picture rolls for a frame or two as a game starts from the title and as the end screen comes and goes. The end screen's rank is worked out on the cartridge only, and is checked by looking, not by `tools/compare.py`.
+The ledger for each machine is kept since 2026-12-30, but only the report shows it, not the game's own screens. Still not built: the door, a child seen walking, and a machine's screen changing while it is played.
+
+The end screen's rank is worked out on the cartridge only, and is checked by looking, not by `tools/compare.py`. What the arcade is worth is checked, as it is in the report.

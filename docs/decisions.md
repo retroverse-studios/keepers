@@ -199,3 +199,18 @@ A search for tricks in the other five games found that Paddock was best played w
 | WORLD FAMOUS needs an animal in all five pens | The top rank should be for the goal |
 
 The numbers before and after are in `games/03-paddock/docs/01-spec.md`. The page keeps the old cartridge until Michael has played the new one.
+
+## Arcade: the cartridge makes its own report code, 2026-12-30
+
+Michael said to fix all the cartridges and have the QR code working at the end of the game. Arcade is the first.
+
+| Changed | Why |
+| --- | --- |
+| The cartridge is 32K of type 3E, not F4SC | The report needs a line for each machine bought, the takings of each month and more: about 1,000 bytes, and the QR code takes 1,300 while it is made. The Superchip adds 128. This goes back on the series' "no 3E" of the start. There is still no ARM chip: the console's own processor works the code out |
+| The end screen has a menu: REPORT CODE and PLAY AGAIN | As in the studio's other games. Up and down choose and fire goes |
+| Fire on the code goes back to the end screen | The code can be looked at again |
+| A dark frame before the title and before a new game | The picture used to jump there |
+
+The rules, the pictures and the sound are as they were, and `tools/compare.py` holds them to the Python version as before. It now goes on past the end of a game and checks the report's letters, message and squares too. `tools/strange.py` does that for made-up games that no one would play.
+
+The code's screen and the code maker are in `shared/qr/`, for the other five games to use. The page keeps the F4SC cartridge until Michael has scanned the new one.

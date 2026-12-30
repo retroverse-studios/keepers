@@ -4,8 +4,8 @@
     python3 tools/report.py check        have the rules changed since the edition they are known by?
 
 The report page (site/arcade in the reports repo) reads the same letters. The
-cartridge does not make them yet: Recorded, below, is the Python version of
-the game with the notes a cartridge would have to take.
+cartridge makes them too (src/notes.inc and src/pack.inc): Recorded, below, is
+the Python version of the game with the notes the cartridge takes.
 
 The first letter is the game: G is Arcade. Then a string of bits, high bit
 first, five to a letter, 0s to the end of the last letter. The letters are 0
@@ -43,6 +43,9 @@ to 9 and A to V, for 0 to 31.
   5      a check: from 0, for every five bits before it, five times what it was and
          those bits, the low 5. One wrong letter always shows
 
+The first 88 machines bought are noted, and none after them. So no more than
+63 of them are ever only counted.
+
 Rounded to the nearest (a repair or two shows as none), except the shares, which are cut down.
 """
 import hashlib
@@ -55,6 +58,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "sims"))
 import arcade_model as A        # noqa: E402
 
 GAME, MOST = "G", 183
+LEDGER = 88                     # machines there is room to note
 LETTERS = "0123456789ABCDEFGHIJKLMNOPQRSTUV"
 ENDS = {"closed": 1, "survived": 2, "sold": 3}
 EDITION = 1
@@ -84,7 +88,8 @@ class Recorded(A.Arcade):
         if ok:
             m = self.slots[slot]
             m.line = dict(kind=kind, month=self.month, cost=A.cost(kind, self.month), sold=None, got=0, took=0, fixes=0, dear=False)
-            self.ledger.append(m.line)
+            if len(self.ledger) < LEDGER:
+                self.ledger.append(m.line)
         return ok
 
     def sell(self, slot):
