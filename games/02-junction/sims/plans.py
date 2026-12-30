@@ -33,7 +33,7 @@ class Cart(Line):
         self.sales = {}
 
     def worth(self):
-        return super().worth() + (sum(OPEN_COST[t] // 2 for t in range(TRACKS) if self.open[t]) if FULL[0] else 0)
+        return super().worth() - (sum(OPEN_COST[t] // 2 for t in range(TRACKS) if self.open[t]) if HALF[0] else 0)
 
     def office(self, t=None):
         assert not self.busy and self.x == 0, "the office is at the platform end, with nothing in hand"
@@ -232,27 +232,27 @@ class Plan(Master):
 
 ALWAYS = ((0, 40),)
 # Changes to try with -c: made in memory only. (place, good): the new price; open: what tracks cost;
-# dues: added to every season's; full: tracks count at the end for all they cost.
+# half: tracks count at the end for half of what they cost.
 CHANGES = {
     "none": {},
+    "before": dict(open=[0, 3000, 4000, 6000], upkeep=[120, 200, 200, 280], half=True),   # the rules up to 2026-12-30
+    "town coal 70": {(TOWN, COAL): 70},
     "town coal 60": {(TOWN, COAL): 60},
-    "town coal 50": {(TOWN, COAL): 50},
+    "mine mail 70": {(1, MAIL): 70},
     "mine mail 60": {(1, MAIL): 60},
+    "both 70": {(TOWN, COAL): 70, (1, MAIL): 70},
     "both 60": {(TOWN, COAL): 60, (1, MAIL): 60},
-    "tracks count in full": dict(full=True),
-    "tracks a third cheaper": dict(open=[0, 2000, 2700, 4000]),
-    "coal 60, tracks a third cheaper": {(TOWN, COAL): 60, "open": [0, 2000, 2700, 4000]},
-    "coal 60, tracks in full": {(TOWN, COAL): 60, "full": True},
-    "a third cheaper, in full": dict(open=[0, 2000, 2700, 4000], full=True),
     "half price": dict(open=[0, 1500, 2000, 3000]),
+    "upkeep as before": dict(upkeep=[120, 200, 200, 280]),
 }
-OLD_BASE, OLD_OPEN, FULL = [list(x) for x in BASE], list(OPEN_COST), [False]
+OLD_BASE, OLD_OPEN, OLD_UPKEEP, HALF = [list(x) for x in BASE], list(OPEN_COST), list(TRACK_UPKEEP), [False]
 
 
 def change(c):
     for p in range(5): BASE[p][:] = [c.get((p, k), OLD_BASE[p][k]) for k in range(5)]
     OPEN_COST[:] = c.get("open", OLD_OPEN)
-    FULL[0] = c.get("full", False)
+    TRACK_UPKEEP[:] = c.get("upkeep", OLD_UPKEEP)
+    HALF[0] = c.get("half", False)
 
 
 PLANS = {
@@ -303,7 +303,12 @@ PLANS = {
     "sells up end of 1892": dict(sell_at=11),
     "sells up at once": dict(sell_at=0),
     "slow (stands about)": dict(dawdle=.10),
+    "slow, mine only": dict(tracks=1, dawdle=.10),
+    "slow, two tracks": dict(tracks=2, dawdle=.10),
+    "slow, three tracks": dict(tracks=3, dawdle=.10),
     "very slow": dict(dawdle=.25),
+    "very slow, two tracks": dict(tracks=2, dawdle=.25),
+    "very slow, borrows $5,000": dict(debt=5000, dawdle=.25),
 }
 
 

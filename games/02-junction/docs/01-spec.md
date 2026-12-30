@@ -3,14 +3,14 @@
 The rules of the second Keepers game, as they stand in `sims/line_model.py`. That file is the authority: where this page and the file differ, the file is right. The cartridge follows it.
 
 ```
-make test       nine checks on the rules
+make test       eleven checks on the rules
 make play       play it in a terminal
 make balance    how eight kinds of code player get on
 make            build the cartridge (make run opens it in Stella)
 make compare    play the cartridge beside the Python version
 ```
 
-**Status, 2026-12-12:** first draft, on a cartridge, written and tuned with code players only. Every number here is a starting point.
+**Status, 2026-12-30:** a whole game on a cartridge, in an early build. The rules were written and tuned with code players only. Every number here is a starting point.
 
 ## The idea
 
@@ -31,9 +31,9 @@ Four tracks leave the junction, one above the other. Each runs to one far statio
 | Track | Runs to | Which makes | Length, dots | To open | Upkeep a season |
 | --- | --- | --- | --- | --- | --- |
 | 1 | The mine | Coal | 64 | open at the start | $120 |
-| 2 | The farm | Grain | 96 | $3,000 | $200 |
-| 3 | The forest | Timber | 96 | $4,000 | $200 |
-| 4 | The port | Fish | 128 | $6,000 | $280 |
+| 2 | The farm | Grain | 96 | $2,000 | $120 |
+| 3 | The forest | Timber | 96 | $2,700 | $120 |
+| 4 | The port | Fish | 128 | $4,000 | $160 |
 
 Tracks open in order. A track holds one engine.
 
@@ -142,15 +142,15 @@ Running costs (coal, services, repairs) are paid as they fall, and go on the deb
 
 ## The end
 
-The line is worth its cash, less its debt, plus each engine at its resale price and each opened track at half what it cost.
+The line is worth its cash, less its debt, plus each engine at its resale price and each opened track at what it cost.
 
 | Still running, and worth | Rank |
 | --- | --- |
 | less than nothing | IN THE RED |
 | $0 or more | GETTING BY |
-| $4,000 or more | SOUND LINE |
-| $10,000 or more | COUNTY PRIDE |
-| $18,000 or more | RAILWAY KING |
+| $10,000 or more | SOUND LINE |
+| $25,000 or more | COUNTY PRIDE |
+| $40,000 or more | RAILWAY KING |
 
 A line that was sold (the books' last line, SELL LINE, chosen twice; Michael asked for a way to leave early, 2026-12-12) is ranked by its worth like one still running, but no higher than COUNTY PRIDE. The strip and the end screen say LINE SOLD.
 
@@ -165,25 +165,51 @@ A line that closed is ranked by the year: GONE IN 1890 to GONE IN 1899.
 
 ## How the code players get on
 
-`make balance`, 16 games each, normal level:
+`make balance`, 16 games each, normal level, with the numbers of 2026-12-30:
 
 | Player | Still running | Worth, middle game |
 | --- | --- | --- |
 | Does nothing | 0 of 16 | |
 | Stays at the first platform | 0 of 16 | |
-| One track, walks | 16 | -$2,810 |
-| Careful: buys nothing from mid 1892 to the end of 1895 | 15 | $17,720 |
-| Greedy: buys whenever the bank allows | 2 | |
+| One track with the small engine, walks | 16 | -$2,810 |
+| Careful: buys nothing from mid 1892 to the end of 1895 | 16 | $40,760 |
+| Greedy: buys whenever the bank allows, up to a debt of $10,500 | 13 | $40,430 |
 | Timid: borrows nothing more | 16 | -$2,810 |
-| Never services an engine | 16 | $6,180 |
-| Sells everything in the town | 16 | $5,650 |
+| Never services an engine | 16 | $30,090 |
+| Sells everything in the town | 13 | $11,180 |
 
-On easy the careful player always lasts, at about $40,000. On hard it lasts 15 times in 16, at about $6,600.
+On easy the careful player always lasts, at about $57,700. On hard it always lasts, at about $26,100, and the greedy player always closes.
+
+These players choose engines and tracks without walking to that platform's office. The players in `sims/plans.py` walk to every page, as a person must.
+
+**Building the junction is the best way to play, 2026-12-30.** `plans.py` was written to look for a plan that beats the game, and found one: sell the small engine on the first day, buy the Goods engine, and never open a second track. A track cost $3,000 to $6,000, took $200 to $280 a season to keep up, and counted for only half its price at the end. On hard, every plan in `plans.py` that opened a track did worse than this. The worth in the middle game of 12, for players who walk:
+
+| Plan | Easy, before | Easy, now | Normal, before | Normal, now | Hard, before | Hard, now |
+| --- | --- | --- | --- | --- | --- | --- |
+| One track, with the Goods engine | $24,730 | $24,730 | $14,990 | $14,990 | $12,740 | $12,740 |
+| Two tracks | $24,430 | $28,810 | $12,810 | $17,440 | $8,010 | $13,570 |
+| Three tracks, well run | $33,490 | $44,950 | $20,030 | $30,560 | $11,660 | $24,450 |
+| Four tracks, careful | $43,910 | $60,320 | $12,870 | $41,010 | $6,270 | $24,430 |
+| Four tracks, well run, a Heavy engine to the port | $47,700 | $66,010 | $18,620 | $46,370 | $5,950 | $35,800 |
+| Four tracks, slow | $36,940 | $55,080 | $7,310 | $27,670 | $2,630 | $12,450 |
+
+What changed:
+
+- The farm, forest and port tracks cost $2,000, $2,700 and $4,000 to open, not $3,000, $4,000 and $6,000.
+- A track counts at the end for all it cost, not half.
+- Those three tracks' upkeep is $120, $120 and $160 a season, not $200, $200 and $280. Without this a line with two tracks still did worse than a line with one on normal and hard.
+- The ranks start higher: $10,000, $25,000 and $40,000, not $4,000, $10,000 and $18,000. One track is a SOUND LINE at best on normal and hard. RAILWAY KING on normal needs four tracks, run well: the careful player reached it in 8 games of 12.
+
+After the change every plan was played again, with 400 made-up plans on each level. The best on each level had four tracks.
+
+A very slow player on hard is still better off with one track: 3 games in 12 stayed open with four, 11 with two and all 12 with one.
 
 What this shows, and does not:
 
-- The timid player never opens a second track: on normal a line cannot save enough to grow without borrowing. That may be too strict.
-- The balance is sensitive. In tuning, a tenth more on the running costs closed every player. Expect the numbers to move with play.
+- The slump is gentler than it was. On normal, before, 2 greedy games in 16 lasted; now 13 do. Borrowing to the bank's limit still closes nearly every line on every level.
+- RAILWAY KING is easy to reach on easy, and rare on hard: the best plans there reach it in 2 games of 12 at most.
+- Opening a track costs nothing in the end, so a line with money to spare can open its last tracks in 1899 for the FOUR TRACKS badge.
+- The timid player never opens a second track on normal: a line with the small engine cannot save enough to grow without borrowing.
 - The code players do not show whether it is fun, or whether four trains are too many for one pair of legs.
 
 ## The cartridge
@@ -196,7 +222,7 @@ What this shows, and does not:
 - **Memory.** The trains' slower-changing state, the yard, the stations' stock and the 25 gluts are in the Superchip.
 - **Banks:** 0 the junction's picture, 1 the rules, 2 the top line, 3 the title and the end screen, 5 the office, 6 the prices. Banks 4 and 7 are empty.
 
-Rough edges: an engine is one small drawing and pulls no wagons you can see; there is no music; the rank and badges on the end screen are worked out by the cartridge alone and are outside the comparison.
+Rough edges: an engine is one small drawing and pulls no wagons you can see; there is no music; the rank and badges on the end screen are worked out by the cartridge alone and are outside the comparison (the ranks were checked another way on 2026-12-30: the ends of 66 games were written into the emulated console's memory, and the worth and rank it showed were the Python version's).
 
 ## Not decided
 

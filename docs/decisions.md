@@ -226,3 +226,5 @@ Michael said to fix all the cartridges. The search for tricks had found that the
 | A field that is sold ranks FLYING CLUB at best | AIR PARK and AIRPORT are for ten years served |
 
 The best plan is now to build the field up, on every level. The numbers are in `games/06-airfield/docs/01-spec.md`.
+
+**2026-12-30, Junction's tracks.** The plan hunt had found that one track with a Goods engine beat a full junction on normal and hard. Now a track costs less to open ($2,000, $2,700, $4,000), counts at the end for all it cost, and costs less to keep up. The ranks moved up to match. The best plan in the hunt has four tracks on every level. The slump is gentler on normal than it was: to be judged by play. The figures are in `games/02-junction/docs/01-spec.md`. The page keeps the old cartridge until Michael has played the new one.

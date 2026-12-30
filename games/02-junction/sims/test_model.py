@@ -17,10 +17,12 @@ def test_office():
     g = Line(1)
     assert not g.buy_engine(0, TANK), "a track holds one engine"
     assert not g.buy_engine(1, TANK), "the second track is not open"
-    g.cash = 2000
+    g.cash = 1990
     assert not g.open_track(), "not enough money"
-    g.cash = 9000
+    g.cash = 8000
+    worth = g.worth()
     assert g.open_track() and g.open[1] and g.cash == 6000 and g.next_track() == 2
+    assert g.worth() == worth, "a track counts for all it cost"
     assert not g.buy_engine(1, HEAVY), "the heavy engine is not out until 1894"
     assert g.buy_engine(1, GOODS_ENGINE) and g.cash == 3000
     assert g.sell_engine(1) and g.cash == 4500 and not g.trains[1]
@@ -137,6 +139,16 @@ def test_the_numbers_make_a_game():
     slump = [t - c for g in careful for s, t, c, *_ in g.log if 16 <= s < 24]
     boom = [t - c for g in careful for s, t, c, *_ in g.log if 4 <= s < 12]
     assert sum(slump) / len(slump) < sum(boom) / len(boom) / 2, "1894 and 1895 should be lean"
+
+
+def test_building_the_junction_pays():
+    """The best way to play one track, against the careful player with four."""
+    from plans import PLANS, play as play_plan, score
+    for level in range(3):
+        one, two, four = (score([play_plan(PLANS[name], s, level) for s in range(1, 6)])
+                          for name in ("mine only, goods at once", "two tracks", "careful"))
+        assert one < two < four, f"{LEVEL_NAMES[level]}: one track {one}, two {two}, four {four}"
+        assert four > one * 3 // 2, f"{LEVEL_NAMES[level]}: one track {one}, four {four}"
 
 
 def test_selling_the_line():

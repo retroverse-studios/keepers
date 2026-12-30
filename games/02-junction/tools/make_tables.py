@@ -195,9 +195,9 @@ def main():
         table(f, "Resale", [tens(M.engine_resale(k)) for k in range(3)])
         table(f, "OpenCostLo", [tens(c) & 255 for c in M.OPEN_COST])
         table(f, "OpenCostHi", [tens(c) >> 8 for c in M.OPEN_COST])
-        half = [0] + [tens(sum(c // 2 for c in M.OPEN_COST[:n])) for n in range(1, 5)]
-        table(f, "HalfOpenLo", [v & 255 for v in half], "by tracks open: half what they cost")
-        table(f, "HalfOpenHi", [v >> 8 for v in half])
+        whole = [0] + [tens(sum(M.OPEN_COST[:n])) for n in range(1, 5)]
+        table(f, "TrackWorthLo", [v & 255 for v in whole], "by tracks open: what they cost")
+        table(f, "TrackWorthHi", [v >> 8 for v in whole])
         assert M.RANK_WORTH[0] == 0
         table(f, "RankLo", [tens(w) & 255 for w in M.RANK_WORTH[1:]], "tens of dollars")
         table(f, "RankHi", [tens(w) >> 8 for w in M.RANK_WORTH[1:]])

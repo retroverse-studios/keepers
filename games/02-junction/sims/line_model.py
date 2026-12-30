@@ -51,10 +51,11 @@ STOCK_MAX = 12               # wagons a station holds; the yard, of each good
 GLUT_MAX = 12                # a price falls a sixteenth for each wagon just sold
 DWELL = 24                   # ticks a train stands at the far station
 
-# The tracks: length in dots, what opening one costs, upkeep a season.
+# The tracks: length in dots, what opening one costs, upkeep a season. A track
+# counts at the end for all it cost, so money put into the junction is not lost.
 LENGTH = [64, 96, 96, 128]
-OPEN_COST = [0, 3000, 4000, 6000]
-TRACK_UPKEEP = [120, 200, 200, 280]
+OPEN_COST = [0, 2000, 2700, 4000]
+TRACK_UPKEEP = [120, 120, 120, 160]
 # Where on a track a washout or a breakdown falls: base + (a random byte & mask).
 SPOT_BASE = [8, 16, 16, 32]
 SPOT_MASK = [31, 63, 63, 63]
@@ -93,7 +94,7 @@ LEVELS = [
          dues=[300, 350, 400, 450, 500, 550, 600, 650, 700, 750]),
 ]
 WASH_SEASON = [2, 1, 2, 1]   # washouts come twice as often in spring and autumn
-RANK_WORTH = [0, 4000, 10000, 18000]  # the least a line is worth for each rank above the lowest
+RANK_WORTH = [0, 10000, 25000, 40000]  # the least a line is worth for each rank above the lowest
 RANKS = ["IN THE RED", "GETTING BY", "SOUND LINE", "COUNTY PRIDE", "RAILWAY KING"]
 
 NONE, LEFT, RIGHT, UP, DOWN = range(5)
@@ -250,7 +251,7 @@ class Line:
 
     def worth(self):
         return (self.cash - self.debt + sum(engine_resale(tr.kind) for tr in self.trains if tr)
-                + sum(OPEN_COST[t] // 2 for t in range(TRACKS) if self.open[t]))
+                + sum(OPEN_COST[t] for t in range(TRACKS) if self.open[t]))
 
     # ---- the end of the game: a rank and some badges
     def rank(self):

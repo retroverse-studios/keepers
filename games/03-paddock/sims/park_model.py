@@ -441,8 +441,7 @@ class Park:
             if self.sick[p]:
                 self.sick[p] += 1
                 if self.sick[p] > SICK_MAX:
-                    self.kind[p] = NO_KIND               # it dies
-                    self._lose_name(NAME_DEATH)
+                    self._dies(p)
                     continue
             elif self.rand8() < (STARVE_CHANCE if self.hunger[p] >= STARVING else SICK_CHANCE):
                 self.sick[p] = 1
@@ -456,6 +455,10 @@ class Park:
             for p in range(PENS):
                 if self.built[p]:
                     self.fence[p] = max(0, self.fence[p] - blow)
+
+    def _dies(self, p):
+        self.kind[p] = NO_KIND
+        self._lose_name(NAME_DEATH)
 
     def _escape(self, p):
         self.state[p] = LOOSE

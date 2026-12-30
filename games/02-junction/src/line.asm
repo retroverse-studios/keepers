@@ -1604,11 +1604,11 @@ Worth
 .noEng  dex
         bpl .eng
         ldy Opened
-        lda HalfOpenLo,y
+        lda TrackWorthLo,y
         clc
         adc T0
         sta T0
-        lda HalfOpenHi,y
+        lda TrackWorthHi,y
         adc T1
         sta T1
         rts
