@@ -2,12 +2,6 @@
 
 The rules of these games have changed in `games/`, and their pages still have the old cartridges and manuals. For each: change MANUAL.md as listed, run `make site` in the game's folder, take the page's pictures again, and check the page's own words. `site/build.py` makes every game's manual page, so change a MANUAL.md only when its cartridge goes up.
 
-## Arcade
-
-- Lines 20, 227 and 239: the cartridge is type 3E with memory of its own, not a Superchip. The same on `site/arcade/index.html` and in README.md and `site/index.html`, which speak for all six.
-- The end screen: REPORT CODE and PLAY AGAIN, what the code is, that it holds no names, and the page it opens.
-- With it go *Eight Arcades*, a Strategy guide button, and the row on the reports hub.
-
 ## Paddock
 
 - The table of animals, the ticket prices, what WORLD FAMOUS wants, and tips 1, 7, 8 and 9.

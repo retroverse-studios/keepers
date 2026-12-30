@@ -17,7 +17,7 @@ Your job is to still be open on the last day of December 1983.
 
 ## GETTING STARTED
 
-1. Put the cartridge in and switch on. On a flash cartridge or in an emulator, the file is `arcade.bin`. It is a 32K cartridge with a Superchip (type F4SC) for NTSC consoles.
+1. Put the cartridge in and switch on. On a flash cartridge or in an emulator, the file is `arcade.bin`. It is a 32K cartridge with memory of its own (type 3E) for NTSC consoles.
 2. Plug a joystick into the left port.
 3. On the title screen, push the stick **up or down** to choose a line and **left or right** to change it:
    - **LEVEL**: easy, normal or hard. SELECT also changes it.
@@ -184,6 +184,39 @@ There are four badges:
 | GOOD NAME | Ending with the best name in town |
 | EVERY KIND | Having bought all eight kinds of machine at least once |
 
+Under them is a menu. Push the stick **up or down** to choose, and press **fire**:
+
+| Line | What it does |
+| --- | --- |
+| REPORT CODE | Shows the report of your arcade as a square code |
+| PLAY AGAIN | Back to the title screen |
+
+## THE REPORT ON YOUR PHONE
+
+![The end screen, with its menu](../../site/arcade/pictures/end.png)
+
+Choose REPORT CODE and wait about four seconds while the code settles. Point your phone's camera at it and open the address it finds. Fire goes back to the end screen, and you can look at the code again.
+
+![The code](../../site/arcade/pictures/code.png)
+
+The code above works. It is from a game a program played.
+
+The report is laid out as a trade paper for arcade owners. It has:
+
+- the takings of every month, against the rent, the power and the interest;
+- the crowd, and how much of it your machines could draw;
+- the till and the loan;
+- every machine you bought, with what it cost, what it took and what it made;
+- what is worth another look.
+
+You can give the arcade a name, save the report, print it or keep it as a PDF. Saved arcades can be sorted and compared.
+
+The code holds the game and nothing about you. The cartridge packs the whole report into the address, after the #, and that part is never sent to the site. A report you save stays in your own browser.
+
+After a long game with many machines, not everything fits. Then the till and the loan are shown twice a year, and repairs and prices are left out. If it is still too much, the first machines you sold are only added up. The report says so when that happens.
+
+You can look at [eight finished games](https://reports.retroverse.studio/arcade/samples.html), and read [*Eight Arcades*](https://keepers.retroverse.studio/arcade/eight-arcades.html), the strategy guide made from them.
+
 ## CONSOLE SWITCHES
 
 | Switch | What it does |
@@ -224,7 +257,7 @@ This game is not a history. The machines and their names are invented, the numbe
 
 The Atari 2600 came out in 1977. It was designed to play games like the ones in the arcades of the mid 1970s: two bats and a ball, two tanks and their shells.
 
-- **It has 128 bytes of memory.** That is 128 numbers from 0 to 255, for everything the game must remember. This cartridge adds 128 more with a Superchip, a part that some of Atari's own later cartridges carried.
+- **It has 128 bytes of memory.** That is 128 numbers from 0 to 255, for everything the game must remember. This cartridge brings 4,096 more. Its type, 3E, is one the 2600's own programmers worked out, many years after the console was new. The game itself needs 128 of them. The rest are for the report: the notes it takes as you play, and the code.
 - **It has no screen memory.** The program does not draw a picture and leave it there. It tells the video chip what to show on each line of the television, as the line is being drawn, sixty times a second.
 - **It can show two sprites,** two shots and a ball on a line, and a blocky background. Anything more is a trick of timing.
 
@@ -235,8 +268,9 @@ So this cartridge has to cheat a little, the way 2600 games always have:
 - **The six machines in a row** are two sprites, each shown three times, each given a new picture between its copies as the line is drawn.
 - **The children** are copies of one sprite, which is why at most three can stand in an aisle.
 - **When too many things share an aisle,** they are drawn on alternate frames, and flicker.
+- **The code at the end** is worked out by the console itself, a piece at a time, in the gaps between pictures. That is why it takes a few seconds.
 - **The rules are spread over four frames.** The console is too busy drawing the picture to run all the rules at once, so it does a quarter of them in each gap between pictures.
-- **A whole machine is four numbers:** what it is, its condition, its coins, and who is using it. The 18 machines and 9 children fill the Superchip's memory with two bytes to spare.
+- **A whole machine is four numbers:** what it is, its condition, its coins, and who is using it. The 18 machines and 9 children take 108 numbers between them.
 
 None of these methods is new. They were worked out and written up over many years by the people who program the 2600, then and now, and this cartridge leans on what they published.
 

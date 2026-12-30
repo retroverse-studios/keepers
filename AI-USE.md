@@ -11,11 +11,12 @@ Working under Michael Borck's direction, generative AI models helped with:
 - **The tests.** The code players, the balance runs, and the tool that runs the cartridge beside the Python version.
 - **The art.** The arcade's machines, attendant and children, the railway's engines, stations and stationmaster, the park's six dinosaurs, keeper and visitors, the town's six buildings and cars, the island's buildings, governor and clouds, the airfield's planes, hangars, shed and signs, and the lettering, drawn as small grids in the build tools. The painting at the top of the site was made with a generative image model run on his own machine; `art/README.md` has the prompt and the seed. There is no box art yet.
 - **The sound.** The six cartridges' sound effects.
+- **The report and the strategy guide of Arcade.** What the QR code holds, the code that makes it on the cartridge, the page it opens, and *Eight Arcades*: the simulated games, the programs that measure them, and the words.
 - **The text and the site.** This file, the README, the manuals and the web pages.
 
 ## What Michael did
 
-The series idea and the six game ideas are his. He chose the hardware (a 32K Superchip cartridge and no ARM chip), chose that the player is a figure who walks the floor, named the series, and decides what goes in and what is cut. He reviewed, edited and approved the briefs, the decisions and the pages.
+The series idea and the six game ideas are his. He chose the hardware (a 32K Superchip cartridge and no ARM chip; Arcade has since moved to a cartridge with more memory, for its report), chose that the player is a figure who walks the floor, named the series, and decides what goes in and what is cut. The reports by QR code and a strategy guide for each game are his idea. He scanned Arcade's code with his phone before it was published. He reviewed, edited and approved the briefs, the decisions and the pages.
 
 He is a long-time watcher of the 2600 scene who makes things with AI. He is not an expert programmer of the console.
 
@@ -43,6 +44,8 @@ The programs, which each of the six games has in its own folder:
 2. `make balance` plays whole games with each of several code players, careful to lazy, and reports how many stay open.
 3. `make check` runs the cartridge in an emulator and counts the lines of every frame. An NTSC frame must be 262 lines.
 4. `make compare` plays the Python version with a code player that walks, does the jobs and uses the menus. It feeds the same stick pushes and button presses to the cartridge in an emulator, and compares the cartridge's memory with the Python version after every step of the rules. Any difference fails.
+
+The arcade's cartridge has been compared with its Python version over whole games of three years, on all three levels, with about 500 to 650 choices made in the shop in a game and every frame 262 lines. After each game its report was compared too: the letters, the code's message and its squares. `make strange` does the same for made-up games that no one would play, and `make crowd` measures the time left over on the busiest floor there can be.
 
 The railway's cartridge has been compared with its Python version over a whole game of ten years, with about 1,700 choices made in the office, and over the first four years on the easy and hard levels. Its prices, costs and ranks have been tuned with code players only, so expect them to change with play. The rank and badges on the railway's end screen are worked out by the cartridge alone and are not part of the comparison; they were checked by eye on two short test games.
 

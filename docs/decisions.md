@@ -213,7 +213,7 @@ Michael said to fix all the cartridges and have the QR code working at the end o
 
 The rules, the pictures and the sound are as they were, and `tools/compare.py` holds them to the Python version as before. It now goes on past the end of a game and checks the report's letters, message and squares too. `tools/strange.py` does that for made-up games that no one would play.
 
-The code's screen and the code maker are in `shared/qr/`, for the other five games to use. The page keeps the F4SC cartridge until Michael has scanned the new one.
+The code's screen and the code maker are in `shared/qr/`, for the other five games to use. Michael scanned the code and the report opened. The cartridge, the manual and *Eight Arcades*, the strategy guide, went on the game's page the same day.
 
 ## Airfield: the hand is paid on hiring, and the draws are fair, 2026-12-30
 

@@ -1,0 +1,64 @@
+/* Arcade's report: a trade paper of the early 1980s, black and one orange. */
+.arcade, .page-arcade { --spot:#c8451b; --blue:#23577f; }
+.arcade { --sheet:#fbfaf6; --ink:#19161f; --soft:#5e5966; --line:#d9d5cd; color:var(--ink); font:400 1.05rem/1.55 Barlow, system-ui, sans-serif; }
+.arcade .sheet { background:var(--sheet); padding:1.6rem 2rem 1.9rem; margin:0 0 1.2rem; }
+.arcade h1, .arcade h2, .arcade h3 { font-family:'Barlow Condensed', sans-serif; font-weight:700; line-height:1.05; margin:0 0 .6rem; }
+.arcade h1 { font-size:clamp(2.3rem, 8vw, 4.4rem); max-width:16ch; } .arcade h2 { font-size:clamp(1.7rem, 5vw, 2.3rem); } .arcade h3 { font-size:1.35rem; margin-top:1.8rem; }
+.arcade p { margin:.4rem 0; max-width:42rem; } .arcade .small { font-size:.95rem; }
+.arcade .mast { font:400 clamp(2.6rem, 11.5vw, 6.4rem)/1 Anton, Impact, sans-serif; color:var(--spot); margin:0; max-width:none; }
+.arcade .strap { max-width:none; border-top:4px solid var(--ink); border-bottom:1px solid var(--ink); padding:.35rem 0; margin:.7rem 0 1.5rem; }
+.arcade .named { margin:0 0 .5rem; } .arcade .named input { font:600 1.25rem/1.3 Barlow, sans-serif; color:inherit; background:none; border:0; border-bottom:2px dashed var(--soft); width:min(100%, 24rem); min-height:44px; border-radius:0; padding:0; } .arcade .named input::placeholder { color:var(--soft); opacity:1; } .arcade .printed { display:none; }
+.arcade .deck { font-size:1.2rem; margin:.2rem 0 1.4rem; }
+.arcade .nums { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:1rem; margin:0; border-top:1px solid var(--ink); padding-top:.8rem; } .arcade .nums div { display:flex; flex-direction:column; } .arcade dd { margin:0; } .arcade .nums dd { font:700 clamp(1.45rem, 5.4vw, 2.5rem)/1.05 'Barlow Condensed', sans-serif; } .arcade .nums dt { color:var(--soft); }
+.arcade .badges { list-style:none; display:flex; flex-wrap:wrap; gap:.5rem; padding:0; margin:1.2rem 0 0; } .arcade .badges li { border:2px solid var(--spot); color:var(--spot); font:700 1.1rem/1 'Barlow Condensed', sans-serif; padding:.35rem .6rem; border-radius:3px; }
+
+.arcade .key { display:flex; flex-wrap:wrap; gap:.2rem 1.3rem; margin:.5rem 0; } .arcade .key i { display:inline-block; width:.9em; height:.9em; margin-right:.45em; vertical-align:-.08em; } .arcade .key .bills, .arcade .key .cash, .arcade .key .debt { height:4px; vertical-align:.25em; }
+.arcade i.took, .arcade i.cash { background:var(--spot); } .arcade i.bills { background:var(--ink); } .arcade i.about { background:var(--line); } .arcade i.drew, .arcade i.debt { background:var(--blue); } .arcade i.paid { background:#a7a2ab; }
+.arcade .chart, .arcade .radar { display:block; width:100%; } .arcade .chart { touch-action:pan-y; } .arcade .plot { position:relative; }
+.arcade svg text { font:400 14px Barlow, sans-serif; fill:var(--soft); } .arcade svg text.strong { fill:var(--ink); font-weight:600; } .arcade .halo { paint-order:stroke; stroke:var(--sheet); stroke-width:4px; }
+.arcade .grid, .arcade .year { stroke:var(--line); } .arcade .base { stroke:var(--soft); } .arcade .hair { stroke:var(--ink); } .arcade .shut { stroke:var(--ink); stroke-width:1.5; stroke-dasharray:4 3; }
+.arcade .bar { fill:var(--spot); } .arcade .bar.part { fill-opacity:.55; } .arcade path.bills { fill:none; stroke:var(--sheet); stroke-width:2.4; stroke:var(--ink); }
+.arcade .about { fill:var(--line); } .arcade .drew { fill:var(--blue); } .arcade .limit { stroke:var(--ink); stroke-dasharray:5 4; }
+.arcade .line { fill:none; stroke-width:2.4; stroke-linejoin:round; } .arcade .line.cash { stroke:var(--spot); } .arcade .line.debt { stroke:var(--blue); } .arcade .dot { stroke:var(--sheet); stroke-width:1.5; } .arcade .dot.cash { fill:var(--spot); } .arcade .dot.debt { fill:var(--blue); }
+.arcade .tip { position:absolute; top:0; width:178px; background:var(--ink); color:#fff; padding:.5rem .7rem; border-radius:4px; display:grid; font-size:.95rem; line-height:1.35; pointer-events:none; } .arcade .tip[hidden] { display:none; }
+.arcade .ring { fill:none; stroke:var(--line); } .arcade .rim { stroke:var(--soft); } .arcade .shape { fill:var(--spot); fill-opacity:.18; stroke:var(--spot); stroke-width:2.4; stroke-linejoin:round; }
+
+.arcade .ledger ol { list-style:none; margin:0; padding:0; } .arcade .row { display:grid; grid-template-columns:12.5rem minmax(0, 1fr) 4rem 4rem 5rem 4.6rem; gap:.9rem; align-items:center; padding:.42rem 0; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; }
+.arcade .head { border-bottom:2px solid var(--ink); font-weight:600; padding-top:.8rem; } .arcade .head span:nth-child(n+3), .arcade .n { text-align:right; }
+.arcade .who { display:grid; line-height:1.25; } .arcade .who small { color:var(--soft); font-size:.92rem; } .arcade .bars { display:grid; gap:2px; } .arcade .bars i { height:9px; border-radius:0 3px 3px 0; min-width:1px; } .arcade .bars i.paid { height:6px; }
+.arcade .made { font-weight:700; } .arcade .loss { color:#a3170f; }
+
+.arcade .two { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.25fr); gap:1.8rem; align-items:center; } .arcade .flow { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0 2.4rem; }
+.arcade table { border-collapse:collapse; width:100%; } .arcade th, .arcade td { text-align:left; vertical-align:top; padding:.4rem .7rem .4rem 0; border-bottom:1px solid var(--line); font-weight:400; } .arcade thead th { font-weight:600; border-bottom:2px solid var(--ink); } .arcade .spokes tbody th { font-weight:600; }
+.arcade .sums thead { display:none; } .arcade .sums td, .arcade .numbers td, .arcade .numbers thead th:not(:first-child) { text-align:right; padding-right:0; font-variant-numeric:tabular-nums; } .arcade .numbers td, .arcade .numbers th { padding-left:.6rem; white-space:nowrap; } .arcade .numbers th:first-child { padding-left:0; } .arcade .scroll { overflow-x:auto; }
+.arcade summary { cursor:pointer; min-height:44px; padding:.6rem 0; font-weight:600; } .arcade details { margin-top:1rem; }
+.arcade .look ul { margin:0 0 1.6rem; padding-left:1.2rem; max-width:42rem; } .arcade .look ul:last-child { margin-bottom:0; } .arcade .look li { margin:.5rem 0; } .arcade .look li::marker { color:var(--spot); }
+.page-arcade .again a { color:#f0a070; font-weight:700; }
+@media (max-width:680px) {
+  .arcade .sheet { padding:1.1rem 1rem 1.4rem; } .arcade .two, .arcade .flow { grid-template-columns:minmax(0, 1fr); gap:0; }
+  .arcade .head { display:none; } .arcade .row { grid-template-columns:repeat(3, minmax(0, 1fr)); gap:.35rem .6rem; padding:.75rem 0; } .arcade .who, .arcade .bars { grid-column:1 / -1; } .arcade .n { text-align:left; } .arcade .fix { display:none; } .arcade .n::before { content:attr(data-label); display:block; color:var(--soft); font-weight:400; font-size:.92rem; }
+  .arcade .ledger ol { border-top:2px solid var(--ink); margin-top:.8rem; }
+}
+
+/* Eight Arcades. Written by tools/eightarcades.py in the reports repo: the report page's own look above, and the book's here. */
+* { box-sizing:border-box; } html { scroll-padding-top:1rem; } body { margin:0; background:#121017; color:#f4ede4; font:400 1.06rem/1.6 Barlow, system-ui, sans-serif; }
+.top { background:#0b090f; border-bottom:1px solid #453e50; } .top div { max-width:60rem; margin:0 auto; padding:.8rem 1rem; display:flex; flex-wrap:wrap; gap:.3rem 1.4rem; align-items:baseline; } .top a { color:#f0a070; text-decoration:none; } .top a:hover { text-decoration:underline; } .top .brand { font:400 1.35rem/1.2 Anton, Impact, sans-serif; color:#f4ede4; margin-right:auto; }
+main { max-width:60rem; margin:0 auto; padding:1.5rem 1rem 3rem; }
+.arcade a { color:var(--blue); } .arcade a.btn { display:inline-block; background:var(--ink); color:#fbfaf6; padding:.6rem 1.1rem; text-decoration:none; font-weight:600; border-radius:3px; } .arcade a.btn:hover { background:#3b3547; }
+.front h1 { font:400 clamp(3.4rem, 14vw, 8.2rem)/.98 Anton, Impact, sans-serif !important; color:var(--spot); max-width:none !important; margin:.5rem 0 1rem !important; } .front .art { display:block; width:100%; margin:0 0 1.2rem; } .arcade .lead { font-size:1.25em; line-height:1.4; } .front .lead { font-size:1.5em; max-width:34ch; } .arcade .over { font-weight:700; color:var(--spot); margin:0; }
+.contents ol { list-style:none; margin:0; padding:0; } .contents li { border-top:1px solid var(--line); padding:.42rem 0; } .contents .page-no { display:none; font-style:normal; } .contents a { font-size:1.12em; font-weight:700; text-decoration:none; color:var(--ink) !important; } .contents a:hover { text-decoration:underline; } .contents span { display:block; color:var(--soft); }
+.arcade.chapter h2 { font-size:clamp(2rem, 6.5vw, 3rem); margin:0 0 .2rem; } .chapter .place { color:var(--soft); margin:0 0 .6rem; }
+.course { display:block; width:100%; margin-top:.4rem; } .arcade .line.worthline { stroke:var(--spot); stroke-width:2.8; } .arcade .line.heading { stroke:var(--blue); stroke-width:2.2; stroke-dasharray:7 4; } .arcade .line.openline { stroke:var(--ink); stroke-width:2; } .arcade .odot { fill:var(--ink); } .arcade .strongbar { fill:var(--ink); } .arcade .weakbar { fill:#b9b4bd; }
+.arcade .key i.worthline { background:var(--spot); height:4px; vertical-align:.25em; } .arcade .key i.heading { background:var(--blue); height:4px; vertical-align:.25em; } .arcade .key i.strongbar { background:var(--ink); } .arcade .key i.weakbar { background:#b9b4bd; }
+.what { border-top:4px solid var(--ink); margin-top:1.4rem; } .arcade .what h3 { margin-top:.7rem; } .change { margin:0 0 1rem; } .arcade .barrow { display:grid; grid-template-columns:6.5rem minmax(0,1fr) 6rem; gap:.8rem; align-items:center; max-width:none; margin:.15rem 0; } .barrow .track, .worth .track { background:#ebe7df; height:16px; display:block; position:relative; } .barrow i { display:block; height:16px; background:#a7a2ab; } .barrow.new i { background:var(--spot); } .barrow b { font-weight:700; }
+.arcade .moral { border:3px solid var(--ink); padding:.8rem 1.1rem; font:700 1.5em/1.2 'Barlow Condensed', sans-serif; margin:1.5rem 0 0; max-width:none; }
+.habits thead th:nth-child(n+2), .habits td { text-align:right !important; font-variant-numeric:tabular-nums; white-space:nowrap; } .habits th, .habits td { padding:.24rem 0 .24rem .7rem !important; } .habits th:first-child { padding-left:0 !important; } .habits .good { color:#1f6b36; font-weight:700; } .habits .bad { color:#a3170f; font-weight:700; } .arcade .machines text { font-size:12.5px; } .habits small { font-weight:400; margin-right:.5rem; } .habits .group th { font:700 1.2em/1.2 'Barlow Condensed', sans-serif; padding-top:.8rem !important; border-bottom:2px solid var(--ink); } .habits .plain th, .habits .plain td { background:#ebe7df; font-weight:700; }
+.arcade .try { padding-left:1.5rem; max-width:44rem; } .arcade .try li { margin:.55rem 0; } .arcade .wide { overflow-x:auto; }
+@media (max-width:680px) { .chapter .course { width:680px; } .arcade .barrow { grid-template-columns:5rem minmax(0,1fr) 4.6rem; gap:.5rem; } .habits { font-size:.88em; } .habits th, .habits td { padding-left:.4rem !important; } .habits small { display:block; margin:0; } .habits thead th:nth-child(n+2) { width:4.6rem; } }
+@page { size:A4; margin:13mm 15mm 15mm; @bottom-right { content:counter(page); font:400 10pt Barlow, sans-serif; color:#444; } @bottom-left { content:"Arcade: Eight Arcades"; font:400 10pt Barlow, sans-serif; color:#444; } }
+@page :first { @bottom-right { content:""; } @bottom-left { content:""; } }
+@media print {
+  :root { color-scheme:light; } body { background:#fff; color:#000; font-size:11pt; } main { max-width:none; padding:0; } .top, .screen { display:none !important; } .arcade { --sheet:#fff; font-size:12pt; line-height:1.45; } #habits, #habits2 { font-size:11pt; } .arcade .sheet { padding:0; margin:0; } .arcade a { color:inherit; text-decoration:none; }
+  .leaf { break-after:page; } .leaf.end { break-after:auto; } .contents .page-no { display:inline; float:right; } .front h1 { font-size:86pt !important; } .front .art { margin-top:6mm; }
+  .barrow .track, .barrow i, .arcade svg, .key i, .habits .plain th, .habits .plain td { print-color-adjust:exact; -webkit-print-color-adjust:exact; } .what, .change, .moral { break-inside:avoid; }
+}
