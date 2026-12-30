@@ -191,16 +191,16 @@ Press fire on the end screen to go back to the title.
 
 ## TIPS
 
-1. Order fuel before the tank is empty. It takes two weeks to come, and a plane only stays two.
+1. Order fuel when a quarter of the tank is gone. It takes two weeks to come, and a plane only stays two. The bar flashes at half a tank, and on a busy field that is late.
 2. Keep a box of parts in the shed. A plane with trouble that cannot be mended leaves unhappy, and takes its fuel money with it.
 3. Mend first. A mended plane still has to be fuelled before its stay runs out.
 4. Mow when no plane is waiting. In summer that means every two or three weeks.
 5. Build parking places before anything else. A long runway with two places to park earns little.
-6. Hire the hand when you have four places or more. You cannot reach six planes and the runway on your own. Hire early in a season, because you pay for all of it, and let him go in autumn if winter looks quiet.
-7. Hangars pay only when planes park in them, and planes park from the left. Build them once the apron is busy.
+6. Hire the hand when you have four places or more. You cannot reach six planes and the runway on your own. Hire early in a season, because you pay for all of it. Let him go every autumn and hire him again in spring.
+7. Hangars pay only when planes park in them, and planes park from the left. Build two or three, after everything else. Six do not earn back what they cost.
 8. Keep a season's costs in the till before you build. The costs come whether planes do or not.
-9. Stop building in 1950 and pay the debt down. The lean years are at their worst in 1953, and the flying never comes all the way back.
-10. A paved runway costs $1,000 a season to keep. On easy and normal it pays once the places and the bigger tank are there. On hard, paving with a big loan often loses the field.
+9. Have the field finished by the end of 1950, and then pay the debt down. The lean years are at their worst in 1953, and the flying never comes all the way back.
+10. A paved runway costs $1,000 a season to keep. It pays on every level once the places and the bigger tank are there. Do not pave with the last of the loan: keep the season's costs in the till.
 
 ## SMALL FIELDS AFTER THE WAR
 
