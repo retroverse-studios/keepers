@@ -146,7 +146,7 @@ At the end of each season the costs come out of the till:
 
 - the dues on the junction, which rise each year;
 - the crews' wages;
-- the upkeep of each open track, $120 to $280;
+- the upkeep of each open track, $120 to $160;
 - interest of about 3% on the debt.
 
 What the till cannot pay goes on the debt. **If the debt is then over the credit limit, the line closes.**
@@ -159,19 +159,19 @@ Coal, services and repairs are paid as they fall. Engines and tracks must be pai
 | Normal | $1,000 | $12,000 | Now and then |
 | Hard | $1,000 | $10,000 | Often |
 
-Opening the farm track costs $3,000, the forest track $4,000 and the port track $6,000.
+Opening the farm track costs $2,000, the forest track $2,700 and the port track $4,000.
 
 ## THE END
 
-The game ends when the line closes, when you sell it, or when 1899 is out. The line is worth its cash, less its debt, plus each engine at its resale price and each track at half what it cost to open.
+The game ends when the line closes, when you sell it, or when 1899 is out. The line is worth its cash, less its debt, plus each engine at its resale price and each track at what it cost to open.
 
 | Still running, and worth | Rank |
 | --- | --- |
 | less than nothing | IN THE RED |
 | $0 or more | GETTING BY |
-| $4,000 or more | SOUND LINE |
-| $10,000 or more | COUNTY PRIDE |
-| $18,000 or more | RAILWAY KING |
+| $10,000 or more | SOUND LINE |
+| $25,000 or more | COUNTY PRIDE |
+| $40,000 or more | RAILWAY KING |
 
 A line you sold is ranked the same way, by what it was worth on the day, but it cannot be RAILWAY KING: that is kept for a line that ran the ten years.
 
@@ -194,8 +194,8 @@ Press fire on the end screen to go back to the title.
 
 ## TIPS
 
-1. One track does not pay its way. With the mine alone you end the game in debt. Borrow early and open the farm track while prices are good.
-2. Do not buy anything big from the middle of 1892. A line that goes into 1893 with a new loan seldom comes out.
+1. One track with a Goods engine gets by, and no more. A junction with all four tracks open and running well is worth about three times as much. Borrow early and open the farm track while prices are good.
+2. Watch the loan from the middle of 1892. A line that is near the bank's limit when prices fall is the one that closes.
 3. The town pays least for everything. Mark a good KEEP and send it on to another station.
 4. Coal to the port is the best run on the map: $200 a wagon, more in winter. It needs the mine track and the port track both working.
 5. There is not enough mail for four trains. Give each track something different to carry.

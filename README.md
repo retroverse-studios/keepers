@@ -8,7 +8,7 @@ Six management games for the Atari 2600. In each one you keep something going: a
 
 - Arcade's numbers were tuned again on 2026-12-30, after a program found that buying only the cheapest machine beat every other plan ([what changed](games/01-arcade/docs/02-balance.md)).
 - Paddock's numbers were tuned by code players, changed after Michael played it, and changed again on 2026-12-30 so that a full park is the best one ([what changed](games/03-paddock/docs/01-spec.md)).
-- Airfield's rules were mended on 2026-12-30, after code players found that a hired hand could be had for nothing ([what changed](games/06-airfield/docs/01-spec.md)). Its numbers, and those of Junction, Roadside and Island, have been tuned by code players only.
+- Airfield's rules were mended on 2026-12-30, after code players found that a hired hand could be had for nothing ([what changed](games/06-airfield/docs/01-spec.md)). Junction's and Roadside's numbers were changed the same day, so that a full junction and a full street are the best ones ([Junction](games/02-junction/docs/01-spec.md), [Roadside](games/04-roadside/docs/01-spec.md)). Island's have been tuned by code players only.
 - Roadside, Island and Airfield have first-draft pictures.
 
 | # | Folder | You run | Brief |

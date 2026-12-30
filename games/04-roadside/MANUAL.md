@@ -65,10 +65,10 @@ A short low note sounds when a car pulls in, and a falling one when a car gives 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Gas station | 1950 | $1,500 | $40 | 12 | $10 | $150 | $100 |
 | Diner | 1950 | $2,500 | $70 | 10 | $30 | $200 | $100 |
-| Motel | 1950 | $4,000 | $120 | 8 | $50 | $250 | $150 |
-| Garage | 1951 | $3,500 | $180 | 6 | $80 | $300 | $150 |
+| Motel | 1950 | $3,500 | $100 | 8 | $50 | $250 | $150 |
+| Garage | 1951 | $3,500 | $150 | 6 | $80 | $300 | $150 |
 | Curios | 1951 | $2,000 | $50 | 12 | $20 | $150 | $100 |
-| Drive-in | 1953 | $7,000 | $100 | 16 | $50 | $350 | $300 |
+| Drive-in | 1953 | $7,000 | $160 | 16 | $50 | $350 | $300 |
 
 Most cars want fuel, then a meal, then a bed. Families travel in summer, and more of them want a bed and a film. In winter nobody stops for curios or the drive-in, and more cars need a garage.
 
@@ -97,8 +97,8 @@ Push the stick toward the buildings, afresh, and the page of the lot you stand a
 
 | Line | What it does |
 | --- | --- |
-| HIRE A HAND | A hand serves every car at this building, about two-thirds of a second after it pulls in. He is paid every season, busy or not. He does not restock: that is still your walk. The line becomes LET HAND GO |
-| SELL | Pulls the building down for half what it cost. Not while a car is at its door, and not your last building |
+| HIRE A HAND | A hand serves every car at this building, about two-thirds of a second after it pulls in. He is paid at the end of every season he has worked in, busy or not, even if you have let him go by then. He does not restock: that is still your walk. The line becomes LET HAND GO |
+| SELL | Pulls the building down for half what it cost, less the wages of a hand who worked there this season. Not while a car is at its door, and not your last building |
 | SEE BOOKS | The books |
 | BACK TO WORK | Closes the page |
 
@@ -131,12 +131,14 @@ Summer is the busy season: half as busy again as spring and autumn, and three ti
 
 The road gets busier each year to 1956, when it carries twice what it did in 1950. When the bypass opens in 1957 it drops to a quarter of that, and stays there. With the exit sign it drops to a half.
 
+A long street is worth turning off for. Each building after the eighth brings an eighth more cars, so a full street of twelve brings half as many again.
+
 ## MONEY
 
 At the end of each season the costs come out of the till:
 
 - the rates on the town, which rise for the first five years;
-- the wages of each hand;
+- the wages of each hand who worked that season;
 - the upkeep of each building and billboard;
 - interest of about 3% on the debt.
 
@@ -186,15 +188,16 @@ Press fire on the end screen to go back to the title.
 ## TIPS
 
 1. One gas station gets by and no more. Borrow early and build a diner next door.
-2. Build unlike things side by side and face to face. The second stop is money for no extra traffic.
-3. Restock when you are passing and no car is waiting. A sold-out building costs the town's name.
-4. Three buildings are about as many as one pair of legs can serve. After that, hire.
-5. A hand pays for himself only where cars stop often. Put the first ones on the gas station and the diner.
-6. Stay on the side of the road where the cars without a hand are. Crossing is the slowest thing you do.
-7. Build in spring, with summer's traffic ahead.
-8. From 1955, think before you build. Whatever you owe in 1957 you will be paying back from a quarter of the trade.
-9. Buy the exit sign. It is the dearest thing in the books and the best.
-10. After the bypass, a hand at a quiet building costs more than he takes. Let him go and serve it yourself.
+2. Fill the street. Twelve buildings, with some of every kind, make the best town. The last four bring more cars for all the others.
+3. Build unlike things side by side and face to face. The second stop is money for no extra traffic.
+4. Restock when you are passing and no car is waiting. A sold-out building costs the town's name.
+5. Three buildings are about as many as one pair of legs can serve. After that, hire.
+6. A hand pays for himself only where cars stop often. Put the first ones on the gas station and the diner.
+7. Stay on the side of the road where the cars without a hand are. Crossing is the slowest thing you do.
+8. Build in spring, with summer's traffic ahead.
+9. From 1955, think before you build. Whatever you owe in 1957 you will be paying back from a quarter of the trade.
+10. Buy the exit sign. It is the dearest thing in the books and the best.
+11. After the bypass, a hand at a quiet building costs more than he takes. Let him go and serve it yourself. You save his wages from the next season on.
 
 ## THE HIGHWAY AND THE BYPASS
 
