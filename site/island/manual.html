@@ -31,7 +31,7 @@
 <p>Your job is to still be governor on the last day of 1729.</p>
 <h2>GETTING STARTED</h2>
 <ol>
-<li>Put the cartridge in and switch on. On a flash cartridge or in an emulator, the file is <code>island.bin</code>. It is a 32K cartridge with a Superchip (type F4SC) for NTSC consoles.</li>
+<li>Put the cartridge in and switch on. On a flash cartridge or in an emulator, the file is <code>island.bin</code>. It is a 32K cartridge with memory of its own (type 3E) for NTSC consoles.</li>
 <li>Plug a joystick into the left port.</li>
 <li>On the title screen, push the stick <strong>up or down</strong> to choose a line and <strong>left or right</strong> to change it:</li>
 <li><strong>LEVEL</strong>: easy, normal or hard. SELECT also changes it.</li>
@@ -396,7 +396,43 @@
 </tbody>
 </table>
 <p>A governor who resigned is ranked the same way, on the day, but cannot be FREE PORT: that is kept for ten years served.</p>
-<p>Press fire on the end screen to go back to the title.</p>
+<p>Under them is a menu. Push the stick <strong>up or down</strong> to choose, and press <strong>fire</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>REPORT CODE</td>
+<td>Shows the report of your island as a square code</td>
+</tr>
+<tr>
+<td>PLAY AGAIN</td>
+<td>Back to the title screen</td>
+</tr>
+</tbody>
+</table>
+<h2>THE REPORT ON YOUR PHONE</h2>
+<p>Choose REPORT CODE and wait while the code settles: about four seconds after a short game, and up to ten after a long one. Point your phone's camera at it and open the address it finds. Fire goes back to the end screen, and you can look at the code again.</p>
+<p><img alt="The code" src="pictures/code.png"></p>
+<p>The code above works. It is from a game a program played.</p>
+<p>The report opens as an engraved chart of your island, as it stood on the last day. It has:</p>
+<ul>
+<li>the settlement at the end of each year;</li>
+<li>the people, the food, the mood and the tax, season by season;</li>
+<li>what was gathered, and whether you or the hired hands did it;</li>
+<li>what the storms broke, and what each kind of building gave;</li>
+<li>where the money came from, and where it went;</li>
+<li>what is worth another look;</li>
+<li>the governor's log of the ten years in words.</li>
+</ul>
+<p>You can give the island a name, save the report, print it or keep it as a PDF. Saved islands can be sorted and compared.</p>
+<p>The code holds the game and nothing about you. The cartridge packs the whole report into the address, after the #, and that part is never sent to the site. A report you save stays in your own browser.</p>
+<p>After a long game on a full island, not everything fits. Then some of the detail is left out, and the report says so.</p>
+<p>You can look at <a href="https://reports.retroverse.studio/island/samples.html">eight finished games</a>, and read <a href="https://keepers.retroverse.studio/island/eight-islands.html"><em>Eight Islands</em></a>, the strategy guide made from them.</p>
 <h2>CONSOLE SWITCHES</h2>
 <ul>
 <li><strong>RESET</strong> goes back to the title screen.</li>
@@ -413,9 +449,11 @@
 <li>A boat will be wrecked sooner or later, whichever shore it is on. A wall at the other end of its row protects it from one side only.</li>
 <li>Hire hands only for squares more than two steps from the middle, and gather the near ones yourself.</li>
 <li>After a storm, walk its row. Broken houses crowd the people, and a broken farm feeds nobody.</li>
-<li>Ask for the high tax whenever the mood is 80 or more. Without a clinic, a season of it takes 13 to 26 points off the mood, and you cannot stop it before the season ends. Go back to fair, or low, before the mood is under 50.</li>
+<li>Ask for the high tax whenever the mood is 80 or more. If you are slow on your feet, look in the stores first. Without a clinic, a season of it takes 13 to 26 points off the mood, and you cannot stop it before the season ends. Go back to fair, or low, before the mood is under 50.</li>
 <li>The mood falls fast when people are hungry, and the game ends at 0. A lower tax does not help until the next season. Food does, so gather, and build boats.</li>
 <li>A clinic lifts the mood by 1 every week. With one, and everybody fed and housed, the high tax takes nothing off the mood. The clinic costs about what it brings in.</li>
+<li>Go on building in the lean years. It pays, even then.</li>
+<li>A FREE PORT needs 75 people. Five blocks of houses and the camp hold 72, so build a sixth.</li>
 </ol>
 <h2>COMPANIES AND ISLANDS</h2>
 <p>The island, the Company and the settlers are invented. The arrangement is not.</p>
@@ -428,7 +466,7 @@
 <p><strong>The paths.</strong> While a row of squares is being drawn both sprites are busy, so the governor and the cloud cannot be drawn on those lines. They are drawn on the path below, where the same two sprites are free again: one is the governor, the other the cloud.</p>
 <p><strong>The gauges.</strong> The bars under the squares are drawn with the background, which is 40 blocks wide. A square is four blocks, so a gauge has four steps. The console repeats the left half of the background on the right, so the program changes it half-way across each line.</p>
 <p><strong>Words and numbers.</strong> The console has no letters. The two status lines and the pages use a well-known method that draws the two sprites three times each, close together, and changes their shapes as the beam passes, to make a line of twelve characters.</p>
-<p><strong>Memory.</strong> The cartridge holds a Superchip, a part Atari used in some of its own later cartridges, which adds 128 bytes. The thirty squares take 120 of them.</p>
+<p><strong>Memory.</strong> This cartridge brings 4,096 bytes more. Its type, 3E, is one the 2600's own programmers worked out, many years after the console was new. The game itself needs 120 of them, for the thirty squares. The rest are for the report: the notes it takes as you play, and the code.</p>
 <p><strong>Sums.</strong> The rules are done a slice at a time in the gaps before and after each picture: the governor, then one row of the island, then the weather and the week, then the season's account. Each row has its turn once in five steps. The picture never has to wait.</p>
 <p>None of these methods is new. They were worked out and written up over many years by the people who program the 2600, then and now, and this cartridge leans on what they published.</p>
 <h2>ABOUT THIS CARTRIDGE</h2>

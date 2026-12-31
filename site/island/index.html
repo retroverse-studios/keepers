@@ -18,6 +18,7 @@
     <a href="#play" aria-current="page">Play</a>
     <a href="#rules">How to play</a>
     <a href="manual.html">Manual</a>
+    <a href="eight-islands.html">Strategy guide</a>
     <a href="#download">Download</a>
     <a href="../#games">The series</a>
   </nav>
@@ -35,6 +36,7 @@
     <div class="buttons">
       <a class="btn primary" href="#play">Play in the browser</a>
       <a class="btn" href="manual.html">Read the manual</a>
+      <a class="btn" href="eight-islands.html">Strategy guide</a>
       <a class="btn" href="#download">Download</a>
       <!-- third-voice:cta --><a class="btn" href="#song">Listen to the song</a><!-- /third-voice:cta -->
     </div>
@@ -44,7 +46,7 @@
 
 <section id="play">
   <h2>Play in the browser</h2>
-  <p>The whole game is here, in an early build: the pictures are first drafts and the numbers will change. It has no music. It was last changed on 31 December 2026: storms and rain cross any of the five rows now. Before, they never reached the last two.</p>
+  <p>The whole game is here, in an early build: the pictures are first drafts and the numbers will change. It has no music. It was last changed on 31 December 2026: storms and rain cross any of the five rows, and a finished game can be read on your phone, as <a href="#report">a report</a>.</p>
   <div class="player">
     <div class="screen" id="screen" tabindex="0" aria-label="The game screen. Click it, then use the arrow keys and Space.">
       <canvas id="tv"></canvas>
@@ -62,6 +64,7 @@
         <tr><td><kbd>Space</kbd> at a farm, boat or workshop that is ready</td><td>Gather what it has made</td></tr>
         <tr><td><kbd>Space</kbd> pressed afresh, with no work waiting</td><td>Open the square's page</td></tr>
         <tr><td>On a page</td><td><kbd>↑</kbd> <kbd>↓</kbd> choose a line, <kbd>Space</kbd> does it</td></tr>
+        <tr><td>When the game is over</td><td><kbd>↑</kbd> <kbd>↓</kbd> choose the report's code or another game, <kbd>Space</kbd> does it, and <kbd>Space</kbd> comes back from the code</td></tr>
         <tr><td>On the title</td><td><kbd>↑</kbd> <kbd>↓</kbd> choose level or sound, <kbd>←</kbd> <kbd>→</kbd> change it, <kbd>Space</kbd> starts</td></tr>
       </table>
       <p class="keys">Click the screen first, so the keys go to the game. A gamepad works too.</p>
@@ -83,7 +86,6 @@
     <figure><img src="pictures/build.png" width="640" height="424" alt="An empty square's page, in green: a farm, its cost of $800, the 20 food it makes and a hand's wages, and a menu to build it or see the next kind"><figcaption>An empty square: what could stand there, and what it would cost.</figcaption></figure>
     <figure><img src="pictures/square.png" width="640" height="424" alt="A building's page, in brown: how near it is to ready, what it makes, a hand's wages, and a menu to hire a hand or sell the building"><figcaption>A building's page: hire a hand, or pull it down.</figcaption></figure>
     <figure><img src="pictures/books.png" width="640" height="424" alt="The books, in purple: cash, debt, the season's costs, the tax to come, hands that can be hired and what the island is worth, with lines for the loan, the tax and resigning"><figcaption>The books, with the loan and the tax.</figcaption></figure>
-    <figure><img src="pictures/end.png" width="640" height="424" alt="The end screen, in green: resigned in 1724 with 57 people, ranked a town, with three badges"><figcaption>The end: a rank from the number of people, and badges.</figcaption></figure>
   </div>
   <ul class="facts">
     <li><b>Thirty squares</b>Five rows of six. The ends of each row are shore, for boats and sea walls. The rest is land.</li>
@@ -97,6 +99,29 @@
     <li><b>The bad years</b>From 1726 to 1728 the farms grow half as fast and the storms come three times as often.</li>
     <li><b>The end</b>Be recalled for debt, be sent home, resign, or reach the end of 1729, and you get a rank from the number of people, from IN THE RED up to FREE PORT, and badges: DEBT FREE, NEVER HUNGRY, CONTENT, EVERY KIND.</li>
   </ul>
+</section>
+
+<section id="report">
+  <h2>The report</h2>
+  <p>When a game is over, choose REPORT CODE. The cartridge draws a square code. Point your phone's camera at it and your island opens as an engraved chart, with the settlement year by year under it, the people, the food and the mood, and what the storms broke.</p>
+  <p>Name it, print it, keep it. An island you save stays in your own browser and nowhere else.</p>
+  <div class="shots">
+    <figure><img src="pictures/end.png" width="640" height="424" alt="The end screen: ten years, 1729, 86 people, worth $46,090, FREE PORT, debt free, content, every kind, and a menu of REPORT CODE and PLAY AGAIN" loading="lazy"><figcaption>The end of a game.</figcaption></figure>
+    <figure><img src="pictures/code.png" width="640" height="424" alt="A square QR code on a pale ground, with SCAN WITH YOUR PHONE and FIRE BACK under it" loading="lazy"><figcaption>The code. This one works. It is from a game a program played.</figcaption></figure>
+    <figure><img src="pictures/report.png" width="800" height="625" alt="The report: an old chart of the island, with its thirty squares drawn as sea walls, houses, farms, workshops and boats, two ships at sea and a compass" loading="lazy"><figcaption>The report it opens.</figcaption></figure>
+  </div>
+  <div class="buttons"><a class="btn" href="https://reports.retroverse.studio/island/samples.html">See eight finished games</a></div>
+</section>
+
+<section id="guide">
+  <h2>Eight Islands</h2>
+  <p>A strategy guide. Programs governed eight islands, each in its own style: one kept the high tax every season, one never mended anything, one never built a boat. Each game was then finished again and again from every season, to find where it was won or lost and what would have changed it.</p>
+  <p>At the back: what an island is worth season by season, what 61 habits are worth, and ten things to try.</p>
+  <div class="buttons">
+    <a class="btn primary" href="eight-islands.html">Read the guide</a>
+    <a class="btn" href="eight-islands.pdf" download>PDF <small>25 pages</small></a>
+  </div>
+  <div class="shots" style="margin-top:1rem;grid-template-columns:minmax(0,40rem)"><figure><a href="eight-islands.html"><img src="pictures/guide.png" width="880" height="540" alt="A page of the guide: what the island was worth season by season and how many finishes were still governed" loading="lazy"></a></figure></div>
 </section>
 
 <!-- third-voice:song -->
@@ -149,14 +174,14 @@ Feed them, house them, mend what the storm leaves</p></details>
 
 <section id="download">
   <h2>Download</h2>
-  <p>The cartridge file runs in a 2600 emulator such as Stella, or on a real console through a flash cartridge such as a Harmony. It is a 32K cartridge with a Superchip (type F4SC), for NTSC consoles.</p>
+  <p>The cartridge file runs in a 2600 emulator such as Stella, or on a real console through a flash cartridge such as a Harmony. It is a 32K cartridge with memory of its own (type 3E), for NTSC consoles.</p>
   <div class="buttons">
     <a class="btn primary" href="island.bin" download>Cartridge file <small>island.bin · 32 KB</small></a>
     <a class="btn" href="https://github.com/retroverse-studios/keepers/tree/main/games/05-island">Source <small>MIT</small></a>
     <a class="btn" href="manual.html">Manual</a>
     <a class="btn" href="https://github.com/retroverse-studios/keepers/blob/main/games/05-island/docs/01-spec.md">The rules in full</a>
   </div>
-  <p class="keys">In Stella: the arrow keys walk, <kbd>Space</kbd> is fire, <kbd>F1</kbd> is SELECT and <kbd>F2</kbd> is RESET. If Stella does not pick the cartridge type itself, set it to F4SC in the game's properties.</p>
+  <p class="keys">In Stella: the arrow keys walk, <kbd>Space</kbd> is fire, <kbd>F1</kbd> is SELECT and <kbd>F2</kbd> is RESET. If Stella does not pick the cartridge type itself, set it to 3E in the game's properties.</p>
   <div class="buttons">
     <a class="btn" href="../">See the whole series</a>
   </div>

@@ -9,6 +9,8 @@ make test       thirteen checks on the rules
 make balance    how nineteen kinds of code player get on
 make run        the cartridge, in Stella
 make compare    the cartridge beside the Python rules, tick by tick
+make strange    the report's code, of games no one would play
+make crowd      the time left over with the island as busy as it can be
 ```
 
 ## The game in one paragraph
@@ -118,6 +120,8 @@ A rank needs both marks. Worth is the cash, less the debt, plus half the cost of
 A governor who resigned is ranked the same way but cannot be FREE PORT. One the Company recalled is RECALLED, and one the people removed is SENT HOME.
 
 Badges: DEBT FREE; NEVER HUNGRY (the stores never ran short); CONTENT (mood 75 or more at the end); EVERY KIND (one of each of the six buildings, unbroken).
+
+Under them a menu has REPORT CODE and PLAY AGAIN. The first shows the finished game as a QR code, and `tools/report.py` says what it holds. The cartridge is 32K, type 3E, with 4K of memory, most of it for the report's notes and its code.
 
 ## What the code players found
 

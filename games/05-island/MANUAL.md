@@ -21,7 +21,7 @@ Your job is to still be governor on the last day of 1729.
 
 ## GETTING STARTED
 
-1. Put the cartridge in and switch on. On a flash cartridge or in an emulator, the file is `island.bin`. It is a 32K cartridge with a Superchip (type F4SC) for NTSC consoles.
+1. Put the cartridge in and switch on. On a flash cartridge or in an emulator, the file is `island.bin`. It is a 32K cartridge with memory of its own (type 3E) for NTSC consoles.
 2. Plug a joystick into the left port.
 3. On the title screen, push the stick **up or down** to choose a line and **left or right** to change it:
    - **LEVEL**: easy, normal or hard. SELECT also changes it.
@@ -194,7 +194,38 @@ A governor the Company recalled is ranked RECALLED, and one the people removed S
 
 A governor who resigned is ranked the same way, on the day, but cannot be FREE PORT: that is kept for ten years served.
 
-Press fire on the end screen to go back to the title.
+Under them is a menu. Push the stick **up or down** to choose, and press **fire**:
+
+| Line | What it does |
+| --- | --- |
+| REPORT CODE | Shows the report of your island as a square code |
+| PLAY AGAIN | Back to the title screen |
+
+## THE REPORT ON YOUR PHONE
+
+Choose REPORT CODE and wait while the code settles: about four seconds after a short game, and up to ten after a long one. Point your phone's camera at it and open the address it finds. Fire goes back to the end screen, and you can look at the code again.
+
+![The code](../../site/island/pictures/code.png)
+
+The code above works. It is from a game a program played.
+
+The report opens as an engraved chart of your island, as it stood on the last day. It has:
+
+- the settlement at the end of each year;
+- the people, the food, the mood and the tax, season by season;
+- what was gathered, and whether you or the hired hands did it;
+- what the storms broke, and what each kind of building gave;
+- where the money came from, and where it went;
+- what is worth another look;
+- the governor's log of the ten years in words.
+
+You can give the island a name, save the report, print it or keep it as a PDF. Saved islands can be sorted and compared.
+
+The code holds the game and nothing about you. The cartridge packs the whole report into the address, after the #, and that part is never sent to the site. A report you save stays in your own browser.
+
+After a long game on a full island, not everything fits. Then some of the detail is left out, and the report says so.
+
+You can look at [eight finished games](https://reports.retroverse.studio/island/samples.html), and read [*Eight Islands*](https://keepers.retroverse.studio/island/eight-islands.html), the strategy guide made from them.
 
 ## CONSOLE SWITCHES
 
@@ -212,9 +243,11 @@ Press fire on the end screen to go back to the title.
 6. A boat will be wrecked sooner or later, whichever shore it is on. A wall at the other end of its row protects it from one side only.
 7. Hire hands only for squares more than two steps from the middle, and gather the near ones yourself.
 8. After a storm, walk its row. Broken houses crowd the people, and a broken farm feeds nobody.
-9. Ask for the high tax whenever the mood is 80 or more. Without a clinic, a season of it takes 13 to 26 points off the mood, and you cannot stop it before the season ends. Go back to fair, or low, before the mood is under 50.
+9. Ask for the high tax whenever the mood is 80 or more. If you are slow on your feet, look in the stores first. Without a clinic, a season of it takes 13 to 26 points off the mood, and you cannot stop it before the season ends. Go back to fair, or low, before the mood is under 50.
 10. The mood falls fast when people are hungry, and the game ends at 0. A lower tax does not help until the next season. Food does, so gather, and build boats.
 11. A clinic lifts the mood by 1 every week. With one, and everybody fed and housed, the high tax takes nothing off the mood. The clinic costs about what it brings in.
+12. Go on building in the lean years. It pays, even then.
+13. A FREE PORT needs 75 people. Five blocks of houses and the camp hold 72, so build a sixth.
 
 ## COMPANIES AND ISLANDS
 
@@ -238,7 +271,7 @@ The Atari 2600 was built in 1977 to play bat-and-ball and tank games. It has 128
 
 **Words and numbers.** The console has no letters. The two status lines and the pages use a well-known method that draws the two sprites three times each, close together, and changes their shapes as the beam passes, to make a line of twelve characters.
 
-**Memory.** The cartridge holds a Superchip, a part Atari used in some of its own later cartridges, which adds 128 bytes. The thirty squares take 120 of them.
+**Memory.** This cartridge brings 4,096 bytes more. Its type, 3E, is one the 2600's own programmers worked out, many years after the console was new. The game itself needs 120 of them, for the thirty squares. The rest are for the report: the notes it takes as you play, and the code.
 
 **Sums.** The rules are done a slice at a time in the gaps before and after each picture: the governor, then one row of the island, then the weather and the week, then the season's account. Each row has its turn once in five steps. The picture never has to wait.
 

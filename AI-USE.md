@@ -11,12 +11,12 @@ Working under Michael Borck's direction, generative AI models helped with:
 - **The tests.** The code players, the balance runs, and the tool that runs the cartridge beside the Python version.
 - **The art.** The arcade's machines, attendant and children, the railway's engines, stations and stationmaster, the park's six dinosaurs, keeper and visitors, the town's six buildings and cars, the island's buildings, governor and clouds, the airfield's planes, hangars, shed and signs, and the lettering, drawn as small grids in the build tools. The painting at the top of the site was made with a generative image model run on his own machine; `art/README.md` has the prompt and the seed. There is no box art yet.
 - **The sound.** The six cartridges' sound effects.
-- **The reports and the strategy guides of Arcade, Junction, Paddock, Roadside and Airfield.** What the QR code holds, the code that makes it on the cartridge, the page it opens, and *Eight Arcades*, *Eight Lines*, *Eight Parks*, *Eight Towns* and *Eight Fields*: the simulated games, the programs that measure them, and the words.
+- **The reports and the strategy guides of the six games.** What the QR code holds, the code that makes it on the cartridge, the page it opens, and *Eight Arcades*, *Eight Lines*, *Eight Parks*, *Eight Towns*, *Eight Islands* and *Eight Fields*: the simulated games, the programs that measure them, and the words.
 - **The text and the site.** This file, the README, the manuals and the web pages.
 
 ## What Michael did
 
-The series idea and the six game ideas are his. He chose the hardware (a 32K Superchip cartridge and no ARM chip; Arcade, Junction, Paddock, Roadside and Airfield have since moved to a cartridge with more memory, for their reports), chose that the player is a figure who walks the floor, named the series, and decides what goes in and what is cut. The reports by QR code and a strategy guide for each game are his idea. He scanned Arcade's, Junction's, Paddock's, Roadside's and Airfield's codes with his phone before they were published. He reviewed, edited and approved the briefs, the decisions and the pages.
+The series idea and the six game ideas are his. He chose the hardware (a 32K Superchip cartridge and no ARM chip; all six have since moved to a cartridge with more memory, for their reports), chose that the player is a figure who walks the floor, named the series, and decides what goes in and what is cut. The reports by QR code and a strategy guide for each game are his idea. He scanned each game's code with his phone before they were published. He reviewed, edited and approved the briefs, the decisions and the pages.
 
 He is a long-time watcher of the 2600 scene who makes things with AI. He is not an expert programmer of the console.
 
