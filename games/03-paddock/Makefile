@@ -27,6 +27,7 @@ check: $(ROM)
 site: $(ROM)
 	mkdir -p ../../site/paddock
 	cp $(ROM) ../../site/paddock/park.bin
+	python3 -B ../../shared/qr/spec.py $(ROM:.bin=.sym) src/gen/qrtab.inc ../../site/paddock/report.json
 	python3 ../../site/build.py
 
 # Copies for the site's pictures: a full park, and one with the tyrannosaur out.

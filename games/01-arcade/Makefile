@@ -51,6 +51,7 @@ plans:
 # Copy the cartridge file to its page on the site, and build the manual's page.
 site: $(ROM)
 	cp $(ROM) ../../site/arcade/arcade.bin
+	python3 -B ../../shared/qr/spec.py $(ROM:.bin=.sym) src/gen/qrtab.inc ../../site/arcade/report.json
 	python3 ../../site/build.py
 
 clean:

@@ -27,6 +27,7 @@ check: $(ROM)
 site: $(ROM)
 	mkdir -p ../../site/junction
 	cp $(ROM) ../../site/junction/line.bin
+	python3 -B ../../shared/qr/spec.py $(ROM:.bin=.sym) src/gen/qrtab.inc ../../site/junction/report.json
 	python3 ../../site/build.py
 
 # A copy that starts with all four tracks busy, for the site's picture of the line.

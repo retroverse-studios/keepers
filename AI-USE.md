@@ -11,7 +11,7 @@ Working under Michael Borck's direction, generative AI models helped with:
 - **The tests.** The code players, the balance runs, and the tool that runs the cartridge beside the Python version.
 - **The art.** The arcade's machines, attendant and children, the railway's engines, stations and stationmaster, the park's six dinosaurs, keeper and visitors, the town's six buildings and cars, the island's buildings, governor and clouds, the airfield's planes, hangars, shed and signs, and the lettering, drawn as small grids in the build tools. The painting at the top of the site was made with a generative image model run on his own machine; `art/README.md` has the prompt and the seed. There is no box art yet.
 - **The sound.** The six cartridges' sound effects.
-- **The reports and the strategy guides of the six games.** What the QR code holds, the code that makes it on the cartridge, the page it opens, and *Eight Arcades*, *Eight Lines*, *Eight Parks*, *Eight Towns*, *Eight Islands* and *Eight Fields*: the simulated games, the programs that measure them, and the words.
+- **The reports and the strategy guides of the six games.** What the QR code holds, the code that makes it on the cartridge, the page it opens, and *Eight Arcades*, *Eight Lines*, *Eight Parks*, *Eight Towns*, *Eight Islands* and *Eight Fields*: the simulated games, the programs that measure them, and the words. Also the "Open my report" button in the browser player.
 - **The text and the site.** This file, the README, the manuals and the web pages.
 
 ## What Michael did
@@ -44,6 +44,7 @@ The programs, which each of the six games has in its own folder:
 2. `make balance` plays whole games with each of several code players, careful to lazy, and reports how many stay open.
 3. `make check` runs the cartridge in an emulator and counts the lines of every frame. An NTSC frame must be 262 lines.
 4. `make compare` plays the Python version with a code player that walks, does the jobs and uses the menus. It feeds the same stick pushes and button presses to the cartridge in an emulator, and compares the cartridge's memory with the Python version after every step of the rules. Any difference fails.
+5. `site/player-src/test.mjs` plays recorded games again and checks that the browser's "Open my report" button stays away until the game is over, and then gives the same letters as the cartridge's QR code.
 
 The arcade's cartridge has been compared with its Python version over whole games of three years, on all three levels, with about 500 to 650 choices made in the shop in a game and every frame 262 lines. After each game its report was compared too: the letters, the code's message and its squares. `make strange` does the same for made-up games that no one would play, and `make crowd` measures the time left over on the busiest floor there can be.
 

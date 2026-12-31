@@ -56,6 +56,7 @@
         <span class="keys" id="status">The cartridge runs in a 2600 emulator in your browser.</span>
       </div>
     </div>
+    <div class="ready" id="ready" role="status" hidden></div>
     <div class="side">
       <h3>Controls</h3>
       <table class="controls">
@@ -106,6 +107,7 @@
 <section id="report">
   <h2>The report</h2>
   <p>When a game is over, choose REPORT CODE. The cartridge draws a square code. Point your phone's camera at it and the park opens as a county poster, with the five pens season by season under it: which animal stood in each, when one got out, and what each of them brought in.</p>
+  <p>If you play on this page, you do not need a phone. When the game is over, an Open my report button appears under the screen.</p>
   <p>Name it, print it, keep it. A park you save stays in your own browser and nowhere else.</p>
   <div class="shots">
     <figure><img src="pictures/end.png" width="640" height="424" alt="The end screen: still open, season 40, worth $79,190, WORLD FAMOUS, debt free, full park, and a menu of REPORT CODE and PLAY AGAIN" loading="lazy"><figcaption>The end of a game.</figcaption></figure>
@@ -210,7 +212,9 @@ And pray for a quiet nineteen thirty-one</p></details>
     canvas: document.getElementById('tv'),
     rom: 'park.bin',
     worker: '../player/worker.js',
-    keys: screen
+    keys: screen,
+    report: 'report.json',
+    onReport: window.KeepersPlayer.reportBar(document.getElementById('ready'))
   });
 
   power.addEventListener('click', function () {

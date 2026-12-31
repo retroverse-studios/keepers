@@ -2,6 +2,7 @@
 // Cartwright's emulator.worker.ts, which mirrors 6502.ts's own worker: the
 // package does not publish a ready-made one.
 import { RpcProvider } from 'worker-rpc';
+import { peek, letters } from './report.js';
 import * as backendModule from '6502.ts/lib/web/stella/service/worker/EmulationBackend';
 
 let EmulationBackend = backendModule;
@@ -36,4 +37,9 @@ rpc.registerRpcHandler('/use-port', (newPort) => {
   return Promise.reject('RPC already switched to message port');
 });
 
-new EmulationBackend(rpc).startup();
+const backend = new EmulationBackend(rpc);
+backend.startup();
+
+// Ours: what the "Open my report" button asks for (report.js).
+rpc.registerRpcHandler('/report/peek', ({ spec, all }) => backend._service._board ? peek(backend._service._board, spec, all) : null);
+rpc.registerRpcHandler('/report/letters', ({ rom, spec, was }) => letters(rom, spec, was));

@@ -244,3 +244,11 @@ The best plan is now to build the field up, on every level. The numbers are in `
 **2026-12-31, Roadside's report.** The cartridge makes the QR code of a finished game's report: type 3E, the same menu after the end screen, and the rules as they were. Michael scanned the code and the report opened. The cartridge, the manual with its advice put right, and *Eight Towns*, the strategy guide, went on the game's page the same day.
 
 **2026-12-31, Island's report.** The cartridge makes the QR code of a finished game's report: type 3E, the same menu after the end screen, and the rules as they were. Michael scanned the code and the report opened. The cartridge, the manual and *Eight Islands*, the strategy guide, went on the game's page the same day. All six games now have a report, a guide and a code, and none is a Superchip cartridge any more.
+
+## All six: "Open my report" in the browser player, 2026-12-31
+
+Someone playing in the browser had to find a phone and scan their own screen. Now a button appears under the screen when the game is over, and opens the same report. Michael asked whether it could tell when that is: the page looks at the byte that says so twice a second.
+
+- **The cartridge makes the letters, not the page.** The page takes the memory as the game ends and gives it to a second console, with no picture or sound, in a worker of its own. That one goes on to the end screen, presses fire on REPORT CODE and stops when the letters are there. It takes about a second, and the player's own game is not touched. So there is one packer for each game and not two.
+- **A plain link.** It is shown when the letters are ready, so no browser takes it for a pop-up. It stays until the next game ends.
+- **The addresses come from the build.** `make site` writes `report.json` from the cartridge's symbols, because they move whenever the cartridge changes.

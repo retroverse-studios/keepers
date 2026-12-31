@@ -56,6 +56,7 @@
         <span class="keys" id="status">The cartridge runs in a 2600 emulator in your browser.</span>
       </div>
     </div>
+    <div class="ready" id="ready" role="status" hidden></div>
     <div class="side">
       <h3>Controls</h3>
       <table class="controls">
@@ -106,6 +107,7 @@
 <section id="report">
   <h2>The report</h2>
   <p>When a game is over, choose REPORT CODE. The cartridge draws a square code. Point your phone's camera at it and your field opens as it looks from the air, with what you built season by season under it, the planes that landed, the ones that flew on, and what each building brought in.</p>
+  <p>If you play on this page, you do not need a phone. When the game is over, an Open my report button appears under the screen.</p>
   <p>Name it, print it, keep it. A field you save stays in your own browser and nowhere else.</p>
   <div class="shots">
     <figure><img src="pictures/end.png" width="640" height="424" alt="The end screen: ten years, 1955, six places, worth $39,190, AIRPORT, debt free, full apron, paved, and a menu of REPORT CODE and PLAY AGAIN" loading="lazy"><figcaption>The end of a game.</figcaption></figure>
@@ -210,7 +212,9 @@ The work's on the ground, and I'm already there</p></details>
     canvas: document.getElementById('tv'),
     rom: 'field.bin',
     worker: '../player/worker.js',
-    keys: screen
+    keys: screen,
+    report: 'report.json',
+    onReport: window.KeepersPlayer.reportBar(document.getElementById('ready'))
   });
 
   power.addEventListener('click', function () {

@@ -27,6 +27,7 @@ check: $(ROM)
 site: $(ROM)
 	mkdir -p ../../site/island
 	cp $(ROM) ../../site/island/island.bin
+	python3 -B ../../shared/qr/spec.py $(ROM:.bin=.sym) src/gen/qrtab.inc ../../site/island/report.json
 	python3 ../../site/build.py
 
 # A copy with a built-up island, for the site's pictures.

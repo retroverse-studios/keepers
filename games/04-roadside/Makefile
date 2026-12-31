@@ -27,6 +27,7 @@ check: $(ROM)
 site: $(ROM)
 	mkdir -p ../../site/roadside
 	cp $(ROM) ../../site/roadside/road.bin
+	python3 -B ../../shared/qr/spec.py $(ROM:.bin=.sym) src/gen/qrtab.inc ../../site/roadside/report.json
 	python3 ../../site/build.py
 
 # A copy with a built-up town, for the site's pictures.

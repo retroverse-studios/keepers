@@ -27,6 +27,7 @@ check: $(ROM)
 site: $(ROM)
 	mkdir -p ../../site/airfield
 	cp $(ROM) ../../site/airfield/field.bin
+	python3 -B ../../shared/qr/spec.py $(ROM:.bin=.sym) src/gen/qrtab.inc ../../site/airfield/report.json
 	python3 ../../site/build.py
 
 # A copy with a busy field, for the site's pictures.
