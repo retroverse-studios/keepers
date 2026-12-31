@@ -26,7 +26,7 @@ The songs on the games' pages, *Three on a Saturday* for Keepers: Arcade, *Turn 
 
 ## The trailers
 
-The trailers at the top of the games' pages were made with [Trailerwright](https://github.com/retroverse-studios/trailerwright). The gameplay in them is recorded from the cartridges, played by a program. Generative AI models wrote the narration and made the paintings, the music and the voice. Michael Borck chose the style, watched the first versions of the studio's trailers and asked for changes. [How the trailers are made](https://trailerwright.retroverse.studio/making-trailers.html).
+The trailers at the top of the games' pages, and the one for the whole series on the front page, were made with [Trailerwright](https://github.com/retroverse-studios/trailerwright). The gameplay in them is recorded from the cartridges, played by a program. Generative AI models wrote the narration and made the paintings, the music and the voice. Michael Borck chose the style, watched the first versions of the studio's trailers and asked for changes. He watched the series trailer before it went on the site. [How the trailers are made](https://trailerwright.retroverse.studio/making-trailers.html).
 
 ## What AI did not make
 
