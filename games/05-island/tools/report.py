@@ -4,8 +4,8 @@
     python3 tools/report.py check        have the rules changed since the edition they are known by?
 
 The report page (site/island in the reports repo) reads the same letters. The
-cartridge is to make them too: Recorded, below, is the Python version of the
-game with the notes it will take.
+cartridge makes them too: Recorded, below, is the Python version of the
+game with the notes it takes.
 
 The first letter is the game: I is Island. Then a string of bits, high bit
 first, five to a letter, 0s to the end of the last letter. The letters are 0 to
@@ -98,6 +98,7 @@ ENDS = {"recalled": 0, "survived": 1, "resigned": 2, "sent home": 3}
 EDITION = 2             # 2 since 30 December 2026: storms cross every row, and their chances are a little less
 EDITIONS = {1: "26714dda2de65cb0", 2: "dec01755d07fe35e"}
 MAKERS = (F.FARM, F.BOAT, F.WORKSHOP)
+PAID_MOST = 255         # the wages one building's note has room for: it takes a hand hired and let go hundreds of times
 LAND, SHORE = (F.FARM, F.HOUSES, F.WORKSHOP, F.CLINIC), (F.BOAT, F.WALL)
 
 
@@ -176,7 +177,7 @@ class Recorded(F.Island):
         if ok and on:
             b = n.at[sq]
             b.hires += 1
-            b.paid += 1
+            b.paid = min(PAID_MOST, b.paid + 1)
             if b.first is None:
                 b.first = self.season
         return ok
@@ -243,7 +244,7 @@ class Recorded(F.Island):
         n.full += max(0, self.cash + self.taxes() - F.MONEY_MAX)
         for sq, b in enumerate(n.at):
             if b and self.hand[sq]:
-                b.paid += 1
+                b.paid = min(PAID_MOST, b.paid + 1)
         n.rates.append(self.tax)
         self.short = False
         super()._season_end()

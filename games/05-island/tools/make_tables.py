@@ -314,6 +314,18 @@ class Cells:
                     f.write("        .byte " + ", ".join(f"{op}{cell_name}{j}" for j in idx[i:i + 8]) + "\n")
 
 
+def packed(f, cells, name, whole=False):
+    """Cells.emit, with the cells begun wherever the slice has got to: where one would cross a page it moves to the next."""
+    for i, c in enumerate(cells.order):
+        f.write("        IF (* & $FF) > $FB\n        ALIGN 256\n        ENDIF\n")
+        f.write(f"{name}{i}  .byte " + ", ".join(f"${v:02X}" for v in c) + "\n")
+    for label, idx in cells.groups:
+        for half, op in (("Lo", "<"), ("Hi", ">")):
+            if whole:                                           # and the tables may not either: DrawLab counts cycles
+                f.write(f"        IF (* & $FF) + {len(idx)} > 256\n        ALIGN 256\n        ENDIF\n")
+            table(f, label + half, [f"{op}{name}{j}" for j in idx])
+
+
 def rows(art):
     return [line.split()[0] for line in art.strip().splitlines()]
 
@@ -406,17 +418,13 @@ def main():
 
     with open(os.path.join(out, "tables0.inc"), "w") as f:
         f.write("; Made by tools/make_tables.py. Do not edit.\n\n")
-        f.write(f"MX = {MX}\nROW_H = {ROW_H}\nAISLE_H = {AISLE_H}\n\n")
         f.write("; The squares' pictures, all in one page: the kernel keeps one high byte for them all.\n")
         f.write("        ALIGN 256\nSqGfx\n")
         assert len(PICS) * ROW_H <= 256
         for name in PICS:
             emit(f, f"Sq{name}", building(name), ROW_H)
-        f.write("; by kind, plus 8 for a hired hand\n")
-        by = ["FARM", "BOAT", "HOUSES", "WORKSHOP", "WALL", "CLINIC", "BLANK", "BLANK",
-              "FARMH", "BOATH", "HOUSES", "WORKSHOPH", "WALL", "CLINIC", "BLANK", "BLANK"]
-        f.write("PicLo\n        .byte " + ", ".join(f"<Sq{n}" for n in by) + "\n")
-        f.write("EmptyLo ; by column\n        .byte " + ", ".join("<SqSHORE" if c in (0, COLS - 1) else "<SqLAND" for c in range(COLS)) + "\n")
+        f.write("RowBase\n        .byte " + ", ".join(str(r * COLS) for r in range(ROWS)) + "\n")
+        f.write("Row4\n        .byte " + ", ".join(str(4 * r) for r in range(ROWS)) + "\n")
         f.write("\n        ALIGN 256\nAisleGfx\n")
         emit(f, "GfxNone", ["........"] * AISLE_H, AISLE_H)
         emit(f, "GfxGov", rows(GOVERNOR), AISLE_H)
@@ -424,14 +432,15 @@ def main():
         emit(f, "GfxRain", rows(RAINCLOUD), AISLE_H)
         emit(f, "GfxStorm", rows(STORMCLOUD), AISLE_H)
         emit(f, "ColGov", cols(GOVERNOR), AISLE_H, True)
+        f.write("AisleEnd\n")
+
+    with open(os.path.join(out, "tables4.inc"), "w") as f:
+        f.write("; Made by tools/make_tables.py. Do not edit. For Plan, slice 1.\n\n")
         table(f, "CloudLo", ["<GfxNone", "<GfxRain", "<GfxStorm"])
-        table(f, "RowBase", [r * COLS for r in range(ROWS)] + [SQUARES])
-        table(f, "Row4", [4 * r for r in range(ROWS)])
-        table(f, "ColOf", [s % COLS for s in range(SQUARES)])
+        table(f, "RowBase1", [r * COLS for r in range(ROWS)] + [SQUARES])
+        table(f, "Row41", [4 * r for r in range(ROWS)])
         table(f, "RowOf", [s // COLS for s in range(SQUARES)])
-        table(f, "SqX", [MX + PITCH * c for c in range(COLS)], "where the governor stands, by column")
         table(f, "CloudX", [0] + [MX + PITCH * c for c in range(COLS)] + [152], "by the cloud's column plus one")
-        table(f, "Makes", [int(bool(k[4])) for k in KINDS_TABLE] + [0, 0], "1: a farm, boat or workshop")
         # the gauge under a square: none to four dots lit, by what it has made, in sixteenths of READY
         assert R.READY == 64 and R.SPOIL == 96
         table(f, "GM", [0, 8, 12, 14, 15], "a gauge in the low half of a byte, lit from its high bit down")
@@ -439,9 +448,32 @@ def main():
         table(f, "GL", [0, 1, 3, 7, 15], "lit from its low bit up")
         table(f, "GLH", [0, 0x10, 0x30, 0x70, 0xF0])
 
+    with open(os.path.join(out, "tables15.inc"), "w") as f:
+        f.write("; Made by tools/make_tables.py. Do not edit. What the last slice needs, or more than one of the others.\n\n")
+        f.write("; the pictures, by kind, plus 8 for a hired hand\n")
+        by = ["FARM", "BOAT", "HOUSES", "WORKSHOP", "WALL", "CLINIC", "BLANK", "BLANK",
+              "FARMH", "BOATH", "HOUSES", "WORKSHOPH", "WALL", "CLINIC", "BLANK", "BLANK"]
+        f.write("PicLo\n        .byte " + ", ".join(f"<Sq{n}" for n in by) + "\n")
+        f.write("EmptyLo ; by column\n        .byte " + ", ".join("<SqSHORE" if c in (0, COLS - 1) else "<SqLAND" for c in range(COLS)) + "\n")
+        table(f, "ColOf", [s % COLS for s in range(SQUARES)])
+        table(f, "SqX", [MX + PITCH * c for c in range(COLS)], "where the governor stands, by column")
+        table(f, "RowAt1", [r * COLS for r in range(ROWS)] + [SQUARES])
+        table(f, "MakesTab", [k[4] for k in KINDS_TABLE] + [0], "0 nothing, 1 food, 2 money")
+        table(f, "MuchTab", [k[5] if k[4] == 1 else T(k[5]) for k in KINDS_TABLE], "food, or tens of dollars")
+        table(f, "UpTab", [T(k[7]) for k in KINDS_TABLE] + [0], "upkeep, a season,")
+        table(f, "KeepTab", [T(k[7] + k[6]) for k in KINDS_TABLE] + [0], "and with a hand's wage")
+        assert max(R.resale(k) for k in range(KINDS)) < 2560
+        table(f, "Resale", [T(R.resale(k)) for k in range(KINDS)], "tens of dollars")
+        table(f, "BitTab", [1 << k for k in range(KINDS)])
+        assert R.FARM_GROWS == [1, 1, 1, 0], "DoRow knows that a farm stands still in winter only"
+        table(f, "CreditLo", [T(lv["credit"]) & 255 for lv in R.LEVELS])
+        table(f, "CreditHi", [T(lv["credit"]) >> 8 for lv in R.LEVELS])
+        table(f, "TaxTab", [T(t) for t in R.TAX], "tens of dollars a head")
+
     with open(os.path.join(out, "tables1.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The rules' tables, bank 1.\n\n")
-        c = {"NO_KIND": R.NO_KIND, "FARM": R.FARM, "BOAT": R.BOAT, "HOUSES": R.HOUSES, "WALL": R.WALL,
+        f.write("; Made by tools/make_tables.py. Do not edit. The rules' numbers, and the tables of slices 2 and 5.\n\n")
+        c = {"MX": MX, "ROW_H": ROW_H, "AISLE_H": AISLE_H,
+             "NO_KIND": R.NO_KIND, "FARM": R.FARM, "BOAT": R.BOAT, "HOUSES": R.HOUSES, "WORKSHOP": R.WORKSHOP, "WALL": R.WALL,
              "CLINIC": R.CLINIC, "READY": R.READY, "SPOIL": R.SPOIL, "RAIN": R.RAIN,
              "ROW_TICKS": R.ROW_TICKS, "GATHER_TICKS": R.GATHER_TICKS, "MEND_TICKS": R.MEND_TICKS,
              "CLOUD_TICKS": R.CLOUD_TICKS, "STORM_HIT": R.STORM_HIT, "FRESH": R.FRESH, "HOUSE_ROOM": R.HOUSE_ROOM,
@@ -458,23 +490,10 @@ def main():
         assert (g.people, g.food) == (c["START_PEOPLE"], c["START_FOOD"])
         for k, v in c.items():
             f.write(f"{k} = {v}\n")
-        f.write("\n")
-        table(f, "ShoreTab", [k[3] for k in KINDS_TABLE], "1: built on the shore")
-        table(f, "MakesTab", [k[4] for k in KINDS_TABLE] + [0], "0 nothing, 1 food, 2 money")
-        table(f, "MuchTab", [k[5] if k[4] == 1 else T(k[5]) for k in KINDS_TABLE], "food, or tens of dollars")
-        table(f, "WageTab", [T(k[6]) for k in KINDS_TABLE], "a hand, a season")
-        table(f, "UpTab", [T(k[7]) for k in KINDS_TABLE], "upkeep, a season")
-        table(f, "CostLo", [T(k[2]) & 255 for k in KINDS_TABLE])
-        table(f, "CostHi", [T(k[2]) >> 8 for k in KINDS_TABLE])
-        table(f, "ResaleLo", [T(R.resale(k)) & 255 for k in range(KINDS)])
-        table(f, "ResaleHi", [T(R.resale(k)) >> 8 for k in range(KINDS)])
+        f.write("\n        MAC TABLES_RULES\n")
         mend = [T(R.mend_cost(k)) for k in range(KINDS)]
         assert max(mend) < 256
         table(f, "MendTab", mend, "tens of dollars to mend")
-        table(f, "OutTab", [k[1] for k in KINDS_TABLE], "the year each kind comes out")
-        table(f, "BitTab", [1 << k for k in range(KINDS)])
-        table(f, "FarmGrows", R.FARM_GROWS, "by season")
-        table(f, "TaxTab", [T(t) for t in R.TAX], "tens of dollars a head")
         table(f, "TaxMood", [t & 255 for t in R.TAX_MOOD], "what the tax does to the mood each week")
         storm = [min(255, R.STORM_CHANCE[s % 4] * lv["storm"][s // 4] // 4) for lv in R.LEVELS for s in range(R.SEASONS)]
         rain = [R.RAIN_CHANCE[s % 4] * lv["rain"][s // 4] // 4 for lv in R.LEVELS for s in range(R.SEASONS)]
@@ -489,18 +508,29 @@ def main():
         table(f, "LevelBase10", [0, 10, 20])
         table(f, "StartCashLo", [T(lv["cash"]) & 255 for lv in R.LEVELS])
         table(f, "StartCashHi", [T(lv["cash"]) >> 8 for lv in R.LEVELS])
-        table(f, "CreditLo", [T(lv["credit"]) & 255 for lv in R.LEVELS])
-        table(f, "CreditHi", [T(lv["credit"]) >> 8 for lv in R.LEVELS])
-        table(f, "RowBase1", [r * COLS for r in range(ROWS)] + [SQUARES])
-        table(f, "ColOf1", [s % COLS for s in range(SQUARES)])
+        f.write("        ENDM\n\n        MAC TABLES_SUMS\n")
+        table(f, "ShoreTab", [k[3] for k in KINDS_TABLE], "1: built on the shore")
+        table(f, "WageTab", [T(k[6]) for k in KINDS_TABLE], "a hand, a season")
+        table(f, "CostLo", [T(k[2]) & 255 for k in KINDS_TABLE])
+        table(f, "CostHi", [T(k[2]) >> 8 for k in KINDS_TABLE])
+        table(f, "OutTab", [k[1] for k in KINDS_TABLE], "the year each kind comes out")
         assert R.RANK_PEOPLE[0] == 0 and len(R.RANKS) == 5
         table(f, "RankPeople", R.RANK_PEOPLE[1:])
         assert R.RANK_WORTH[0] == 0 and R.RANK_WORTH == sorted(R.RANK_WORTH)
         table(f, "RankWorthLo", [T(w) & 255 for w in R.RANK_WORTH[1:]])
         table(f, "RankWorthHi", [T(w) >> 8 for w in R.RANK_WORTH[1:]])
+        f.write("        ENDM\n\n        MAC TABLES_PACK\n")
+        shore, land = [k for k in range(KINDS) if KINDS_TABLE[k][3]], [k for k in range(KINDS) if not KINDS_TABLE[k][3]]
+        assert len(shore) == 2 and len(land) == 4
+        table(f, "PkKind", [2 + shore.index(k) if k in shore else 4 + land.index(k) for k in range(KINDS)], "for the report: a 1, and the kind,")
+        table(f, "PkKindN", [2 if k in shore else 3 for k in range(KINDS)], "in so many bits")
+        table(f, "PkWage", [T(k[6]) for k in KINDS_TABLE])
+        f.write("        ENDM\n\n        MAC TABLES_PACK2\n")
+        table(f, "TaxDrift", [R.WEEKS * (t + 1) & 255 for t in R.TAX_MOOD], "what a season of this tax does to the mood of people who are fed and housed")
+        f.write("        ENDM\n")
 
     with open(os.path.join(out, "tables2.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. Words and numbers, bank 2.\n")
+        f.write("; Made by tools/make_tables.py. Do not edit. Words and numbers, slice 3.\n")
         # ---- the status strips: "SPR 20$1500" and "P16 F400 M60", twelve characters in six cells
         cells = Cells()
         cells.group("StMonA", [s[:2] for s in R.SEASON_NAMES])
@@ -511,15 +541,20 @@ def main():
         cells.group("StD", [f"{d} " for d in range(10)])
         cells.group("StF", [f"F{d}" for d in range(10)])
         cells.group("StM", [" M"])
-        cells.emit(f)
+        packed(f, cells, "Cell")
         emit_lines(f, [("RECALLED", "  RECALLED  "), ("SURVIVED", " TEN YEARS  "), ("RESIGNED", "  RESIGNED  "),
                        ("SENTHOME", " SENT HOME  ")], "Line")
 
     with open(os.path.join(out, "tables5.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The pages' words and pictures, bank 5.\n")
+        f.write("; Made by tools/make_tables.py. Do not edit. Labels and numbers, slice 7.\n")
+        emit_labels(f, ["CASH", "DEBT", "COST", "MAKES", "WAGES", "READY", "SELL", "COSTS", "TAXES", "HANDS",
+                        "WORTH", "YEAR", "PEOPLE"], "Lab", "LAB_")
         cells = Cells()
         number_cells(cells, "Nm")
-        cells.emit(f, "NCell")
+        packed(f, cells, "NCell", whole=True)
+
+    with open(os.path.join(out, "tables6.inc"), "w") as f:
+        f.write("; Made by tools/make_tables.py. Do not edit. The pages' words, and the end's, slice 8.\n")
         lines = [(f"NAME{k}", NAMES[k]) for k in range(KINDS)]
         lines += [("BUILD", " BUILD HERE "), ("BOOKS", " THE BOOKS  "),
                   ("BUILDIT", " BUILD THIS "), ("NEXT", " NEXT KIND  "),
@@ -532,31 +567,25 @@ def main():
                   ("FROM0", "FROM SUMMER "), ("FROM1", "FROM AUTUMN "),       # by the season now: when a new tax starts
                   ("FROM2", "FROM WINTER "), ("FROM3", "FROM SPRING ")]
         assert R.TAX == [0, 30, 40, 50]
+        lines += [(f"RANK{i}", r.center(12)) for i, r in enumerate(R.RANKS)]
+        lines += [("RANK5", "  RECALLED  "), ("RANK6", " SENT HOME  "),
+                  ("OPEN", " TEN YEARS  "), ("SHUT", " GAME OVER  "), ("ESOLD", "  RESIGNED  "),
+                  ("DEBTFREE", " DEBT FREE  "), ("NEVERHUNGRY", "NEVER HUNGRY"),
+                  ("CONTENT", "  CONTENT   "), ("EVERYKIND", " EVERY KIND "),
+                  ("REPORT", "REPORT CODE "), ("AGAIN", " PLAY AGAIN "),
+                  ("SCAN1", " SCAN WITH  "), ("SCAN2", " YOUR PHONE "), ("FIREBACK", " FIRE  BACK ")]
         emit_lines(f, lines, "SLine")
-        emit_labels(f, ["CASH", "DEBT", "COST", "MAKES", "WAGES", "READY", "SELL", "COSTS", "TAXES", "HANDS",
-                        "WORTH"], "Lab", "LAB_")
-        f.write("\n; the buildings again, for the page's picture. One may cross a page: it is drawn a line at a time\n")
+
+    with open(os.path.join(out, "tables7.inc"), "w") as f:
+        f.write("; Made by tools/make_tables.py. Do not edit. Slice 6.\n")
+        f.write("; the buildings again, for the page's picture. One may cross a page: it is drawn a line at a time\n")
         for k, name in enumerate(kinds):
             emit(f, f"ShopPic{k}", building(name), ROW_H)
         f.write("ShopPicLo\n        .byte " + ", ".join(f"<ShopPic{k}" for k in range(KINDS)) + "\n")
         f.write("ShopPicHi\n        .byte " + ", ".join(f">ShopPic{k}" for k in range(KINDS)) + "\n")
 
-    with open(os.path.join(out, "tables6.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The end screen's words, bank 6.\n")
-        cells = Cells()
-        number_cells(cells, "En")
-        cells.emit(f, "ECell")
-        lines = [(f"RANK{i}", r.center(12)) for i, r in enumerate(R.RANKS)]
-        lines += [("RANK5", "  RECALLED  "), ("RANK6", " SENT HOME  "),
-                  ("OPEN", " TEN YEARS  "), ("SHUT", " GAME OVER  "), ("ESOLD", "  RESIGNED  "),
-                  ("DEBTFREE", " DEBT FREE  "), ("NEVERHUNGRY", "NEVER HUNGRY"),
-                  ("CONTENT", "  CONTENT   "), ("EVERYKIND", " EVERY KIND "),
-                  ("AGAIN", " PRESS FIRE ")]
-        emit_lines(f, lines, "ELine")
-        emit_labels(f, ["YEAR", "PEOPLE", "WORTH"], "ELab", "ELAB_")
-
     with open(os.path.join(out, "tables3.inc"), "w") as f:
-        f.write("; Made by tools/make_tables.py. Do not edit. The title screen's words, bank 3.\n")
+        f.write("; Made by tools/make_tables.py. Do not edit. The title screen's words, slice 4.\n")
         emit_lines(f, [("KEEPERS", "  KEEPERS   "), ("ROADSIDE", "   ISLAND   "),
                        ("EASY", " LEVEL EASY "), ("NORMAL", "LEVEL NORMAL"), ("HARD", " LEVEL HARD "),
                        ("SOUND_ON", "  SOUND ON  "), ("SOUND_OFF", " SOUND OFF  "),
